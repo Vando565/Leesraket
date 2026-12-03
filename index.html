@@ -96,6 +96,15 @@ body{
 }
 .spelkaart.heeftster{box-shadow:0 0 0 3px #ffd166, var(--schaduw)}
 .spelkaart.gedaanster{box-shadow:0 0 0 3px #7bd8a6, var(--schaduw)}
+.woordrooster{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;
+  text-align:center;line-height:1.2
+}
+.woordrooster .woordcel{
+  background:#f6f2f8;border-radius:12px;padding:10px 6px;font-weight:700;text-align:center;
+  font-size:23px;color:var(--ink)
+}
+@media (max-width:420px){ .woordrooster .woordcel{font-size:20px;padding:8px 4px} }
 .opdrachtrij{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .opdrachtvak{
   flex:1 1 0;min-width:92px;background:#f6f2f8;border-radius:16px;padding:9px 8px;text-align:center;
@@ -137,6 +146,10 @@ body{
 }
 .keuze.woord{font-family:'Andika','Fredoka',sans-serif;font-size:clamp(22px,5.2vw,34px);font-weight:700;color:var(--ink);padding:20px 8px}
 .keuze:active{transform:scale(.95)}
+.keuze .wteken{display:block;width:100%;height:auto;max-height:clamp(60px,17vw,96px);margin:0 auto}
+.keuze .wemoji{display:block;line-height:1.1}
+.em .wteken{width:clamp(30px,7vw,40px);height:auto;display:block}
+.em{display:inline-flex;align-items:center;justify-content:center}
 .keuze.goed{border-color:var(--groen);background:#e9fbf3}
 .keuze.fout{border-color:#ff8a8a;background:#fff0f0;opacity:.75}
 .keuze.dim{opacity:.4}
@@ -499,16 +512,20 @@ body{
     <h3>🗓️ Woorden per dag (laatste 7 dagen)</h3>
     <div class="grafiek" id="ouder-grafiek"></div>
     <div style="height:18px"></div>
-    <p class="hint">Een ⭐ bij een dag betekent: alle drie de sterretjes van die dag gehaald.
-    In totaal al <b id="ouder-sterdagen">0</b> zulke dagen.</p>
+    <p class="hint"><b>Sterretjes van de dag.</b> Elke dag krijgen drie oefeningen een ⭐ op het startscherm;
+    maakt ze er één af, dan wordt dat een ✅. Alle drie gehaald = 150 bonussterren. De app kiest telkens de drie
+    oefeningen die ze tot nu toe het minst deed, zodat ze niet altijd op dezelfde soort blijft hangen. Hierboven
+    staat een ⭐ bij elke dag waarop ze alle drie haalde — in totaal al
+    <b id="ouder-sterdagen">0</b> zulke dagen.</p>
   </div>
 
   <div class="kaart">
     <h3>📒 Woorden uit haar boekje</h3>
     <p class="hint" style="margin:0 0 12px">Deze woorden komen veel vaker langs dan gewone woorden, en ze blijven
     terugkomen tot ze er drie keer vlot door is. Ze trekken zich niets aan van de klankenlijst hieronder — jij
-    beslist wat ze aankan. <b>Een plaatje is niet nodig:</b> woorden zonder plaatje krijgen in de oefening drie
-    woorden om uit te kiezen in plaats van drie prentjes, en ze komen ook in zoemend en hardop lezen.</p>
+    beslist wat ze aankan. <b>Een plaatje is niet nodig:</b> met plaatje komen ze langs bij flitswoorden, de
+    woordenrace, zoemend en hardop lezen. Zónder plaatje komen ze alleen bij zoemend en hardop lezen — daar
+    hoort een mens of de app het antwoord, dus is er geen prentje nodig om aan te tikken.</p>
     <div class="woordrij">
       <input type="text" id="inp-eigen" maxlength="16" placeholder="bijvoorbeeld: kuil" autocapitalize="off" autocorrect="off" spellcheck="false">
       <button class="kozenemoji" id="eigen-emoji" onclick="emojibakWisselen()" title="plaatje kiezen (mag leeg blijven)">🙂</button>
@@ -591,14 +608,19 @@ body{
 
   <div class="kaart">
     <h3>🧒 Tips bij traag lezen</h3>
-    <p class="hint">Ze spelt elke klank voor ze het woord zegt — dat is heel normaal in december van het eerste leerjaar. De stap naar vlot lezen komt door <b>veel korte beurten</b>: liever 5 à 10 minuten per dag dan één lange sessie. Flitswoorden helpen daar het meest bij: het woord verdwijnt, dus spellen lukt niet meer en ze moet het woord in één keer herkennen. De app maakt de flitstijd vanzelf korter als het goed gaat, en weer langer bij fouten. Laat haar bij "Hardop lezen" echt luidop voorlezen — dat blijft de beste oefening.</p>
+    <p class="hint">Ze spelt elke klank voor ze het woord zegt — dat is heel normaal in december van het eerste leerjaar. De stap naar vlot lezen komt door <b>veel korte beurten</b>: liever 5 à 10 minuten per dag dan één lange sessie. Flitswoorden helpen daar het meest bij: het woord verdwijnt, dus spellen lukt niet meer en ze moet het woord in één keer herkennen. De app maakt de flitstijd vanzelf korter als het goed gaat, en weer langer bij fouten.
+    Lukt flitsen nog niet, laat haar dan eerst <b>zoemend lezen</b>: daar glijdt een balletje over de letters en
+    rekt ze de klanken aan elkaar in plaats van ze los te hakken — dat is de tussenstap naar vlot lezen.
+    <b>Tempolezen</b> is om hetzelfde tekstje een paar keer na elkaar te lezen: de tijd zakt zichtbaar, en dat
+    motiveert. Laat haar bij "Hardop lezen" echt luidop voorlezen — dat blijft de beste oefening.</p>
   </div>
 
   <div class="kaart">
     <h3>💾 Voortgang bewaren of verhuizen</h3>
     <p class="hint" style="margin:0 0 10px">Werk je via de link, dan blijft alles vanzelf staan bij een update. Ga je naar een
     ander toestel of een nieuw bestand, maak dan hier een bewaarcode: zet hem in een mailtje of notitie,
-    en plak hem daar later terug. De code bevat sterren, spullen, klanken, instellingen en statistieken.</p>
+    en plak hem daar later terug. De code bevat alles: sterren, gekochte kleren en spullen, waar ze die neerzette,
+    de aangevinkte klanken, haar eigen woorden en tekstjes, de instellingen en de statistieken.</p>
     <div class="rijknoppen">
       <button class="knop grijs klein" onclick="codeMaken()">📋 Bewaarcode maken</button>
       <button class="knop grijs klein" onclick="codeZetten()">↩️ Code terugzetten</button>
@@ -609,7 +631,7 @@ body{
 
   <div class="kaart">
     <h3>📲 Op de tablet zetten</h3>
-    <p class="hint">Open deze pagina in de browser van de tablet en kies <b>Deel → Zet op beginscherm</b> (iPad) of <b>Menu → Toevoegen aan startscherm</b> (Android). Dan staat er een icoontje tussen haar andere apps en opent hij schermvullend, zonder adresbalk. Alles wordt op de tablet zelf bewaard, dus gebruik telkens hetzelfde toestel.</p>
+    <p class="hint">Open deze pagina in de browser van de tablet en kies <b>Menu (⋮) → App installeren</b> of <b>Toevoegen aan startscherm</b> (Android), of <b>Deel → Zet op beginscherm</b> (iPad). Dan staat er een icoontje tussen haar andere apps en opent hij schermvullend, zonder adresbalk. Alles wordt op de tablet zelf bewaard, dus gebruik telkens hetzelfde toestel.</p>
   </div>
 
   <div class="kaart">
@@ -741,7 +763,16 @@ var WOORDEN = [
   {w:'wortel',e:'🥕',l:4},{w:'hamster',e:'🐹',l:4},{w:'sleutel',e:'🔑',l:4},{w:'eekhoorn',e:'🐿️',l:4},
   {w:'schildpad',e:'🐢',l:4},{w:'papegaai',e:'🦜',l:4},{w:'vlieger',e:'🪁',l:4},{w:'gitaar',e:'🎸',l:4},
   {w:'winkel',e:'🏪',l:4},{w:'zomer',e:'🏖️',l:4},{w:'koekje',e:'🍪',l:4},{w:'aardbei',e:'🍓',l:4},
-  {w:'bezem',e:'🧹',l:4},{w:'turnen',e:'🤸',l:4},{w:'vulpen',e:'🖋️',l:4}
+  {w:'bezem',e:'🧹',l:4},{w:'turnen',e:'🤸',l:4},{w:'vulpen',e:'🖋️',l:4},
+
+  /* Doewoorden. Ook een werkwoord mag mee in de plaatjesrondes zolang de
+     tekening maar één ding kan betekenen — daarom staan hier geen woordjes
+     als "dat" of "is": die horen thuis bij de woordrijtjes van tempolezen. */
+  {w:'pak',e:'',l:1},{w:'til',e:'',l:1},{w:'val',e:'',l:1},{w:'vul',e:'',l:1},{w:'was',e:'',l:1},
+  {w:'kijk',e:'',l:2},{w:'lees',e:'',l:2},{w:'loop',e:'',l:2},{w:'eet',e:'',l:2},
+  {w:'huil',e:'',l:2},{w:'maak',e:'',l:2},{w:'zoek',e:'',l:2},{w:'zing',e:'',l:2},
+  {w:'knip',e:'',l:3},{w:'teken',e:'',l:3},{w:'trek',e:'',l:3},{w:'stop',e:'',l:3},
+  {w:'kruip',e:'',l:3},{w:'lacht',e:'',l:3},{w:'slaap',e:'',l:3},{w:'drink',e:'',l:3}
 ];
 
 /* ---------- 2b. LETTERPAREN (letters die op elkaar lijken) ---------- */
@@ -838,7 +869,38 @@ var TEKSTEN = [
     'tim zegt: start!','en de raket is al bij de sterren.']},
   {id:'t18', n:4, t:'Het zandkasteel', r:[
     'sam maakt een zandkasteel.','de toren is groot en de muur is dik.','dan komt er een golf.',
-    'de golf gaat over de muur.','sam maakt er dan nog een.']}
+    'de golf gaat over de muur.','sam maakt er dan nog een.']},
+
+/* Woordrijtjes: een rooster woordjes zo vlot mogelijk hardop lezen, met de klok erbij —
+   net als de rijtjes in haar schoolboekje. Geen plaatjes nodig, dus ook de kleine
+   woordjes (dat, en, met, van) en de werkwoordjes kunnen hier geoefend worden.
+   Elk rijtje gebruikt maar één soort nieuwe klank, zodat een rijtje pas verschijnt
+   als ze er klaar voor is in plaats van half onleesbaar te zijn. */
+  {id:'wr1', n:'rij', soort:'rij', t:'Kleine woordjes 1', r:[
+    'dat ik is en','op in met van','ook dan als nog','er de te me','zo om bij dit']},
+  {id:'wr2', n:'rij', soort:'rij', t:'Kleine woordjes 2', r:[
+    'dus een mee tot','nu pas veel zal','ben kan zit voor','door of al ze','zij uit af over']},
+  {id:'wr3', n:'rij', soort:'rij', t:'Doewoorden 1', r:[
+    'kijk lees loop eet','bak pak plak zet','tel leg til val','vul let tik rol','kom stop speel zit']},
+  {id:'wr4', n:'rij', soort:'rij', t:'Doewoorden 2', r:[
+    'kruip rent vind knip','teken trek lust pluk','stap valt kijkt leest','loopt eet bakt pakt','zet telt legt tilt']},
+  {id:'wr5', n:'rij', soort:'rij', t:'Wisselrij met de b', r:[
+    'bal bak bad bar','bas bos bus bel','bed ben bot bij','boom been bil bof','bus bos bas bal']},
+  {id:'wr6', n:'rij', soort:'rij', t:'Wisselrij met de m', r:[
+    'mat map mal mes','mis mos mus man','mee meer muur mug','mat mes mis mos','man mug mal map']},
+  {id:'wr7', n:'rij', soort:'rij', t:'Wisselrij met de r', r:[
+    'rok rot ros rat','ram rem rij rups','roos rood rund rem','rat ram rok rot','ros rij roos rood']},
+  {id:'wr8', n:'rij', soort:'rij', t:'Langere woorden', r:[
+    'potlood vlinder konijn','kasteel emmer tijger','ballon trommel bezem','raket kameel olifant','prinses salade regen']},
+/* Deze komen pas tevoorschijn als de klas die klank gezien heeft: */
+  {id:'wr9', n:'rij', soort:'rij', t:'Rijtje met ie', r:[
+    'niet zien hier dier','bier vier mier kiel','riet lief diep ziek','tien biet fiets niet','zien hier vier tien']},
+  {id:'wr10', n:'rij', soort:'rij', t:'Rijtje met aa', r:[
+    'maar naar kaas maan','baan laan raam gaan','saai taart staart kraan','maar maan baan laan','raam kaas gaan taart']},
+  {id:'wr11', n:'rij', soort:'rij', t:'Rijtje met w j h', r:[
+    'wat die het wij','hij jij je we','hier hoe wie waar','het wat wij hij','jij je we wie']},
+  {id:'wr12', n:'rij', soort:'rij', t:'Rijtje met oe', r:[
+    'boek zoek doe koe','hoed stoel bloem moe','voet goed groen snoep','boek koe doe zoek','stoel bloem voet goed']}
 ];
 
 /* ---------- 4. WINKEL ---------- */
@@ -1265,6 +1327,1233 @@ var KAMER = [
 var CAT_NAMEN = {figuur:'Wie ben jij?', huid:'Huidskleur', haar:'Haar', haarkleur:'Haarkleur', kleren:'Kleren', schoenen:'Schoenen',
                  hoofd:'Op het hoofd', gezicht:'Gezicht', hand:'In de hand', rug:'Op de rug',
                  huisdier:'Huisdier', plek:'Plek', muur:'Muur', vloer:'Vloer', spullen:'Spullen'};
+
+/* ============================================================
+   WOORDTEKENINGEN
+   Eigen tekeningen in plaats van emoji: zo klopt het plaatje exact bij het
+   woord (een dak is een dak, geen huis) en hangt het niet af van het
+   emoji-lettertype van de tablet. Elke tekening past in een vak van 100x100.
+   Woorden zonder tekening vallen terug op hun emoji.
+   ============================================================ */
+var TEKENING = {};
+
+/* --- niveau 1 --- */
+TEKENING['vis'] = '<ellipse cx="46" cy="52" rx="30" ry="20" fill="#5bb8f5"/>'+
+  '<path d="M74,52 L94,36 L94,68 Z" fill="#3d94cc"/>'+
+  '<path d="M40,34 q10,-12 20,-2" stroke="#3d94cc" stroke-width="5" fill="none"/>'+
+  '<circle cx="30" cy="47" r="4.5" fill="#fff"/><circle cx="29" cy="47" r="2.2" fill="#2a2440"/>'+
+  '<path d="M52,44 q8,8 0,16" stroke="#3d94cc" stroke-width="3" fill="none"/>';
+TEKENING['zon'] = '<circle cx="50" cy="50" r="24" fill="#ffd166"/>'+
+  '<g stroke="#ffb02e" stroke-width="7" stroke-linecap="round">'+
+  '<path d="M50,8 v12 M50,80 v12 M8,50 h12 M80,50 h12"/>'+
+  '<path d="M20,20 l9,9 M71,71 l9,9 M80,20 l-9,9 M29,71 l-9,9"/></g>';
+TEKENING['kat'] = '<path d="M26,34 L22,12 L40,24 Z" fill="#9b8a7a"/><path d="M74,34 L78,12 L60,24 Z" fill="#9b8a7a"/>'+
+  '<circle cx="50" cy="52" r="30" fill="#b8a898"/>'+
+  '<circle cx="39" cy="46" r="5" fill="#2a2440"/><circle cx="61" cy="46" r="5" fill="#2a2440"/>'+
+  '<path d="M50,58 l6,6 h-12 Z" fill="#e07a9a"/>'+
+  '<path d="M44,66 q6,7 12,0" stroke="#2a2440" stroke-width="3" fill="none"/>'+
+  '<g stroke="#8a7868" stroke-width="2.5"><path d="M20,54 h14 M20,62 h14 M66,54 h14 M66,62 h14"/></g>';
+TEKENING['pen'] = '<path d="M22,78 L30,56 L74,16 L84,26 L44,70 Z" fill="#5bb8f5"/>'+
+  '<path d="M74,16 L84,26 L90,20 q4,-6 -4,-10 Z" fill="#3d94cc"/>'+
+  '<path d="M22,78 L30,70 L36,76 Z" fill="#2a2440"/>'+
+  '<path d="M30,56 L44,70" stroke="#3d94cc" stroke-width="3"/>';
+TEKENING['rok'] = '<path d="M34,24 h32 l20,54 h-72 Z" fill="#ff7aa8"/>'+
+  '<path d="M34,24 h32 v8 h-32 Z" fill="#e85c8d"/>'+
+  '<g stroke="#e85c8d" stroke-width="3"><path d="M42,34 L34,78 M58,34 L66,78 M50,34 v44"/></g>';
+TEKENING['sok'] = '<path d="M36,14 h26 v40 q0,10 10,14 l10,4 q10,4 6,14 q-4,10 -14,6 l-22,-9 q-16,-7 -16,-24 Z" fill="#4fcf9a"/>'+
+  '<path d="M36,14 h26 v10 h-26 Z" fill="#2f9d73"/>'+
+  '<path d="M36,36 h26" stroke="#2f9d73" stroke-width="4"/>';
+TEKENING['tas'] = '<path d="M20,38 h60 l-6,44 h-48 Z" fill="#c98f6a"/>'+
+  '<path d="M36,38 v-8 a14,14 0 0 1 28,0 v8" stroke="#8c6242" stroke-width="6" fill="none"/>'+
+  '<rect x="42" y="52" width="16" height="12" rx="3" fill="#8c6242"/>';
+TEKENING['net'] = '<path d="M14,26 h72 v48 h-72 Z" fill="none" stroke="#6d6485" stroke-width="5"/>'+
+  '<g stroke="#9b93ab" stroke-width="2.5">'+
+  '<path d="M30,26 v48 M46,26 v48 M62,26 v48 M78,26 v48"/>'+
+  '<path d="M14,38 h72 M14,50 h72 M14,62 h72"/></g>';
+TEKENING['man'] = '<circle cx="50" cy="24" r="14" fill="#e8b48c"/>'+
+  '<path d="M36,20 q14,-12 28,0 q-2,-14 -14,-14 q-12,0 -14,14 Z" fill="#5a4030"/>'+
+  '<circle cx="44" cy="24" r="2.4" fill="#2a2440"/><circle cx="56" cy="24" r="2.4" fill="#2a2440"/>'+
+  '<path d="M34,44 q16,-6 32,0 l6,36 h-44 Z" fill="#5bb8f5"/>'+
+  '<path d="M34,44 l-10,28 M66,44 l10,28" stroke="#5bb8f5" stroke-width="9" stroke-linecap="round"/>';
+TEKENING['mes'] = '<path d="M16,56 L62,30 q10,-6 12,2 q2,8 -8,12 L24,66 Z" fill="#d8dce4"/>'+
+  '<path d="M24,66 L16,56 L8,70 q-4,8 4,10 q8,2 12,-14 Z" fill="#8c6242"/>'+
+  '<path d="M20,58 L62,34" stroke="#b9c0cc" stroke-width="2.5"/>';
+TEKENING['kip'] = '<ellipse cx="54" cy="58" rx="26" ry="20" fill="#fffaf5"/>'+
+  '<circle cx="30" cy="38" r="14" fill="#fffaf5"/>'+
+  '<path d="M22,26 q4,-10 8,0 q4,-10 8,0 q2,6 -8,6 q-10,0 -8,-6 Z" fill="#e63946"/>'+
+  '<path d="M18,40 L6,44 L18,48 Z" fill="#ff9f3a"/>'+
+  '<path d="M26,46 q-2,8 4,8" stroke="#e63946" stroke-width="4" fill="none"/>'+
+  '<circle cx="28" cy="36" r="2.6" fill="#2a2440"/>'+
+  '<path d="M70,50 q14,4 12,16 q-10,2 -12,-16 Z" fill="#e8e3db"/>'+
+  '<path d="M46,78 v8 M62,78 v8" stroke="#ff9f3a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['pet'] = '<path d="M22,56 q0,-34 28,-34 q28,0 28,34 Z" fill="#e63946"/>'+
+  '<path d="M18,56 h64 q14,0 14,10 h-78 Z" fill="#c9323f"/>'+
+  '<circle cx="50" cy="24" r="5" fill="#c9323f"/>';
+TEKENING['pil'] = '<g transform="rotate(-35 50 50)">'+
+  '<path d="M24,38 h52 a16,16 0 0 1 0,24 h-52 a16,16 0 0 1 0,-24 Z" fill="#fffaf5" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<path d="M50,38 h26 a16,16 0 0 1 0,24 h-26 Z" fill="#5bb8f5"/></g>';
+TEKENING['zak'] = '<path d="M28,34 h44 l10,48 h-64 Z" fill="#c9a07a"/>'+
+  '<path d="M28,34 q22,-14 44,0 q-22,10 -44,0 Z" fill="#a9754f"/>'+
+  '<path d="M38,50 h24 M36,62 h28" stroke="#a9754f" stroke-width="3"/>';
+TEKENING['kam'] = '<rect x="12" y="26" width="76" height="18" rx="5" fill="#9b7ede"/>'+
+  '<g fill="#b79ae8"><rect x="16" y="44" width="7" height="30" rx="3"/><rect x="29" y="44" width="7" height="30" rx="3"/>'+
+  '<rect x="42" y="44" width="7" height="30" rx="3"/><rect x="55" y="44" width="7" height="30" rx="3"/>'+
+  '<rect x="68" y="44" width="7" height="30" rx="3"/><rect x="79" y="44" width="7" height="30" rx="3"/></g>';
+TEKENING['tak'] = '<path d="M14,80 C34,66 50,48 84,20" stroke="#8c6242" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+  '<path d="M44,52 L26,40" stroke="#8c6242" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="M62,36 L74,52" stroke="#8c6242" stroke-width="6" stroke-linecap="round"/>'+
+  '<ellipse cx="22" cy="36" rx="9" ry="6" fill="#4fae57" transform="rotate(-30 22 36)"/>'+
+  '<ellipse cx="78" cy="56" rx="9" ry="6" fill="#4fae57" transform="rotate(30 78 56)"/>'+
+  '<ellipse cx="86" cy="18" rx="9" ry="6" fill="#4fae57" transform="rotate(-40 86 18)"/>';
+TEKENING['pot'] = '<path d="M26,36 h48 l-6,46 h-36 Z" fill="#e2865f"/>'+
+  '<rect x="20" y="26" width="60" height="12" rx="4" fill="#c96f4a"/>';
+TEKENING['vos'] = '<path d="M24,34 L18,10 L38,22 Z" fill="#e2733a"/><path d="M76,34 L82,10 L62,22 Z" fill="#e2733a"/>'+
+  '<path d="M50,20 q28,6 26,30 q-2,22 -26,34 q-24,-12 -26,-34 q-2,-24 26,-30 Z" fill="#f08b4a"/>'+
+  '<path d="M50,56 q16,2 14,14 q-6,12 -14,16 q-8,-4 -14,-16 q-2,-12 14,-14 Z" fill="#fffaf5"/>'+
+  '<circle cx="38" cy="46" r="4.5" fill="#2a2440"/><circle cx="62" cy="46" r="4.5" fill="#2a2440"/>'+
+  '<path d="M50,64 l5,5 h-10 Z" fill="#2a2440"/>';
+TEKENING['rat'] = '<path d="M74,62 q24,-2 22,-22 q-1,-10 -9,-10" stroke="#e8b0bf" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<ellipse cx="52" cy="62" rx="30" ry="20" fill="#8c8273"/>'+
+  '<ellipse cx="38" cy="26" rx="9" ry="8" fill="#9a9080"/><ellipse cx="58" cy="24" rx="9" ry="8" fill="#9a9080"/>'+
+  '<path d="M40,36 q22,-8 30,10 q4,14 -12,20 q-22,6 -32,-8 q-6,-12 14,-22 Z" fill="#9a9080"/>'+
+  '<path d="M26,58 q-14,-2 -18,4 q4,8 18,6 Z" fill="#a89c8a"/>'+
+  '<circle cx="6" cy="62" r="4" fill="#2a2440"/>'+
+  '<circle cx="34" cy="48" r="3.4" fill="#2a2440"/>'+
+  '<g stroke="#6d6253" stroke-width="2"><path d="M8,54 L-2,48 M8,70 L-2,74"/></g>'+
+  '<path d="M44,80 v6 M64,80 v6" stroke="#8c8273" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['lip'] = '<path d="M50,36 q10,-12 24,-4 q14,8 18,14 q-20,4 -42,4 q-22,0 -42,-4 q4,-6 18,-14 q14,-8 24,4 Z" fill="#e85c8d"/>'+
+  '<path d="M8,46 q20,24 42,24 q22,0 42,-24 q-20,4 -42,4 q-22,0 -42,-4 Z" fill="#d1495b"/>';
+TEKENING['mug'] = '<ellipse cx="52" cy="58" rx="16" ry="9" fill="#6d6485" transform="rotate(20 52 58)"/>'+
+  '<circle cx="34" cy="48" r="8" fill="#56527a"/>'+
+  '<path d="M40,56 L22,78" stroke="#56527a" stroke-width="3"/>'+
+  '<ellipse cx="54" cy="36" rx="20" ry="8" fill="#cfe0ee" opacity=".85" transform="rotate(-18 54 36)"/>'+
+  '<ellipse cx="62" cy="44" rx="18" ry="7" fill="#cfe0ee" opacity=".7" transform="rotate(8 62 44)"/>'+
+  '<g stroke="#56527a" stroke-width="2.5" stroke-linecap="round">'+
+  '<path d="M46,64 l-6,14 M56,66 l2,14 M66,62 l10,12 M30,42 l-8,-12 M38,40 l2,-14"/></g>';
+TEKENING['kop'] = '<path d="M24,32 h44 v26 a22,22 0 0 1 -44,0 Z" fill="#fffaf5" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<path d="M68,38 a14,14 0 0 1 0,22" stroke="#c9bdb2" stroke-width="6" fill="none"/>'+
+  '<ellipse cx="46" cy="76" rx="26" ry="6" fill="#dfeaf5"/>'+
+  '<path d="M38,24 q4,-10 0,-16 M50,24 q4,-10 0,-16" stroke="#cfe0ee" stroke-width="4" fill="none" stroke-linecap="round"/>';
+TEKENING['pan'] = '<ellipse cx="42" cy="56" rx="32" ry="14" fill="#4a4560"/>'+
+  '<path d="M10,56 v6 a32,14 0 0 0 64,0 v-6 Z" fill="#2f2b3d"/>'+
+  '<ellipse cx="42" cy="54" rx="26" ry="10" fill="#6d6485"/>'+
+  '<rect x="72" y="50" width="26" height="8" rx="4" fill="#8c6242"/>';
+TEKENING['sap'] = '<path d="M30,26 h40 l-6,54 h-28 Z" fill="#ffd166" opacity=".55"/>'+
+  '<path d="M33,44 h34 l-5,36 h-24 Z" fill="#ff9f3a"/>'+
+  '<rect x="54" y="8" width="7" height="26" rx="3" fill="#e63946" transform="rotate(12 57 20)"/>'+
+  '<path d="M28,26 h44" stroke="#e8b84d" stroke-width="4"/>';
+TEKENING['ram'] = '<ellipse cx="54" cy="56" rx="30" ry="22" fill="#f3efe6"/>'+
+  '<circle cx="36" cy="60" r="12" fill="#e8e3db"/><circle cx="60" cy="40" r="12" fill="#e8e3db"/>'+
+  '<circle cx="76" cy="54" r="12" fill="#e8e3db"/>'+
+  '<ellipse cx="28" cy="38" rx="13" ry="15" fill="#e8d4c0"/>'+
+  '<path d="M16,30 q-12,-4 -10,8 q2,10 12,6" stroke="#c9a07a" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<path d="M40,30 q12,-4 10,8 q-2,10 -12,6" stroke="#c9a07a" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="23" cy="38" r="2.4" fill="#2a2440"/><circle cx="33" cy="38" r="2.4" fill="#2a2440"/>'+
+  '<path d="M44,76 v8 M62,78 v8" stroke="#c9a07a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['pop'] = '<circle cx="50" cy="28" r="17" fill="#f3d5c0"/>'+
+  '<path d="M33,26 q0,-18 17,-18 q17,0 17,18 q-6,-8 -17,-8 q-11,0 -17,8 Z" fill="#e2a05f"/>'+
+  '<circle cx="43" cy="28" r="3" fill="#2a2440"/><circle cx="57" cy="28" r="3" fill="#2a2440"/>'+
+  '<path d="M45,36 q5,4 10,0" stroke="#d1495b" stroke-width="2.5" fill="none"/>'+
+  '<path d="M38,48 h24 l10,26 h-44 Z" fill="#ff7aa8"/>'+
+  '<path d="M38,48 l-12,18 M62,48 l12,18" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M42,74 v10 M58,74 v10" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>';
+TEKENING['bal'] = '<circle cx="50" cy="50" r="32" fill="#fffaf5" stroke="#c9bdb2" stroke-width="2"/>'+
+  '<path d="M50,32 l16,12 -6,19 h-20 l-6,-19 Z" fill="#2a2440"/>'+
+  '<path d="M50,18 v14 M22,40 l16,4 M78,40 l-16,4 M36,78 l6,-15 M64,78 l-6,-15" stroke="#2a2440" stroke-width="4"/>';
+TEKENING['bus'] = '<rect x="10" y="26" width="80" height="44" rx="8" fill="#ffd166"/>'+
+  '<rect x="16" y="32" width="20" height="16" rx="3" fill="#9ddcff"/>'+
+  '<rect x="40" y="32" width="20" height="16" rx="3" fill="#9ddcff"/>'+
+  '<rect x="64" y="32" width="20" height="16" rx="3" fill="#9ddcff"/>'+
+  '<rect x="10" y="56" width="80" height="6" fill="#e8b84d"/>'+
+  '<circle cx="28" cy="72" r="10" fill="#2a2440"/><circle cx="28" cy="72" r="4" fill="#9fa4ae"/>'+
+  '<circle cx="72" cy="72" r="10" fill="#2a2440"/><circle cx="72" cy="72" r="4" fill="#9fa4ae"/>';
+TEKENING['bel'] = '<path d="M50,16 a26,26 0 0 1 26,26 v22 h-52 v-22 a26,26 0 0 1 26,-26 Z" fill="#ffd166"/>'+
+  '<rect x="16" y="64" width="68" height="9" rx="4" fill="#e8b84d"/>'+
+  '<circle cx="50" cy="80" r="7" fill="#c99a2e"/>'+
+  '<rect x="46" y="8" width="8" height="10" rx="3" fill="#c99a2e"/>';
+TEKENING['bij'] = '<ellipse cx="52" cy="56" rx="24" ry="18" fill="#ffd166"/>'+
+  '<path d="M38,44 q6,24 10,28 M52,40 q4,28 4,30 M66,44 q-4,24 -8,28" stroke="#2a2440" stroke-width="7"/>'+
+  '<circle cx="26" cy="46" r="12" fill="#2a2440"/>'+
+  '<circle cx="22" cy="44" r="3" fill="#fff"/>'+
+  '<path d="M20,34 l-6,-12 M30,32 l4,-12" stroke="#2a2440" stroke-width="3" stroke-linecap="round"/>'+
+  '<ellipse cx="46" cy="32" rx="18" ry="9" fill="#cfe0ee" opacity=".85" transform="rotate(-20 46 32)"/>'+
+  '<ellipse cx="66" cy="34" rx="16" ry="8" fill="#cfe0ee" opacity=".8" transform="rotate(16 66 34)"/>'+
+  '<path d="M76,62 l10,8" stroke="#2a2440" stroke-width="4" stroke-linecap="round"/>';
+TEKENING['bot'] = '<g transform="rotate(-25 50 50)">'+
+  '<rect x="26" y="42" width="48" height="16" rx="8" fill="#f3efe6" stroke="#bfb6a8" stroke-width="3"/>'+
+  '<circle cx="26" cy="40" r="11" fill="#f3efe6" stroke="#bfb6a8" stroke-width="3"/>'+
+  '<circle cx="26" cy="60" r="11" fill="#f3efe6" stroke="#bfb6a8" stroke-width="3"/>'+
+  '<circle cx="74" cy="40" r="11" fill="#f3efe6" stroke="#bfb6a8" stroke-width="3"/>'+
+  '<circle cx="74" cy="60" r="11" fill="#f3efe6" stroke="#bfb6a8" stroke-width="3"/>'+
+  '<rect x="34" y="44" width="32" height="12" fill="#f3efe6"/></g>';
+TEKENING['bed'] = '<rect x="10" y="34" width="12" height="48" rx="4" fill="#a9754f"/>'+
+  '<rect x="78" y="48" width="12" height="34" rx="4" fill="#a9754f"/>'+
+  '<rect x="18" y="56" width="64" height="18" rx="5" fill="#9b7ede"/>'+
+  '<rect x="18" y="48" width="64" height="10" rx="4" fill="#fffaf5"/>'+
+  '<rect x="24" y="40" width="24" height="14" rx="6" fill="#fffaf5" stroke="#dfeaf5" stroke-width="2"/>';
+TEKENING['bos'] = '<path d="M22,70 L8,70 L22,46 L16,46 L30,22 L44,46 L38,46 L52,70 L38,70 Z" fill="#2f7d4f"/>'+
+  '<rect x="26" y="68" width="8" height="14" fill="#8c6242"/>'+
+  '<path d="M68,76 L54,76 L68,50 L62,50 L76,26 L90,50 L84,50 L98,76 L84,76 Z" fill="#4fae57"/>'+
+  '<rect x="72" y="74" width="8" height="12" fill="#8c6242"/>';
+TEKENING['dak'] = '<path d="M50,14 L94,52 L84,52 L84,56 L16,56 L16,52 L6,52 Z" fill="#d1495b"/>'+
+  '<g stroke="#a93a4a" stroke-width="2.5"><path d="M30,38 h40 M24,46 h52 M20,52 h60"/></g>'+
+  '<path d="M16,60 h68 v24 h-68 Z" fill="#f0e6dc"/>'+
+  '<rect x="38" y="66" width="24" height="18" rx="2" fill="#c9bdb2"/>';
+TEKENING['das'] = '<ellipse cx="50" cy="86" rx="30" ry="6" fill="#efe6ee"/>'+
+  '<path d="M50,18 q34,0 34,32 q0,26 -34,34 q-34,-8 -34,-34 q0,-32 34,-32 Z" fill="#f3efe6"/>'+
+  '<path d="M50,18 q-34,0 -34,32 q0,6 1,11 l16,-6 q-3,-20 17,-37 Z" fill="#4a4560"/>'+
+  '<path d="M50,18 q34,0 34,32 q0,6 -1,11 l-16,-6 q3,-20 -17,-37 Z" fill="#4a4560"/>'+
+  '<ellipse cx="22" cy="30" rx="9" ry="8" fill="#4a4560"/><ellipse cx="78" cy="30" rx="9" ry="8" fill="#4a4560"/>'+
+  '<circle cx="34" cy="50" r="4.5" fill="#2a2440"/><circle cx="66" cy="50" r="4.5" fill="#2a2440"/>'+
+  '<ellipse cx="50" cy="68" rx="7" ry="5.5" fill="#2a2440"/>'+
+  '<path d="M50,73 v6" stroke="#2a2440" stroke-width="2.5"/>';
+TEKENING['dop'] = '<path d="M32,30 h36 v34 a6,6 0 0 1 -6,6 h-24 a6,6 0 0 1 -6,-6 Z" fill="#5bb8f5"/>'+
+  '<g stroke="#3d94cc" stroke-width="3"><path d="M38,30 v40 M50,30 v40 M62,30 v40"/></g>'+
+  '<rect x="28" y="22" width="44" height="12" rx="4" fill="#3d94cc"/>'+
+  '<path d="M40,74 h20 v8 h-20 Z" fill="#9ddcff" opacity=".7"/>';
+TEKENING['nul'] = '<ellipse cx="50" cy="50" rx="24" ry="34" fill="none" stroke="#9b7ede" stroke-width="14"/>';
+TEKENING['kus'] = '<path d="M38,70 q-10,-10 0,-18 q8,-6 14,2 q6,-8 14,-2 q10,8 0,18 l-14,13 Z" fill="#ff9ec7"/>'+
+  '<path d="M50,24 q8,-10 20,-3 q12,7 16,12 q-18,4 -36,4 q-18,0 -36,-4 q4,-5 16,-12 q12,-7 20,3 Z" fill="#e85c8d"/>'+
+  '<path d="M14,33 q18,22 36,22 q18,0 36,-22 q-18,4 -36,4 q-18,0 -36,-4 Z" fill="#d1495b"/>';
+TEKENING['zus'] = '<circle cx="32" cy="32" r="16" fill="#f3d5c0"/>'+
+  '<path d="M16,30 q0,-17 16,-17 q16,0 16,17 q0,12 -5,18 q3,-20 -11,-20 q-14,0 -11,20 q-5,-6 -5,-18 Z" fill="#c98f4a"/>'+
+  '<circle cx="26" cy="32" r="2.8" fill="#2a2440"/><circle cx="38" cy="32" r="2.8" fill="#2a2440"/>'+
+  '<path d="M28,40 q4,4 8,0" stroke="#d1495b" stroke-width="2.4" fill="none"/>'+
+  '<path d="M21,54 h22 l9,32 h-40 Z" fill="#ff7aa8"/>'+
+  '<circle cx="71" cy="42" r="14" fill="#f3d5c0"/>'+
+  '<path d="M57,40 q0,-15 14,-15 q14,0 14,15 q0,10 -4,15 q2,-17 -10,-17 q-12,0 -10,17 q-4,-5 -4,-15 Z" fill="#8c6242"/>'+
+  '<circle cx="66" cy="42" r="2.6" fill="#2a2440"/><circle cx="76" cy="42" r="2.6" fill="#2a2440"/>'+
+  '<path d="M67,49 q4,3 8,0" stroke="#d1495b" stroke-width="2.2" fill="none"/>'+
+  '<path d="M62,61 h18 l7,25 h-32 Z" fill="#9b7ede"/>';
+
+/* --- niveau 2 --- */
+TEKENING['zeep'] = '<rect x="20" y="46" width="60" height="30" rx="10" fill="#9ddcff"/>'+
+  '<rect x="20" y="46" width="60" height="12" rx="6" fill="#cfeaff"/>'+
+  '<circle cx="30" cy="26" r="11" fill="#dff2ff" stroke="#9ddcff" stroke-width="2"/>'+
+  '<circle cx="52" cy="16" r="8" fill="#dff2ff" stroke="#9ddcff" stroke-width="2"/>'+
+  '<circle cx="68" cy="30" r="6" fill="#dff2ff" stroke="#9ddcff" stroke-width="2"/>';
+TEKENING['peer'] = '<path d="M50,20 c-8,0 -11,9 -9,16 c2,7 -3,10 -8,16 c-6,7 -9,16 -9,22 c0,12 12,20 26,20 c14,0 26,-8 26,-20 c0,-6 -3,-15 -9,-22 c-5,-6 -10,-9 -8,-16 c2,-7 -1,-16 -9,-16 Z" fill="#c2d94f"/>'+
+  '<path d="M50,20 c8,0 11,9 9,16 c-2,7 3,10 8,16 c6,7 9,16 9,22 c0,12 -12,20 -26,20 Z" fill="#aac93a"/>'+
+  '<path d="M50,22 q-2,-12 -8,-16 q0,12 8,16 Z" fill="#8c6242"/>'+
+  '<path d="M52,16 q10,-10 20,-8 q-6,12 -20,8 Z" fill="#4fae57"/>'+
+  '<ellipse cx="38" cy="62" rx="6" ry="11" fill="#e0f08a" opacity=".65"/>';
+TEKENING['geel'] = '<rect x="18" y="18" width="64" height="64" rx="14" fill="#ffd166"/>'+
+  '<path d="M30,34 q14,-8 28,0" stroke="#ffe08a" stroke-width="6" fill="none" stroke-linecap="round"/>';
+TEKENING['rood'] = '<rect x="18" y="18" width="64" height="64" rx="14" fill="#e63946"/>'+
+  '<path d="M30,34 q14,-8 28,0" stroke="#f07c86" stroke-width="6" fill="none" stroke-linecap="round"/>';
+TEKENING['veer'] = '<g transform="rotate(20 50 50)">'+
+  '<path d="M50,10 q20,24 16,50 q-3,18 -16,28 q-13,-10 -16,-28 q-4,-26 16,-50 Z" fill="#9ddcff"/>'+
+  '<path d="M50,10 q-20,24 -16,50 q3,18 16,28 Z" fill="#74c6f7"/>'+
+  '<path d="M50,16 v70" stroke="#e8f4ff" stroke-width="3"/>'+
+  '<g stroke="#5aa8d8" stroke-width="2"><path d="M50,32 l12,6 M50,44 l14,6 M50,56 l13,6 M50,32 l-12,6 M50,44 l-14,6 M50,56 l-13,6"/></g></g>';
+TEKENING['roos'] = '<path d="M50,82 v-26" stroke="#2f7d4f" stroke-width="6"/>'+
+  '<path d="M50,66 q-18,-4 -20,-16 q16,0 20,16 Z" fill="#4fae57"/>'+
+  '<path d="M50,70 q18,-4 20,-16 q-16,0 -20,16 Z" fill="#4fae57"/>'+
+  '<circle cx="50" cy="36" r="24" fill="#e63946"/>'+
+  '<path d="M50,36 m-15,0 a15,15 0 1 1 15,15 a11,11 0 1 1 -11,-11 a7,7 0 1 1 7,7" fill="none" stroke="#b02c38" stroke-width="4"/>';
+TEKENING['poot'] = '<ellipse cx="50" cy="62" rx="24" ry="20" fill="#c98f6a"/>'+
+  '<ellipse cx="26" cy="36" rx="10" ry="12" fill="#c98f6a"/><ellipse cx="42" cy="26" rx="10" ry="12" fill="#c98f6a"/>'+
+  '<ellipse cx="60" cy="26" rx="10" ry="12" fill="#c98f6a"/><ellipse cx="76" cy="36" rx="10" ry="12" fill="#c98f6a"/>'+
+  '<ellipse cx="50" cy="62" rx="14" ry="11" fill="#e8b48c"/>';
+TEKENING['noot'] = '<circle cx="50" cy="56" r="30" fill="#b57f4a"/>'+
+  '<path d="M50,26 q22,8 22,30 q0,20 -22,30 Z" fill="#a06e3c"/>'+
+  '<path d="M50,26 v60" stroke="#8c6242" stroke-width="3.5"/>'+
+  '<path d="M34,36 q12,20 0,40 M66,36 q-12,20 0,40" stroke="#8c6242" stroke-width="3" fill="none"/>'+
+  '<path d="M40,28 q10,-14 20,0 q-10,6 -20,0 Z" fill="#6b4a2e"/>'+
+  '<path d="M50,24 q-4,-12 -14,-14 q2,12 12,14 Z" fill="#4fae57"/>';
+TEKENING['zoon'] = '<circle cx="30" cy="44" r="15" fill="#f3d5c0"/>'+
+  '<path d="M15,42 q0,-15 15,-15 q15,0 15,15 q-5,-8 -15,-8 q-10,0 -15,8 Z" fill="#8c6242"/>'+
+  '<circle cx="24" cy="44" r="2.6" fill="#2a2440"/><circle cx="36" cy="44" r="2.6" fill="#2a2440"/>'+
+  '<path d="M26,51 q4,3 8,0" stroke="#d1495b" stroke-width="2.2" fill="none"/>'+
+  '<path d="M19,64 h22 l6,24 h-34 Z" fill="#5bb8f5"/>'+
+  '<circle cx="72" cy="24" r="12" fill="#e8b48c"/>'+
+  '<path d="M60,22 q12,-10 24,0 q-2,-12 -12,-12 q-10,0 -12,12 Z" fill="#5a4030"/>'+
+  '<path d="M60,42 q12,-5 24,0 l5,46 h-34 Z" fill="#9b93ab"/>'+
+  '<path d="M60,46 q-12,14 -14,22" stroke="#e8b48c" stroke-width="8" stroke-linecap="round"/>';
+TEKENING['ijs'] = '<path d="M34,44 h32 l-12,42 h-8 Z" fill="#e2a05f"/>'+
+  '<g stroke="#c98f4a" stroke-width="2"><path d="M38,54 l24,0 M40,64 l20,0 M42,74 l16,0"/></g>'+
+  '<circle cx="38" cy="38" r="15" fill="#ff9ec7"/><circle cx="62" cy="38" r="15" fill="#fffaf5"/>'+
+  '<circle cx="50" cy="24" r="15" fill="#a8d94f"/>'+
+  '<circle cx="50" cy="12" r="5" fill="#e63946"/>';
+TEKENING['vijf'] = '<path d="M64,18 h-26 l-5,26 q10,-6 18,-2 q16,6 14,22 q-2,18 -20,18 q-14,0 -20,-10" fill="none" stroke="#9b7ede" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+TEKENING['muur'] = '<g fill="#d1495b" stroke="#fffaf5" stroke-width="3">'+
+  '<rect x="12" y="22" width="34" height="16"/><rect x="50" y="22" width="34" height="16"/>'+
+  '<rect x="12" y="42" width="16" height="16"/><rect x="32" y="42" width="34" height="16"/><rect x="70" y="42" width="18" height="16"/>'+
+  '<rect x="12" y="62" width="34" height="16"/><rect x="50" y="62" width="34" height="16"/></g>';
+TEKENING['vuur'] = '<path d="M50,88 q-28,-14 -26,-38 q2,-20 16,-20 q0,14 8,16 q-12,-24 6,-36 q-2,24 14,32 q16,10 8,34 q-6,14 -26,12 Z" fill="#ff9f3a"/>'+
+  '<path d="M50,88 q-14,-10 -12,-24 q2,-10 8,-12 q0,8 5,9 q-6,-14 4,-22 q0,14 8,19 q8,6 4,20 q-4,10 -17,10 Z" fill="#ffd166"/>';
+TEKENING['muis'] = '<path d="M70,62 q20,0 18,-14" stroke="#e8b0bf" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="32" cy="34" r="15" fill="#b9bec9"/><circle cx="66" cy="32" r="15" fill="#b9bec9"/>'+
+  '<circle cx="32" cy="34" r="8" fill="#e8b0bf"/><circle cx="66" cy="32" r="8" fill="#e8b0bf"/>'+
+  '<ellipse cx="50" cy="58" rx="26" ry="22" fill="#c9cdd6"/>'+
+  '<circle cx="41" cy="54" r="3.4" fill="#2a2440"/><circle cx="59" cy="54" r="3.4" fill="#2a2440"/>'+
+  '<ellipse cx="50" cy="64" rx="5" ry="4" fill="#e07a9a"/>'+
+  '<g stroke="#9aa0ab" stroke-width="2"><path d="M44,66 L26,62 M44,70 L26,74 M56,66 L74,62 M56,70 L74,74"/></g>';
+TEKENING['duim'] = '<path d="M34,42 q0,-26 16,-30 q10,-2 8,10 q-2,10 -6,16 l24,0 q12,0 12,10 q0,8 -8,9 q8,2 6,10 q-2,7 -9,7 q6,3 3,9 q-3,6 -10,5 q3,4 -1,8 q-4,4 -14,4 l-21,0 Z" fill="#f3d5c0"/>'+
+  '<rect x="12" y="40" width="22" height="48" rx="6" fill="#e8b48c"/>';
+TEKENING['tuin'] = '<rect x="4" y="68" width="92" height="20" fill="#76c468"/>'+
+  '<g fill="#fffaf5" stroke="#c9bdb2" stroke-width="2">'+
+  '<rect x="8" y="52" width="8" height="30" rx="3"/><rect x="24" y="52" width="8" height="30" rx="3"/>'+
+  '<rect x="68" y="52" width="8" height="30" rx="3"/><rect x="84" y="52" width="8" height="30" rx="3"/>'+
+  '<rect x="4" y="58" width="92" height="6" rx="3"/></g>'+
+  '<path d="M46,72 v-16" stroke="#2f7d4f" stroke-width="4"/><circle cx="46" cy="50" r="9" fill="#ff7aa8"/><circle cx="46" cy="50" r="4" fill="#ffd166"/>'+
+  '<path d="M58,74 v-12" stroke="#2f7d4f" stroke-width="4"/><circle cx="58" cy="56" r="8" fill="#ffd166"/><circle cx="58" cy="56" r="3.4" fill="#e2865f"/>'+
+  '<path d="M20,20 q10,-8 18,0 q10,-6 16,4 q-20,6 -34,-4 Z" fill="#dff2ff"/>';
+TEKENING['uil'] = '<ellipse cx="50" cy="56" rx="28" ry="30" fill="#b5885c"/>'+
+  '<ellipse cx="50" cy="62" rx="18" ry="22" fill="#e8c09a"/>'+
+  '<circle cx="38" cy="42" r="13" fill="#fffaf5"/><circle cx="62" cy="42" r="13" fill="#fffaf5"/>'+
+  '<circle cx="38" cy="42" r="6" fill="#2a2440"/><circle cx="62" cy="42" r="6" fill="#2a2440"/>'+
+  '<path d="M50,48 l7,9 h-14 Z" fill="#ff9f3a"/>'+
+  '<path d="M24,20 l7,18 l14,-10 Z" fill="#b5885c"/><path d="M76,20 l-7,18 l-14,-10 Z" fill="#b5885c"/>'+
+  '<path d="M38,86 v6 M62,86 v6" stroke="#ff9f3a" stroke-width="6" stroke-linecap="round"/>';
+TEKENING['ui'] = '<path d="M50,24 q28,10 28,34 q0,24 -28,28 q-28,-4 -28,-28 q0,-24 28,-34 Z" fill="#e8c6a0"/>'+
+  '<path d="M50,24 q-12,12 -12,34 q0,18 12,28" stroke="#c9a07a" stroke-width="3" fill="none"/>'+
+  '<path d="M50,24 q12,12 12,34 q0,18 -12,28" stroke="#c9a07a" stroke-width="3" fill="none"/>'+
+  '<path d="M50,24 q-6,-12 -14,-16 q2,12 10,16 Z" fill="#4fae57"/>'+
+  '<path d="M50,24 q6,-14 16,-18 q-2,14 -12,18 Z" fill="#4fae57"/>';
+TEKENING['zee'] = '<rect x="6" y="40" width="88" height="44" rx="8" fill="#5bb8f5"/>'+
+  '<path d="M6,52 q12,-8 22,0 q12,8 22,0 q12,-8 22,0 q12,8 22,0" stroke="#9ddcff" stroke-width="5" fill="none"/>'+
+  '<path d="M6,66 q12,-8 22,0 q12,8 22,0 q12,-8 22,0 q12,8 22,0" stroke="#9ddcff" stroke-width="5" fill="none"/>'+
+  '<circle cx="74" cy="22" r="12" fill="#ffd166"/>';
+TEKENING['pijl'] = '<path d="M10,50 h46" stroke="#4a4560" stroke-width="12" stroke-linecap="round"/>'+
+  '<path d="M52,20 L94,50 L52,80 Z" fill="#e63946"/>';
+TEKENING['slee'] = '<path d="M16,40 h58 q10,0 10,8 v8 h-68 Z" fill="#e2865f"/>'+
+  '<path d="M14,66 h74 q8,0 8,8 q0,8 -8,8 h-70 q-10,0 -10,-10 q0,-14 14,-14" stroke="#9b7ede" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<path d="M28,56 v12 M50,56 v12 M72,56 v12" stroke="#c9a07a" stroke-width="5"/>'+
+  '<path d="M20,40 v-10 q0,-6 8,-6" stroke="#9b7ede" stroke-width="6" fill="none" stroke-linecap="round"/>';
+TEKENING['boom'] = '<rect x="43" y="52" width="14" height="36" fill="#8c6242"/>'+
+  '<circle cx="50" cy="36" r="26" fill="#4fae57"/>'+
+  '<circle cx="30" cy="48" r="17" fill="#5bbd63"/><circle cx="70" cy="48" r="17" fill="#2f7d4f"/>'+
+  '<path d="M50,70 l-12,-12 M50,62 l12,-10" stroke="#8c6242" stroke-width="5"/>';
+
+/* --- niveau 1 en 2, rest --- */
+TEKENING['jas'] = '<path d="M34,26 h32 l16,10 l-6,16 l-6,-4 v36 h-40 v-36 l-6,4 l-6,-16 Z" fill="#5bb8f5"/>'+
+  '<path d="M34,26 l16,14 l16,-14 l-6,-4 h-20 Z" fill="#3d94cc"/>'+
+  '<path d="M50,40 v44" stroke="#3d94cc" stroke-width="3"/>'+
+  '<circle cx="56" cy="52" r="3" fill="#ffd166"/><circle cx="56" cy="66" r="3" fill="#ffd166"/>';
+TEKENING['wol'] = '<circle cx="50" cy="52" r="30" fill="#ff9ec7"/>'+
+  '<g stroke="#e85c8d" stroke-width="3" fill="none">'+
+  '<path d="M24,38 q26,14 50,-2 M22,52 q28,16 54,-6 M26,66 q24,12 48,-4"/>'+
+  '<path d="M36,24 q14,28 2,54 M58,22 q16,28 4,56"/></g>'+
+  '<path d="M78,62 q16,8 12,22" stroke="#ff9ec7" stroke-width="5" fill="none" stroke-linecap="round"/>';
+TEKENING['hut'] = '<path d="M50,16 L90,50 h-10 v34 h-60 v-34 h-10 Z" fill="#c98f6a"/>'+
+  '<path d="M50,16 L90,50 h-80 Z" fill="#8c6242"/>'+
+  '<path d="M40,84 v-22 a10,10 0 0 1 20,0 v22 Z" fill="#6b4a2e"/>'+
+  '<g stroke="#a9754f" stroke-width="2.5"><path d="M20,60 h60 M20,70 h60"/></g>';
+TEKENING['web'] = '<g stroke="#9fb4d4" stroke-width="2.5" fill="none">'+
+  '<path d="M50,8 v84 M8,50 h84 M20,20 L80,80 M80,20 L20,80"/>'+
+  '<path d="M50,20 L68,32 L80,50 L68,68 L50,80 L32,68 L20,50 L32,32 Z"/>'+
+  '<path d="M50,32 L62,40 L70,50 L62,60 L50,68 L38,60 L30,50 L38,40 Z"/>'+
+  '<path d="M50,42 L57,47 L60,50 L57,55 L50,58 L43,55 L40,50 L43,47 Z"/></g>';
+TEKENING['hek'] = '<g fill="#fffaf5" stroke="#c9bdb2" stroke-width="3">'+
+  '<path d="M12,34 l8,-10 l8,10 v52 h-16 Z"/><path d="M34,34 l8,-10 l8,10 v52 h-16 Z"/>'+
+  '<path d="M56,34 l8,-10 l8,10 v52 h-16 Z"/><path d="M78,34 l8,-10 l8,10 v52 h-16 Z"/></g>'+
+  '<g fill="#e8e3db" stroke="#c9bdb2" stroke-width="3"><rect x="6" y="44" width="92" height="9"/><rect x="6" y="66" width="92" height="9"/></g>';
+TEKENING['maan'] = '<path d="M68,14 A38,38 0 1 0 68,86 A34,34 0 0 1 68,14 Z" fill="#ffd166"/>'+
+  '<circle cx="38" cy="36" r="5" fill="#e8b84d"/><circle cx="30" cy="56" r="7" fill="#e8b84d"/>'+
+  '<circle cx="44" cy="72" r="4" fill="#e8b84d"/>'+
+  '<path d="M84,26 l2.5,7 l7,2.5 l-7,2.5 l-2.5,7 l-2.5,-7 l-7,-2.5 l7,-2.5 Z" fill="#ffe08a"/>';
+TEKENING['aap'] = '<circle cx="22" cy="42" r="12" fill="#a9754f"/><circle cx="78" cy="42" r="12" fill="#a9754f"/>'+
+  '<circle cx="22" cy="42" r="6" fill="#e8b48c"/><circle cx="78" cy="42" r="6" fill="#e8b48c"/>'+
+  '<circle cx="50" cy="48" r="28" fill="#a9754f"/>'+
+  '<path d="M50,30 q22,0 22,22 q0,20 -22,24 q-22,-4 -22,-24 q0,-22 22,-22 Z" fill="#e8c09a"/>'+
+  '<circle cx="40" cy="44" r="4" fill="#2a2440"/><circle cx="60" cy="44" r="4" fill="#2a2440"/>'+
+  '<ellipse cx="50" cy="58" rx="9" ry="6" fill="#d9ab8a"/>'+
+  '<circle cx="46" cy="56" r="1.8" fill="#6b4a2e"/><circle cx="54" cy="56" r="1.8" fill="#6b4a2e"/>'+
+  '<path d="M43,66 q7,6 14,0" stroke="#8c6242" stroke-width="2.6" fill="none"/>';
+TEKENING['kaas'] = '<path d="M10,66 L62,30 q22,-2 28,12 L90,66 Z" fill="#ffd166"/>'+
+  '<path d="M10,66 h80 v10 h-80 Z" fill="#e8b84d"/>'+
+  '<circle cx="36" cy="58" r="6" fill="#e8b84d"/><circle cx="58" cy="48" r="5" fill="#e8b84d"/>'+
+  '<circle cx="74" cy="58" r="4" fill="#e8b84d"/><circle cx="52" cy="62" r="3.4" fill="#e8b84d"/>';
+TEKENING['haan'] = '<ellipse cx="52" cy="60" rx="24" ry="20" fill="#e2865f"/>'+
+  '<circle cx="32" cy="38" r="13" fill="#f0a070"/>'+
+  '<path d="M22,26 q4,-12 9,-2 q5,-12 9,-2 q4,-10 7,2 q2,6 -12,6 q-15,0 -13,-4 Z" fill="#e63946"/>'+
+  '<path d="M20,40 L6,44 L20,48 Z" fill="#ff9f3a"/>'+
+  '<path d="M28,48 q-2,10 5,10 q6,0 5,-8 Z" fill="#e63946"/>'+
+  '<circle cx="30" cy="36" r="2.8" fill="#2a2440"/>'+
+  '<path d="M72,52 q22,-10 20,-30 q10,22 -8,36 q10,2 12,14 q-18,2 -24,-20 Z" fill="#2f7d4f"/>'+
+  '<path d="M44,80 v8 M60,80 v8" stroke="#ff9f3a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['koe'] = '<ellipse cx="52" cy="58" rx="32" ry="24" fill="#fffaf5"/>'+
+  '<path d="M30,44 q14,-6 18,6 q2,12 -12,12 q-12,-2 -6,-18 Z" fill="#3b3350"/>'+
+  '<path d="M68,70 q12,-4 16,4 q-2,10 -14,8 q-8,-4 -2,-12 Z" fill="#3b3350"/>'+
+  '<ellipse cx="22" cy="40" rx="16" ry="14" fill="#f3efe6"/>'+
+  '<ellipse cx="18" cy="46" rx="11" ry="8" fill="#e8b0bf"/>'+
+  '<circle cx="12" cy="45" r="2" fill="#6d6485"/><circle cx="24" cy="45" r="2" fill="#6d6485"/>'+
+  '<circle cx="16" cy="32" r="2.6" fill="#2a2440"/><circle cx="28" cy="31" r="2.6" fill="#2a2440"/>'+
+  '<path d="M10,26 q-8,-8 -2,-12 q6,4 6,10 Z" fill="#e8d4c0"/><path d="M32,24 q8,-8 2,-12 q-6,4 -6,10 Z" fill="#e8d4c0"/>'+
+  '<ellipse cx="6" cy="36" rx="7" ry="5" fill="#f3efe6"/><ellipse cx="38" cy="34" rx="7" ry="5" fill="#f3efe6"/>'+
+  '<path d="M38,82 v8 M56,82 v8 M74,80 v8" stroke="#c9bdb2" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['boek'] = '<path d="M14,22 h30 q6,0 6,6 v54 q0,-6 -6,-6 h-30 Z" fill="#5bb8f5"/>'+
+  '<path d="M86,22 h-30 q-6,0 -6,6 v54 q0,-6 6,-6 h30 Z" fill="#3d94cc"/>'+
+  '<path d="M14,22 h30 q6,0 6,6 v54 q0,-6 -6,-6 h-30 Z" fill="none" stroke="#2f6fa8" stroke-width="2"/>'+
+  '<g stroke="#dff2ff" stroke-width="2.5"><path d="M20,36 h22 M20,46 h22 M20,56 h22 M58,36 h22 M58,46 h22 M58,56 h22"/></g>';
+TEKENING['hoed'] = '<path d="M30,52 q0,-34 20,-34 q20,0 20,34 Z" fill="#9b7ede"/>'+
+  '<rect x="26" y="44" width="48" height="10" rx="4" fill="#ffd166"/>'+
+  '<ellipse cx="50" cy="56" rx="42" ry="12" fill="#8f6ed0"/>'+
+  '<ellipse cx="50" cy="53" rx="42" ry="11" fill="#b79ae8"/>';
+TEKENING['twee'] = '<path d="M30,34 q0,-16 20,-16 q20,0 20,16 q0,14 -18,26 l-22,22 h42" fill="none" stroke="#9b7ede" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+TEKENING['drie'] = '<path d="M30,28 q6,-10 20,-10 q20,0 20,15 q0,13 -18,15 q18,2 18,16 q0,16 -20,16 q-15,0 -21,-11" fill="none" stroke="#9b7ede" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+TEKENING['vier'] = '<path d="M62,18 L26,62 h50 M62,18 v64" fill="none" stroke="#9b7ede" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>';
+TEKENING['mier'] = '<ellipse cx="74" cy="58" rx="18" ry="14" fill="#6b4a2e"/>'+
+  '<ellipse cx="50" cy="54" rx="11" ry="10" fill="#8c6242"/>'+
+  '<circle cx="28" cy="48" r="13" fill="#6b4a2e"/>'+
+  '<circle cx="23" cy="45" r="3" fill="#fffaf5"/><circle cx="33" cy="45" r="3" fill="#fffaf5"/>'+
+  '<path d="M20,36 q-6,-14 -14,-16 M34,34 q4,-14 14,-18" stroke="#6b4a2e" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<g stroke="#6b4a2e" stroke-width="3.5" stroke-linecap="round">'+
+  '<path d="M44,62 l-8,18 M54,64 l4,18 M66,68 l6,16 M44,46 l-8,-12 M58,44 l6,-12"/></g>';
+TEKENING['wiel'] = '<circle cx="50" cy="50" r="34" fill="#3b3350"/>'+
+  '<circle cx="50" cy="50" r="22" fill="#9fa4ae"/>'+
+  '<circle cx="50" cy="50" r="8" fill="#6d6485"/>'+
+  '<g stroke="#6d6485" stroke-width="4"><path d="M50,28 v44 M28,50 h44 M34,34 l32,32 M66,34 l-32,32"/></g>'+
+  '<g stroke="#2a2440" stroke-width="3"><path d="M50,16 v8 M50,76 v8 M16,50 h8 M76,50 h8"/></g>';
+TEKENING['ei'] = '<path d="M50,12 q25,17 25,43 q0,27 -25,31 q-25,-4 -25,-31 q0,-26 25,-43 Z" fill="#f6efe2" stroke="#d9cdb8" stroke-width="3"/>'+
+  '<ellipse cx="39" cy="48" rx="7" ry="12" fill="#fffaf5"/>';
+TEKENING['geit'] = '<ellipse cx="60" cy="60" rx="26" ry="18" fill="#e8dcc8"/>'+
+  '<path d="M18,26 q-10,-12 -2,-18 q10,6 10,20 q0,10 -8,10 Z" fill="#8c6242"/>'+
+  '<path d="M38,24 q6,-16 18,-16 q-6,12 -14,20 q-6,6 -4,-4 Z" fill="#8c6242"/>'+
+  '<ellipse cx="30" cy="44" rx="16" ry="13" fill="#f3ead8"/>'+
+  '<ellipse cx="10" cy="42" rx="10" ry="5.5" fill="#d2c6b0" transform="rotate(-22 10 42)"/>'+
+  '<ellipse cx="50" cy="40" rx="10" ry="5.5" fill="#d2c6b0" transform="rotate(22 50 40)"/>'+
+  '<circle cx="24" cy="43" r="2.8" fill="#2a2440"/><circle cx="36" cy="42" r="2.8" fill="#2a2440"/>'+
+  '<ellipse cx="27" cy="52" rx="8" ry="5" fill="#d9c8b0"/>'+
+  '<path d="M22,58 q-3,16 2,22 q6,-8 5,-22 Z" fill="#fffaf5"/>'+
+  '<path d="M48,76 v12 M62,78 v10 M78,74 v12" stroke="#e8dcc8" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['neus'] = '<path d="M42,12 q4,30 -8,46 q-9,13 4,18 q9,3 15,-3 q8,8 20,2 q11,-6 4,-17 q-13,-19 -11,-46" fill="#f3d5c0" stroke="#dba888" stroke-width="3" stroke-linejoin="round"/>'+
+  '<ellipse cx="44" cy="68" rx="6.5" ry="4.5" fill="#cf8f70"/><ellipse cx="70" cy="68" rx="6.5" ry="4.5" fill="#cf8f70"/>'+
+  '<path d="M52,76 q10,6 20,0" stroke="#dba888" stroke-width="3" fill="none"/>';
+TEKENING['deur'] = '<rect x="22" y="12" width="56" height="78" rx="6" fill="#a9754f"/>'+
+  '<rect x="30" y="20" width="40" height="62" rx="4" fill="#c98f6a"/>'+
+  '<rect x="36" y="26" width="28" height="22" rx="3" fill="#b57f4a"/>'+
+  '<rect x="36" y="54" width="28" height="22" rx="3" fill="#b57f4a"/>'+
+  '<circle cx="66" cy="52" r="5" fill="#ffd166"/>';
+TEKENING['goud'] = '<path d="M20,64 h40 l6,16 h-52 Z" fill="#ffd166"/>'+
+  '<path d="M34,46 h40 l6,16 h-52 Z" fill="#ffe08a"/>'+
+  '<path d="M48,28 h30 l6,16 h-42 Z" fill="#ffd166"/>'+
+  '<g stroke="#e8b84d" stroke-width="2.5"><path d="M20,64 h40 M34,46 h40 M48,28 h30"/></g>'+
+  '<path d="M66,18 l3,7 l7,1 l-5,5 l1,7 l-6,-3 l-6,3 l1,-7 l-5,-5 l7,-1 Z" fill="#fffaf5" opacity=".8"/>';
+TEKENING['zout'] = '<path d="M32,34 h36 l6,50 h-48 Z" fill="#dff2ff"/>'+
+  '<path d="M32,34 h36 v-6 a18,8 0 0 0 -36,0 Z" fill="#9fb4d4"/>'+
+  '<g fill="#fffaf5"><circle cx="42" cy="24" r="2.4"/><circle cx="50" cy="20" r="2.4"/><circle cx="58" cy="24" r="2.4"/></g>'+
+  '<path d="M38,52 h24 M36,66 h28" stroke="#fffaf5" stroke-width="4"/>'+
+  '<g fill="#fffaf5"><circle cx="24" cy="78" r="3"/><circle cx="18" cy="86" r="2.4"/><circle cx="82" cy="80" r="3"/></g>';
+
+/* --- niveau 3 --- */
+TEKENING['vlag'] = '<rect x="18" y="10" width="7" height="80" rx="3" fill="#8c6242"/>'+
+  '<path d="M25,16 h58 l-12,16 l12,16 h-58 Z" fill="#e63946"/>'+
+  '<circle cx="48" cy="32" r="7" fill="#ffd166"/>';
+TEKENING['klok'] = '<circle cx="50" cy="52" r="36" fill="#fffaf5" stroke="#6d6485" stroke-width="5"/>'+
+  '<g stroke="#9b93ab" stroke-width="3"><path d="M50,22 v6 M50,76 v6 M20,52 h6 M74,52 h6"/></g>'+
+  '<path d="M50,52 V32" stroke="#2a2440" stroke-width="5" stroke-linecap="round"/>'+
+  '<path d="M50,52 l18,10" stroke="#e63946" stroke-width="4" stroke-linecap="round"/>'+
+  '<circle cx="50" cy="52" r="4" fill="#2a2440"/>'+
+  '<path d="M34,18 l6,-8 M66,18 l-6,-8" stroke="#6d6485" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['stok'] = '<path d="M22,86 L68,22 q6,-8 14,-4 q8,6 2,14 L38,94 Z" fill="#c98f6a"/>'+
+  '<path d="M22,86 L68,22" stroke="#a9754f" stroke-width="3"/>'+
+  '<circle cx="78" cy="22" r="6" fill="#a9754f"/>';
+TEKENING['step'] = '<circle cx="24" cy="76" r="11" fill="#3b3350"/><circle cx="24" cy="76" r="4" fill="#9fa4ae"/>'+
+  '<circle cx="80" cy="76" r="11" fill="#3b3350"/><circle cx="80" cy="76" r="4" fill="#9fa4ae"/>'+
+  '<path d="M20,70 h62" stroke="#5bb8f5" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M80,70 V22" stroke="#9fa4ae" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M60,20 h36" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>';
+TEKENING['trap'] = '<path d="M12,88 v-14 h22 v-16 h22 v-16 h22 v-16 h22 v62 Z" fill="#c98f6a"/>'+
+  '<g stroke="#a9754f" stroke-width="3" fill="none"><path d="M12,74 h22 v-16 h22 v-16 h22 v-16 h22"/></g>';
+TEKENING['mand'] = '<path d="M16,40 h68 l-8,46 h-52 Z" fill="#e8c06a"/>'+
+  '<g stroke="#c99a2e" stroke-width="3"><path d="M18,52 h64 M20,64 h60 M22,76 h56 M34,40 l-4,46 M50,40 v46 M66,40 l4,46"/></g>'+
+  '<path d="M26,40 q24,-28 48,0" stroke="#c99a2e" stroke-width="6" fill="none"/>'+
+  '<rect x="12" y="34" width="76" height="10" rx="5" fill="#c99a2e"/>';
+TEKENING['kist'] = '<path d="M14,44 h72 v40 h-72 Z" fill="#a9754f"/>'+
+  '<path d="M14,44 q36,-26 72,0 Z" fill="#c98f6a"/>'+
+  '<g stroke="#6b4a2e" stroke-width="4"><path d="M14,56 h72 M30,44 v40 M70,44 v40"/></g>'+
+  '<rect x="42" y="50" width="16" height="18" rx="3" fill="#ffd166"/>'+
+  '<circle cx="50" cy="60" r="3" fill="#8c6242"/>';
+TEKENING['lamp'] = '<rect x="46" y="8" width="8" height="18" fill="#9fa4ae"/>'+
+  '<path d="M22,56 L34,26 h32 l12,30 Z" fill="#ffd166"/>'+
+  '<ellipse cx="50" cy="56" rx="28" ry="7" fill="#ffe08a"/>'+
+  '<circle cx="50" cy="66" r="9" fill="#fff8d8"/>'+
+  '<g stroke="#ffd166" stroke-width="4" stroke-linecap="round"><path d="M28,76 l-8,8 M72,76 l8,8 M50,82 v10"/></g>';
+TEKENING['tent'] = '<path d="M12,82 L50,16 L88,82 Z" fill="#4fcf9a"/>'+
+  '<path d="M50,16 L88,82 H66 Z" fill="#2f9d73"/>'+
+  '<path d="M36,82 q14,-34 28,0 Z" fill="#2a2440"/>'+
+  '<path d="M50,16 v-8" stroke="#8c6242" stroke-width="4"/>'+
+  '<path d="M8,86 h84" stroke="#c9a07a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['ster'] = '<path d="M50,8 L62,38 L94,40 L68,60 L78,90 L50,72 L22,90 L32,60 L6,40 L38,38 Z" fill="#ffd166"/>';
+TEKENING['slak'] = '<path d="M14,78 q-6,-12 8,-14 h20 l6,14 Z" fill="#c2d94f"/>'+
+  '<path d="M18,64 q-6,-18 4,-22 q6,-2 6,6" stroke="#c2d94f" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="24" cy="40" r="4" fill="#2a2440"/>'+
+  '<path d="M30,64 q-6,-16 2,-20" stroke="#c2d94f" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="34" cy="42" r="3.4" fill="#2a2440"/>'+
+  '<circle cx="62" cy="56" r="26" fill="#e2865f"/>'+
+  '<path d="M62,56 m-16,0 a16,16 0 1 1 16,16 a11,11 0 1 1 -11,-11 a6,6 0 1 1 6,6" fill="none" stroke="#a9754f" stroke-width="5"/>';
+TEKENING['spin'] = '<g stroke="#2a2440" stroke-width="4" stroke-linecap="round" fill="none">'+
+  '<path d="M34,50 q-18,-6 -22,-20 M34,56 q-20,2 -26,14 M66,50 q18,-6 22,-20 M66,56 q20,2 26,14"/>'+
+  '<path d="M38,44 q-10,-14 -6,-26 M62,44 q10,-14 6,-26 M38,66 q-10,14 -4,24 M62,66 q10,14 4,24"/></g>'+
+  '<ellipse cx="50" cy="58" rx="22" ry="19" fill="#3b3350"/>'+
+  '<circle cx="50" cy="38" r="13" fill="#2a2440"/>'+
+  '<circle cx="45" cy="35" r="3.4" fill="#fffaf5"/><circle cx="55" cy="35" r="3.4" fill="#fffaf5"/>';
+TEKENING['rups'] = '<circle cx="76" cy="58" r="13" fill="#a8d94f"/><circle cx="58" cy="60" r="14" fill="#c2d94f"/>'+
+  '<circle cx="40" cy="58" r="14" fill="#a8d94f"/><circle cx="22" cy="52" r="15" fill="#c2d94f"/>'+
+  '<circle cx="17" cy="48" r="3" fill="#2a2440"/><circle cx="27" cy="48" r="3" fill="#2a2440"/>'+
+  '<path d="M20,58 q6,5 12,1" stroke="#6b8a2a" stroke-width="2.6" fill="none"/>'+
+  '<path d="M14,34 q-2,-10 4,-12 M28,34 q4,-10 10,-10" stroke="#6b8a2a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<g stroke="#6b8a2a" stroke-width="4" stroke-linecap="round"><path d="M36,72 v8 M52,74 v8 M70,70 v8"/></g>';
+TEKENING['vork'] = '<rect x="44" y="40" width="12" height="52" rx="5" fill="#c9cdd6"/>'+
+  '<path d="M30,8 v28 q0,10 20,10 q20,0 20,-10 V8" fill="none" stroke="#c9cdd6" stroke-width="7" stroke-linecap="round"/>'+
+  '<path d="M43,8 v26 M57,8 v26" stroke="#c9cdd6" stroke-width="7" stroke-linecap="round"/>';
+TEKENING['kers'] = '<path d="M38,52 q4,-30 20,-38 q16,8 22,2" stroke="#2f7d4f" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="36" cy="64" r="18" fill="#e63946"/><circle cx="68" cy="68" r="15" fill="#c9323f"/>'+
+  '<circle cx="30" cy="58" r="5" fill="#ff8a94" opacity=".8"/>';
+TEKENING['melk'] = '<path d="M34,32 h32 v54 h-32 Z" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<path d="M34,32 L42,14 h16 l8,18 Z" fill="#dff2ff" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<rect x="38" y="48" width="24" height="22" rx="3" fill="#5bb8f5"/>'+
+  '<path d="M44,58 q6,-8 12,0 q-6,8 -12,0 Z" fill="#fffaf5"/>';
+TEKENING['verf'] = '<path d="M24,36 h52 l-6,52 h-40 Z" fill="#9fa4ae"/>'+
+  '<path d="M24,36 h52 v-4 a26,10 0 0 0 -52,0 Z" fill="#c9cdd6"/>'+
+  '<path d="M27,56 h46 l-4,32 h-38 Z" fill="#5bb8f5"/>'+
+  '<path d="M80,30 q14,-14 14,-6 q0,8 -14,14 Z" fill="#5bb8f5"/>'+
+  '<circle cx="86" cy="60" r="7" fill="#e63946"/><circle cx="14" cy="26" r="6" fill="#ffd166"/>';
+TEKENING['plant'] = '<path d="M32,60 h36 l-5,28 h-26 Z" fill="#e2865f"/>'+
+  '<rect x="28" y="54" width="44" height="10" rx="4" fill="#c96f4a"/>'+
+  '<path d="M50,56 V26" stroke="#2f7d4f" stroke-width="5"/>'+
+  '<path d="M50,42 q-22,-6 -24,-22 q22,2 24,22 Z" fill="#4fae57"/>'+
+  '<path d="M50,36 q22,-8 24,-24 q-22,4 -24,24 Z" fill="#5bbd63"/>'+
+  '<path d="M50,52 q-18,-2 -20,-14 q18,0 20,14 Z" fill="#2f7d4f"/>';
+TEKENING['krant'] = '<path d="M14,24 h64 v62 h-64 Z" fill="#fffaf5" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<path d="M78,32 h10 v54 h-10 Z" fill="#e8e3db" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<rect x="20" y="30" width="52" height="10" rx="2" fill="#2a2440"/>'+
+  '<rect x="20" y="46" width="22" height="18" rx="2" fill="#9fb4d4"/>'+
+  '<g stroke="#9b93ab" stroke-width="2.5"><path d="M48,48 h24 M48,56 h24 M48,64 h24 M20,70 h52 M20,78 h52"/></g>';
+TEKENING['druif'] = '<path d="M50,30 q4,-14 16,-18" stroke="#8c6242" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M62,14 q14,-4 18,6 q-14,4 -18,-6 Z" fill="#4fae57"/>'+
+  '<g fill="#9b7ede">'+
+  '<circle cx="50" cy="36" r="10"/><circle cx="36" cy="50" r="10"/><circle cx="64" cy="50" r="10"/>'+
+  '<circle cx="50" cy="56" r="10"/><circle cx="28" cy="66" r="9"/><circle cx="72" cy="66" r="9"/>'+
+  '<circle cx="50" cy="72" r="9"/><circle cx="38" cy="80" r="8"/><circle cx="62" cy="80" r="8"/></g>'+
+  '<g fill="#b79ae8"><circle cx="47" cy="33" r="3"/><circle cx="33" cy="47" r="3"/><circle cx="61" cy="47" r="3"/></g>';
+TEKENING['fles'] = '<path d="M40,10 h20 v20 l10,14 v42 a6,6 0 0 1 -6,6 h-28 a6,6 0 0 1 -6,-6 V44 l10,-14 Z" fill="#9ddcff" opacity=".9"/>'+
+  '<path d="M30,54 h40 v32 a6,6 0 0 1 -6,6 h-28 a6,6 0 0 1 -6,-6 Z" fill="#5bb8f5"/>'+
+  '<rect x="38" y="6" width="24" height="10" rx="3" fill="#e63946"/>'+
+  '<rect x="34" y="58" width="32" height="16" rx="3" fill="#fffaf5" opacity=".85"/>';
+TEKENING['gras'] = '<rect x="4" y="76" width="92" height="12" rx="4" fill="#6b4a2e"/>'+
+  '<g fill="#4fae57">'+
+  '<path d="M12,78 q-4,-26 6,-36 q2,22 -2,36 Z"/><path d="M26,78 q6,-24 18,-30 q-6,20 -12,30 Z"/>'+
+  '<path d="M44,78 q-6,-28 2,-38 q6,24 2,38 Z"/><path d="M62,78 q8,-22 20,-28 q-8,18 -14,28 Z"/>'+
+  '<path d="M80,78 q-4,-24 4,-32 q4,20 0,32 Z"/></g>'+
+  '<g fill="#76c468"><path d="M20,78 q4,-18 12,-22 q-4,14 -8,22 Z"/><path d="M54,78 q-6,-20 0,-28 q6,16 2,28 Z"/></g>';
+TEKENING['stift'] = '<path d="M30,22 h40 v52 h-40 Z" fill="#e63946"/>'+
+  '<path d="M30,74 h40 v8 l-20,10 l-20,-10 Z" fill="#9b93ab"/>'+
+  '<path d="M38,84 l12,6 l12,-6 l-4,-4 h-16 Z" fill="#9b7ede"/>'+
+  '<rect x="30" y="14" width="40" height="12" rx="4" fill="#9b7ede"/>'+
+  '<rect x="34" y="36" width="32" height="12" rx="3" fill="#fffaf5" opacity=".8"/>';
+TEKENING['slot'] = '<path d="M32,44 V32 a18,18 0 0 1 36,0 v12" fill="none" stroke="#9fa4ae" stroke-width="9"/>'+
+  '<rect x="22" y="42" width="56" height="46" rx="8" fill="#ffd166"/>'+
+  '<circle cx="50" cy="60" r="7" fill="#8c6a1e"/>'+
+  '<path d="M47,64 h6 l-2,14 h-2 Z" fill="#8c6a1e"/>';
+TEKENING['kroon'] = '<path d="M14,78 L20,30 L36,48 L50,20 L64,48 L80,30 L86,78 Z" fill="#ffd166"/>'+
+  '<rect x="14" y="76" width="72" height="12" rx="4" fill="#e8b84d"/>'+
+  '<circle cx="20" cy="28" r="6" fill="#e63946"/><circle cx="50" cy="18" r="6" fill="#5bb8f5"/>'+
+  '<circle cx="80" cy="28" r="6" fill="#4fcf9a"/>'+
+  '<circle cx="34" cy="66" r="5" fill="#e63946"/><circle cx="50" cy="66" r="5" fill="#9b7ede"/>'+
+  '<circle cx="66" cy="66" r="5" fill="#5bb8f5"/>';
+TEKENING['vlees'] = '<path d="M26,22 q-12,-6 -16,2 q-4,8 6,10 q-10,4 -6,12 q4,8 16,2" fill="#f3efe6" stroke="#d9cdb8" stroke-width="3" stroke-linejoin="round"/>'+
+  '<path d="M24,18 q34,-8 54,14 q20,22 4,42 q-18,22 -42,10 q-26,-14 -16,-66 Z" fill="#d9566a"/>'+
+  '<path d="M34,28 q26,-6 42,12 q14,16 2,32 q-14,16 -32,6 q-20,-12 -12,-50 Z" fill="#f08a9a"/>'+
+  '<path d="M48,42 q14,-4 20,6 q6,10 -4,16 q-12,6 -18,-6 q-4,-12 2,-16 Z" fill="#fffaf5" opacity=".55"/>';
+TEKENING['strik'] = '<path d="M46,50 q-30,-26 -38,-8 q-8,18 38,8 Z" fill="#ff7aa8"/>'+
+  '<path d="M54,50 q30,-26 38,-8 q8,18 -38,8 Z" fill="#ff7aa8"/>'+
+  '<path d="M46,54 q-30,26 -38,8 q-8,-18 38,-8 Z" fill="#e85c8d"/>'+
+  '<path d="M54,54 q30,26 38,8 q8,-18 -38,-8 Z" fill="#e85c8d"/>'+
+  '<circle cx="50" cy="52" r="11" fill="#ff9ec7"/>';
+TEKENING['snor'] = '<path d="M50,44 q-8,-10 -24,-8 q-20,2 -20,18 q0,16 18,16 q16,0 26,-14 q10,14 26,14 q18,0 18,-16 q0,-16 -20,-18 q-16,-2 -24,8 Z" fill="#5a4030"/>'+
+  '<path d="M50,30 q-6,-8 -14,-8 M50,30 q6,-8 14,-8" stroke="#8c6242" stroke-width="3" fill="none"/>';
+TEKENING['strand'] = '<rect x="4" y="14" width="92" height="30" fill="#9ddcff"/>'+
+  '<path d="M4,44 h92 v12 h-92 Z" fill="#5bb8f5"/>'+
+  '<path d="M4,56 q20,-10 46,0 q26,10 46,0 v32 h-92 Z" fill="#f3e3c0"/>'+
+  '<circle cx="80" cy="24" r="9" fill="#ffd166"/>'+
+  '<path d="M26,84 q-6,-18 10,-20 q16,-2 12,20 Z" fill="#e2865f"/>'+
+  '<rect x="24" y="82" width="26" height="6" rx="3" fill="#c96f4a"/>'+
+  '<path d="M62,84 q-4,-12 6,-14 q10,-2 8,14 Z" fill="#ff7aa8"/>';
+TEKENING['storm'] = '<path d="M26,54 q-16,0 -16,-14 q0,-14 16,-14 q2,-16 20,-16 q18,0 20,16 q18,0 18,14 q0,14 -18,14 Z" fill="#8e94a3"/>'+
+  '<path d="M52,54 L34,80 h14 l-6,18 L68,68 H52 Z" fill="#ffd166"/>'+
+  '<g stroke="#6d6485" stroke-width="4" stroke-linecap="round"><path d="M22,62 l-6,14 M78,62 l6,14"/></g>';
+TEKENING['klomp'] = '<path d="M12,80 q-4,-28 14,-40 q16,-10 34,-10 q18,0 22,12 q4,12 -10,18 q-14,6 -14,14 q0,8 10,8 Z" fill="#ffd166"/>'+
+  '<path d="M12,80 h68 q4,0 4,5 q0,5 -4,5 h-66 q-4,0 -4,-5 q0,-5 2,-5 Z" fill="#e8b84d"/>'+
+  '<path d="M60,32 q-14,10 -12,22 q14,2 22,-10 q6,-12 -10,-12 Z" fill="#e8b84d"/>'+
+  '<circle cx="34" cy="54" r="6" fill="#e63946"/><circle cx="50" cy="48" r="4" fill="#5bb8f5"/>';
+TEKENING['grijs'] = '<rect x="18" y="18" width="64" height="64" rx="14" fill="#9fa4ae"/>'+
+  '<path d="M30,34 q14,-8 28,0" stroke="#c9cdd6" stroke-width="6" fill="none" stroke-linecap="round"/>';
+TEKENING['stoel'] = '<rect x="26" y="12" width="14" height="52" rx="5" fill="#a9754f"/>'+
+  '<rect x="26" y="52" width="54" height="12" rx="5" fill="#c98f6a"/>'+
+  '<rect x="30" y="20" width="36" height="9" rx="4" fill="#c98f6a"/>'+
+  '<rect x="30" y="34" width="36" height="9" rx="4" fill="#c98f6a"/>'+
+  '<rect x="30" y="64" width="10" height="26" rx="4" fill="#8c6242"/>'+
+  '<rect x="66" y="64" width="10" height="26" rx="4" fill="#8c6242"/>';
+TEKENING['schoen'] = '<path d="M12,80 q-2,-20 10,-26 q10,-5 18,-14 q6,-7 14,-3 q6,3 6,12 q0,10 14,14 q18,5 20,17 Z" fill="#5bb8f5"/>'+
+  '<path d="M12,80 h82 q4,0 4,5 q0,5 -4,5 h-82 q-4,0 -4,-5 q0,-5 4,-5 Z" fill="#2a2440"/>'+
+  '<path d="M44,40 l14,10 M38,48 l16,10 M32,56 l18,10" stroke="#fffaf5" stroke-width="3.5" stroke-linecap="round"/>';
+TEKENING['brood'] = '<path d="M14,76 q-6,-34 10,-44 q14,-8 26,-8 q12,0 26,8 q16,10 10,44 Z" fill="#e2a05f"/>'+
+  '<path d="M14,76 h72 q4,0 4,5 q0,5 -4,5 h-72 q-4,0 -4,-5 q0,-5 4,-5 Z" fill="#c98f4a"/>'+
+  '<path d="M26,34 q10,-10 14,2 M46,28 q10,-10 14,2 M64,34 q10,-8 12,4" stroke="#c98f4a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+TEKENING['bloem'] = '<path d="M50,88 V52" stroke="#2f7d4f" stroke-width="6"/>'+
+  '<path d="M50,72 q-20,-4 -22,-18 q18,0 22,18 Z" fill="#4fae57"/>'+
+  '<path d="M50,66 q20,-6 22,-20 q-18,2 -22,20 Z" fill="#5bbd63"/>'+
+  '<g fill="#ff7aa8">'+
+  '<ellipse cx="50" cy="18" rx="11" ry="14"/><ellipse cx="50" cy="52" rx="11" ry="14"/>'+
+  '<ellipse cx="33" cy="35" rx="14" ry="11"/><ellipse cx="67" cy="35" rx="14" ry="11"/></g>'+
+  '<circle cx="50" cy="35" r="11" fill="#ffd166"/>';
+TEKENING['fiets'] = '<circle cx="24" cy="66" r="19" fill="none" stroke="#3b3350" stroke-width="5"/>'+
+  '<circle cx="76" cy="66" r="19" fill="none" stroke="#3b3350" stroke-width="5"/>'+
+  '<path d="M24,66 L44,66 L58,36 L76,66 M44,66 L58,36 M44,66 L34,36" stroke="#e63946" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M28,36 h12" stroke="#2a2440" stroke-width="5" stroke-linecap="round"/>'+
+  '<path d="M52,30 h14" stroke="#2a2440" stroke-width="5" stroke-linecap="round"/>'+
+  '<circle cx="44" cy="66" r="5" fill="#9fa4ae"/>';
+TEKENING['trein'] = '<path d="M12,38 h40 v38 h-40 Z" fill="#e63946"/>'+
+  '<path d="M52,48 h36 v28 h-36 Z" fill="#5bb8f5"/>'+
+  '<rect x="18" y="44" width="14" height="14" rx="3" fill="#9ddcff"/>'+
+  '<rect x="36" y="44" width="12" height="14" rx="3" fill="#9ddcff"/>'+
+  '<rect x="58" y="54" width="10" height="12" rx="3" fill="#dff2ff"/>'+
+  '<rect x="72" y="54" width="10" height="12" rx="3" fill="#dff2ff"/>'+
+  '<rect x="24" y="24" width="12" height="16" rx="3" fill="#9fa4ae"/>'+
+  '<path d="M26,22 q4,-12 14,-10 q-6,8 -14,10 Z" fill="#cfe0ee"/>'+
+  '<rect x="8" y="76" width="84" height="7" rx="3" fill="#6d6485"/>'+
+  '<circle cx="26" cy="86" r="7" fill="#2a2440"/><circle cx="48" cy="86" r="7" fill="#2a2440"/>'+
+  '<circle cx="74" cy="86" r="7" fill="#2a2440"/>';
+TEKENING['paard'] = '<ellipse cx="62" cy="58" rx="28" ry="18" fill="#8c6242"/>'+
+  '<path d="M86,50 q16,-8 16,-26 q10,24 -10,36 Z" fill="#6b4a2e"/>'+
+  '<path d="M42,56 q-10,-22 0,-34 q7,-8 16,-3 q9,5 6,16 l-7,21 Z" fill="#8c6242"/>'+
+  '<path d="M52,12 q11,7 9,24 q-2,15 -9,22 l-7,-3 q9,-20 3,-41 Z" fill="#6b4a2e"/>'+
+  '<ellipse cx="38" cy="24" rx="11" ry="14" fill="#9c6f48" transform="rotate(-18 38 24)"/>'+
+  '<ellipse cx="30" cy="35" rx="8.5" ry="7" fill="#c9a07a" transform="rotate(-18 30 35)"/>'+
+  '<ellipse cx="27" cy="36" rx="2.2" ry="1.7" fill="#5a3c22"/>'+
+  '<path d="M33,10 l-3,-10 l10,7 Z" fill="#8c6242"/><path d="M45,9 l6,-10 l3,10 Z" fill="#8c6242"/>'+
+  '<circle cx="40" cy="22" r="2.8" fill="#2a2440"/>'+
+  '<path d="M46,74 v16 M58,76 v14 M70,76 v14 M82,72 v18" stroke="#8c6242" stroke-width="7" stroke-linecap="round"/>';
+TEKENING['kaars'] = '<path d="M36,36 h28 v50 h-28 Z" fill="#ffd0e4"/>'+
+  '<ellipse cx="50" cy="36" rx="14" ry="5" fill="#ffe3ef"/>'+
+  '<path d="M50,32 v-8" stroke="#6d6485" stroke-width="3"/>'+
+  '<path d="M50,24 q-10,-8 -4,-16 q2,6 6,6 q-4,-10 4,-12 q0,10 6,14 q6,8 -2,14 q-6,4 -10,-6 Z" fill="#ff9f3a"/>'+
+  '<path d="M50,24 q-5,-5 -2,-9 q1,4 3,4 q-2,-6 2,-7 q0,6 3,8 q3,4 -1,7 Z" fill="#ffd166"/>'+
+  '<path d="M38,86 h24 q4,0 4,4 h-32 q0,-4 4,-4 Z" fill="#e8b0c8"/>';
+TEKENING['taart'] = '<path d="M18,52 h64 v30 q0,6 -6,6 h-52 q-6,0 -6,-6 Z" fill="#f3d5c0"/>'+
+  '<path d="M18,52 q0,-10 32,-10 q32,0 32,10 q0,8 -32,8 q-32,0 -32,-8 Z" fill="#ff9ec7"/>'+
+  '<path d="M20,66 h60" stroke="#e85c8d" stroke-width="4"/>'+
+  '<path d="M26,54 q0,10 -4,12 M44,56 q0,10 -4,12 M62,56 q0,10 -4,12 M78,54 q0,10 -4,12" stroke="#ff7aa8" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<rect x="46" y="22" width="8" height="18" rx="3" fill="#5bb8f5"/>'+
+  '<path d="M50,22 q-6,-6 -2,-11 q1,4 4,4 q-3,-6 2,-9 q0,8 4,10 q4,4 -1,6 Z" fill="#ff9f3a"/>';
+TEKENING['hart'] = '<path d="M50,84 C14,60 8,40 20,28 C32,16 46,22 50,34 C54,22 68,16 80,28 C92,40 86,60 50,84 Z" fill="#e63946"/>'+
+  '<path d="M30,32 q-8,4 -8,14" stroke="#ff8a94" stroke-width="6" fill="none" stroke-linecap="round"/>';
+TEKENING['hond'] = '<ellipse cx="56" cy="64" rx="28" ry="20" fill="#c98f6a"/>'+
+  '<path d="M80,56 q16,-10 14,-24 q10,20 -8,32 Z" fill="#b57f4a"/>'+
+  '<circle cx="28" cy="46" r="18" fill="#d9a87a"/>'+
+  '<path d="M12,34 q-10,2 -6,20 q4,14 14,10 q-10,-14 -8,-30 Z" fill="#a9754f"/>'+
+  '<path d="M44,34 q10,2 6,20 q-4,14 -14,10 q10,-14 8,-30 Z" fill="#a9754f"/>'+
+  '<ellipse cx="20" cy="52" rx="10" ry="7" fill="#f0d0b0"/>'+
+  '<ellipse cx="14" cy="50" rx="5" ry="4" fill="#2a2440"/>'+
+  '<circle cx="21" cy="40" r="3" fill="#2a2440"/><circle cx="34" cy="40" r="3" fill="#2a2440"/>'+
+  '<path d="M20,58 q6,6 12,2" stroke="#8c6242" stroke-width="2.6" fill="none"/>'+
+  '<path d="M44,82 v8 M62,82 v8 M78,80 v8" stroke="#c98f6a" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="M38,58 h16 v8 h-16 Z" fill="#e63946"/>';
+TEKENING['boot'] = '<path d="M10,66 h80 l-12,20 h-56 Z" fill="#e63946"/>'+
+  '<rect x="46" y="18" width="6" height="48" fill="#8c6242"/>'+
+  '<path d="M52,24 L82,60 h-30 Z" fill="#fffaf5"/>'+
+  '<path d="M46,30 L20,60 h26 Z" fill="#dff2ff"/>'+
+  '<path d="M4,88 q12,-8 24,0 q12,8 24,0 q12,-8 24,0" stroke="#5bb8f5" stroke-width="5" fill="none"/>';
+TEKENING['beer'] = '<circle cx="24" cy="26" r="13" fill="#a9754f"/><circle cx="76" cy="26" r="13" fill="#a9754f"/>'+
+  '<circle cx="24" cy="26" r="6" fill="#c98f6a"/><circle cx="76" cy="26" r="6" fill="#c98f6a"/>'+
+  '<circle cx="50" cy="54" r="32" fill="#b57f4a"/>'+
+  '<ellipse cx="50" cy="66" rx="18" ry="14" fill="#e8c09a"/>'+
+  '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#2a2440"/>'+
+  '<path d="M50,65 v6 M50,71 q-5,5 -9,1 M50,71 q5,5 9,1" stroke="#6b4a2e" stroke-width="2.6" fill="none"/>'+
+  '<circle cx="37" cy="46" r="4" fill="#2a2440"/><circle cx="63" cy="46" r="4" fill="#2a2440"/>';
+TEKENING['krab'] = '<ellipse cx="50" cy="58" rx="28" ry="20" fill="#e63946"/>'+
+  '<path d="M26,40 q-16,-14 -22,2 q16,8 22,-2 Z" fill="#e63946"/>'+
+  '<path d="M74,40 q16,-14 22,2 q-16,8 -22,-2 Z" fill="#e63946"/>'+
+  '<circle cx="38" cy="44" r="7" fill="#fffaf5"/><circle cx="62" cy="44" r="7" fill="#fffaf5"/>'+
+  '<circle cx="38" cy="44" r="3.4" fill="#2a2440"/><circle cx="62" cy="44" r="3.4" fill="#2a2440"/>'+
+  '<path d="M40,64 q10,8 20,0" stroke="#a52833" stroke-width="3" fill="none"/>'+
+  '<g stroke="#e63946" stroke-width="5" stroke-linecap="round">'+
+  '<path d="M28,72 l-12,14 M40,76 l-6,14 M60,76 l6,14 M72,72 l12,14"/></g>';
+TEKENING['slang'] = '<path d="M18,84 C46,84 18,58 46,58 C74,58 50,34 76,34" stroke="#4fae57" stroke-width="13" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="80" cy="30" r="12" fill="#5bbd63"/>'+
+  '<circle cx="78" cy="26" r="2.8" fill="#2a2440"/>'+
+  '<path d="M90,32 l12,2 l-8,4 l10,2" stroke="#e63946" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<g fill="#2f7d4f"><circle cx="34" cy="78" r="3.4"/><circle cx="50" cy="60" r="3.4"/><circle cx="64" cy="46" r="3.4"/></g>';
+TEKENING['hand'] = '<path d="M30,88 q-12,-16 -10,-34 q2,-10 8,-8 q6,2 6,12 V26 q0,-8 7,-8 q7,0 7,8 v22 V20 q0,-8 7,-8 q7,0 7,8 v28 V26 q0,-8 7,-8 q7,0 7,8 v34 q0,22 -16,28 Z" fill="#f3d5c0" stroke="#dba888" stroke-width="3" stroke-linejoin="round"/>';
+TEKENING['plank'] = '<path d="M8,42 h84 v20 h-84 Z" fill="#c98f6a"/>'+
+  '<path d="M8,42 h84 v5 h-84 Z" fill="#dba888"/>'+
+  '<path d="M8,58 h84 v4 h-84 Z" fill="#a9754f"/>'+
+  '<ellipse cx="30" cy="52" rx="5" ry="4" fill="#a9754f"/><ellipse cx="68" cy="51" rx="4" ry="3" fill="#a9754f"/>'+
+  '<path d="M20,46 q20,8 40,0 M24,56 q24,6 44,-2" stroke="#b57f4a" stroke-width="2"/>';
+TEKENING['wolf'] = '<ellipse cx="62" cy="62" rx="25" ry="17" fill="#8e94a3"/>'+
+  '<path d="M84,54 q20,-6 24,-26 q6,26 -18,34 Z" fill="#7d8391"/>'+
+  '<path d="M26,32 l-6,-18 l16,10 Z" fill="#7d8391"/><path d="M46,30 l6,-18 l7,16 Z" fill="#7d8391"/>'+
+  '<path d="M38,30 q16,0 18,16 q2,16 -14,20 q-14,2 -18,-6 q-4,-8 0,-18 Z" fill="#9fa4ae"/>'+
+  '<path d="M28,46 q-14,2 -20,10 q6,10 22,8 q4,-10 -2,-18 Z" fill="#c2c7d1"/>'+
+  '<path d="M8,56 L0,60 L8,64 Z" fill="#2a2440"/>'+
+  '<circle cx="31" cy="41" r="3" fill="#2a2440"/><circle cx="45" cy="41" r="3" fill="#2a2440"/>'+
+  '<path d="M12,63 q6,6 14,4" stroke="#6d6485" stroke-width="2.6" fill="none"/>'+
+  '<path d="M48,78 v10 M62,80 v10 M78,76 v12" stroke="#8e94a3" stroke-width="6" stroke-linecap="round"/>';
+TEKENING['hert'] = '<g stroke="#8c6242" stroke-width="5" fill="none" stroke-linecap="round">'+
+  '<path d="M26,28 L20,8 M20,14 L10,6 M22,18 L12,18"/>'+
+  '<path d="M46,26 L54,6 M54,12 L64,4 M52,16 L62,16"/></g>'+
+  '<ellipse cx="62" cy="62" rx="26" ry="19" fill="#c98f6a"/>'+
+  '<circle cx="70" cy="54" r="3.4" fill="#f0d8c0"/><circle cx="58" cy="66" r="3.4" fill="#f0d8c0"/>'+
+  '<circle cx="78" cy="68" r="3" fill="#f0d8c0"/>'+
+  '<path d="M34,36 q14,-4 16,12 q2,16 -10,20 q-14,0 -16,-12 q-2,-14 10,-20 Z" fill="#d9a87a"/>'+
+  '<ellipse cx="18" cy="26" rx="8" ry="6" fill="#b57f4a" transform="rotate(-30 18 26)"/>'+
+  '<ellipse cx="52" cy="26" rx="8" ry="6" fill="#b57f4a" transform="rotate(30 52 26)"/>'+
+  '<ellipse cx="28" cy="62" rx="7" ry="5" fill="#8c6242"/>'+
+  '<circle cx="26" cy="46" r="2.8" fill="#2a2440"/><circle cx="40" cy="46" r="2.8" fill="#2a2440"/>'+
+  '<path d="M48,80 v10 M64,82 v8 M80,80 v10" stroke="#c98f6a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['berg'] = '<path d="M4,84 L34,26 L58,66 L70,46 L96,84 Z" fill="#8e94a3"/>'+
+  '<path d="M34,26 L50,56 q-16,8 -26,-6 Z" fill="#fffaf5"/>'+
+  '<path d="M70,46 L80,62 q-10,6 -16,-2 Z" fill="#fffaf5"/>'+
+  '<path d="M4,84 L34,26 L44,46 L20,84 Z" fill="#9fa4ae"/>';
+TEKENING['wolk'] = '<path d="M28,74 q-20,0 -20,-16 q0,-16 20,-16 q2,-18 22,-18 q20,0 22,18 q20,0 20,16 q0,16 -20,16 Z" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>';
+TEKENING['leeuw'] = '<circle cx="50" cy="50" r="38" fill="#c98f4a"/>'+
+  '<g fill="#b57f3a"><circle cx="50" cy="10" r="10"/><circle cx="78" cy="22" r="10"/><circle cx="90" cy="50" r="10"/>'+
+  '<circle cx="78" cy="78" r="10"/><circle cx="50" cy="90" r="10"/><circle cx="22" cy="78" r="10"/>'+
+  '<circle cx="10" cy="50" r="10"/><circle cx="22" cy="22" r="10"/></g>'+
+  '<circle cx="50" cy="52" r="26" fill="#f0b878"/>'+
+  '<circle cx="40" cy="46" r="4" fill="#2a2440"/><circle cx="60" cy="46" r="4" fill="#2a2440"/>'+
+  '<path d="M50,56 l6,6 h-12 Z" fill="#8c6242"/><path d="M50,62 v5" stroke="#8c6242" stroke-width="2.4"/>'+
+  '<path d="M42,68 q8,7 16,0" stroke="#8c6242" stroke-width="2.8" fill="none"/>';
+TEKENING['haai'] = '<path d="M8,56 q24,-22 54,-20 q22,2 34,20 q-14,16 -34,18 q-30,2 -54,-18 Z" fill="#9fb4d4"/>'+
+  '<path d="M8,56 q24,8 54,8 q20,0 34,-8 q-14,16 -34,18 q-30,2 -54,-18 Z" fill="#dfe8f2"/>'+
+  '<path d="M52,36 L58,10 L74,40 Z" fill="#8e9db0"/>'+
+  '<path d="M96,56 L96,34 L82,56 L96,78 Z" fill="#8e9db0"/>'+
+  '<path d="M24,62 q14,8 28,0 l-4,8 h-20 Z" fill="#fffaf5"/>'+
+  '<circle cx="34" cy="50" r="3.4" fill="#2a2440"/>';
+TEKENING['worm'] = '<path d="M14,78 C14,56 38,56 38,70 C38,84 62,84 62,64 C62,44 86,44 86,28" stroke="#ff9ec7" stroke-width="14" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="88" cy="24" r="4" fill="#2a2440"/>'+
+  '<path d="M80,16 q4,-8 10,-8" stroke="#ff9ec7" stroke-width="4" fill="none" stroke-linecap="round"/>';
+TEKENING['bril'] = '<circle cx="26" cy="54" r="18" fill="#9ddcff" opacity=".6" stroke="#4a4560" stroke-width="5"/>'+
+  '<circle cx="74" cy="54" r="18" fill="#9ddcff" opacity=".6" stroke="#4a4560" stroke-width="5"/>'+
+  '<path d="M44,52 q6,-6 12,0" stroke="#4a4560" stroke-width="5" fill="none"/>'+
+  '<path d="M8,48 L2,36 M92,48 L98,36" stroke="#4a4560" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['brug'] = '<rect x="4" y="48" width="92" height="9" rx="3" fill="#c98f6a"/>'+
+  '<path d="M8,48 q42,-40 84,0" stroke="#e63946" stroke-width="7" fill="none"/>'+
+  '<g stroke="#e63946" stroke-width="4"><path d="M24,36 v14 M40,27 v22 M56,27 v22 M72,36 v14"/></g>'+
+  '<rect x="12" y="57" width="9" height="30" fill="#a9754f"/><rect x="79" y="57" width="9" height="30" fill="#a9754f"/>'+
+  '<path d="M4,84 q16,-8 32,0 q16,8 32,0 q16,-8 32,0" stroke="#5bb8f5" stroke-width="5" fill="none"/>';
+TEKENING['bord'] = '<circle cx="50" cy="52" r="38" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<circle cx="50" cy="52" r="26" fill="#eef4fa"/>'+
+  '<circle cx="50" cy="52" r="26" fill="none" stroke="#9ddcff" stroke-width="3"/>'+
+  '<circle cx="42" cy="46" r="7" fill="#4fae57"/><circle cx="58" cy="48" r="6" fill="#e63946"/>'+
+  '<ellipse cx="50" cy="62" rx="12" ry="6" fill="#ffd166"/>';
+TEKENING['blad'] = '<path d="M20,80 C20,40 50,14 84,14 C84,50 56,80 20,80 Z" fill="#4fae57"/>'+
+  '<path d="M20,80 C40,60 62,36 84,14" stroke="#2f7d4f" stroke-width="4" fill="none"/>'+
+  '<g stroke="#2f7d4f" stroke-width="2.6" fill="none">'+
+  '<path d="M36,62 q4,-14 2,-24 M50,48 q4,-14 2,-22 M62,36 q4,-10 4,-16 M34,64 q14,-2 24,-6 M48,50 q14,-2 22,-6"/></g>';
+TEKENING['dans'] = '<circle cx="36" cy="18" r="11" fill="#f3d5c0"/>'+
+  '<path d="M25,16 q0,-12 11,-12 q11,0 11,12 q0,10 -4,14 q2,-14 -7,-14 q-9,0 -7,14 q-4,-4 -4,-14 Z" fill="#8c6242"/>'+
+  '<path d="M30,32 h14 l10,22 l-18,6 Z" fill="#ff7aa8"/>'+
+  '<path d="M36,56 l22,4 l10,28 h-34 Z" fill="#e85c8d"/>'+
+  '<path d="M44,34 q18,-8 30,-22" stroke="#f3d5c0" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+  '<path d="M32,38 q-16,6 -20,20" stroke="#f3d5c0" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+  '<path d="M38,88 l-16,-14 M56,88 l16,-6" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>'+
+  '<g fill="#ffd166"><path d="M84,20 l3,7 l7,3 l-7,3 l-3,7 l-3,-7 l-7,-3 l7,-3 Z"/>'+
+  '<path d="M14,54 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2 Z"/></g>';
+TEKENING['dorp'] = '<path d="M6,86 h88" stroke="#76c468" stroke-width="10"/>'+
+  '<path d="M20,80 V54 L34,42 L48,54 v26 Z" fill="#f0e6dc"/><path d="M14,56 L34,38 L54,56 Z" fill="#d1495b"/>'+
+  '<rect x="28" y="64" width="12" height="16" fill="#8c6242"/>'+
+  '<path d="M54,80 V58 L66,48 L78,58 v22 Z" fill="#e8dcc8"/><path d="M48,60 L66,44 L84,60 Z" fill="#5bb8f5"/>'+
+  '<rect x="60" y="64" width="10" height="16" fill="#8c6242"/>'+
+  '<circle cx="86" cy="22" r="9" fill="#ffd166"/>';
+TEKENING['nest'] = '<ellipse cx="50" cy="62" rx="40" ry="22" fill="#a9754f"/>'+
+  '<ellipse cx="50" cy="58" rx="30" ry="14" fill="#8c6242"/>'+
+  '<g stroke="#c98f6a" stroke-width="3" fill="none">'+
+  '<path d="M12,58 q20,14 40,10 M20,70 q26,10 54,0 M14,64 q30,-10 60,2 M88,60 q-20,12 -44,10"/></g>'+
+  '<ellipse cx="38" cy="54" rx="11" ry="9" fill="#dff2ff"/><ellipse cx="58" cy="52" rx="11" ry="9" fill="#dff2ff"/>'+
+  '<ellipse cx="48" cy="60" rx="11" ry="9" fill="#eef7ff"/>';
+TEKENING['tulp'] = '<path d="M50,88 V44" stroke="#2f7d4f" stroke-width="6"/>'+
+  '<path d="M50,72 q-22,-4 -24,-22 q20,2 24,22 Z" fill="#4fae57"/>'+
+  '<path d="M50,64 q22,-6 24,-24 q-20,2 -24,24 Z" fill="#5bbd63"/>'+
+  '<path d="M28,30 q0,-18 10,-20 q4,12 2,22 q6,-16 10,-18 q4,2 4,18 q2,-16 8,-18 q8,4 10,16 q0,22 -22,26 q-22,-4 -22,-26 Z" fill="#e63946"/>';
+
+/* --- niveau 4 --- */
+TEKENING['vlinder'] = '<path d="M48,50 q-26,-34 -38,-22 q-12,14 8,28 q14,10 30,-6 Z" fill="#ff7aa8"/>'+
+  '<path d="M52,50 q26,-34 38,-22 q12,14 -8,28 q-14,10 -30,-6 Z" fill="#ff7aa8"/>'+
+  '<path d="M48,52 q-20,26 -30,16 q-10,-12 6,-22 q12,-6 24,6 Z" fill="#ffb3d1"/>'+
+  '<path d="M52,52 q20,26 30,16 q10,-12 -6,-22 q-12,-6 -24,6 Z" fill="#ffb3d1"/>'+
+  '<circle cx="26" cy="38" r="5" fill="#ffd166"/><circle cx="74" cy="38" r="5" fill="#ffd166"/>'+
+  '<rect x="46" y="30" width="8" height="46" rx="4" fill="#5a4030"/>'+
+  '<path d="M48,30 q-6,-14 -14,-16 M52,30 q6,-14 14,-16" stroke="#5a4030" stroke-width="3" fill="none" stroke-linecap="round"/>';
+TEKENING['olifant'] = '<ellipse cx="62" cy="58" rx="30" ry="24" fill="#9fb4d4"/>'+
+  '<circle cx="34" cy="42" r="23" fill="#aebccc"/>'+
+  '<path d="M16,22 q-16,-2 -14,20 q2,22 18,20 q-8,-20 -4,-40 Z" fill="#9fb4d4"/>'+
+  '<path d="M26,60 q-8,22 2,32 q10,-4 8,-18 q-2,-10 -10,-14 Z" fill="#aebccc"/>'+
+  '<path d="M30,86 q10,4 14,-2" stroke="#8e9db0" stroke-width="3" fill="none"/>'+
+  '<circle cx="30" cy="36" r="3.4" fill="#2a2440"/><circle cx="44" cy="36" r="3.4" fill="#2a2440"/>'+
+  '<path d="M44,78 v10 M62,82 v8 M80,78 v10" stroke="#9fb4d4" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M88,52 q12,-6 12,16" stroke="#9fb4d4" stroke-width="4" fill="none" stroke-linecap="round"/>';
+TEKENING['krokodil'] = '<ellipse cx="56" cy="62" rx="40" ry="13" fill="#4fae57"/>'+
+  '<path d="M92,58 q16,-4 14,12 q-16,6 -14,-12 Z" fill="#3d8f46"/>'+
+  '<path d="M8,58 q-8,0 -6,6 q4,4 10,2 Z" fill="#4fae57"/>'+
+  '<path d="M4,64 h30" stroke="#2f7d4f" stroke-width="2"/>'+
+  '<g fill="#fffaf5"><path d="M8,64 v-5 l5,5 Z M18,64 v-5 l5,5 Z M28,64 v-5 l5,5 Z"/></g>'+
+  '<circle cx="24" cy="48" r="7" fill="#6ccb72"/><circle cx="24" cy="47" r="2.8" fill="#2a2440"/>'+
+  '<g fill="#3d8f46"><path d="M40,48 l7,-12 l7,12 Z"/><path d="M56,46 l7,-12 l7,12 Z"/><path d="M72,48 l7,-12 l7,12 Z"/></g>'+
+  '<path d="M34,74 v8 M54,76 v8 M74,74 v8" stroke="#4fae57" stroke-width="6" stroke-linecap="round"/>';
+TEKENING['tijger'] = '<circle cx="24" cy="24" r="11" fill="#f0a050"/><circle cx="76" cy="24" r="11" fill="#f0a050"/>'+
+  '<circle cx="24" cy="24" r="5" fill="#ff9ec7"/><circle cx="76" cy="24" r="5" fill="#ff9ec7"/>'+
+  '<circle cx="50" cy="54" r="32" fill="#ffb366"/>'+
+  '<g fill="#3b3350"><path d="M50,22 l-5,12 h10 Z"/><path d="M28,32 l6,10 l5,-4 Z"/><path d="M72,32 l-6,10 l-5,-4 Z"/>'+
+  '<path d="M18,48 h12 v5 h-12 Z"/><path d="M70,48 h12 v5 h-12 Z"/>'+
+  '<path d="M20,62 h11 v5 h-11 Z"/><path d="M69,62 h11 v5 h-11 Z"/></g>'+
+  '<ellipse cx="50" cy="64" rx="17" ry="13" fill="#fffaf5"/>'+
+  '<path d="M50,58 l6,6 h-12 Z" fill="#e07a9a"/><path d="M50,64 v6" stroke="#3b3350" stroke-width="2.4"/>'+
+  '<path d="M50,70 q-6,6 -11,2 M50,70 q6,6 11,2" stroke="#3b3350" stroke-width="2.4" fill="none"/>'+
+  '<circle cx="38" cy="48" r="4" fill="#2a2440"/><circle cx="62" cy="48" r="4" fill="#2a2440"/>';
+TEKENING['panda'] = '<circle cx="22" cy="22" r="13" fill="#3b3350"/><circle cx="78" cy="22" r="13" fill="#3b3350"/>'+
+  '<circle cx="50" cy="54" r="33" fill="#fffaf5"/>'+
+  '<ellipse cx="34" cy="48" rx="11" ry="13" fill="#3b3350" transform="rotate(-18 34 48)"/>'+
+  '<ellipse cx="66" cy="48" rx="11" ry="13" fill="#3b3350" transform="rotate(18 66 48)"/>'+
+  '<circle cx="35" cy="48" r="4.5" fill="#fffaf5"/><circle cx="65" cy="48" r="4.5" fill="#fffaf5"/>'+
+  '<ellipse cx="50" cy="64" rx="8" ry="6" fill="#3b3350"/>'+
+  '<path d="M50,70 v4 M50,74 q-7,6 -12,1 M50,74 q7,6 12,1" stroke="#3b3350" stroke-width="2.6" fill="none"/>';
+TEKENING['giraf'] = '<ellipse cx="62" cy="72" rx="26" ry="16" fill="#ffd166"/>'+
+  '<path d="M38,78 q-6,-40 2,-54 q6,-10 16,-6 q8,4 4,16 l-10,44 Z" fill="#ffd166"/>'+
+  '<ellipse cx="48" cy="18" rx="13" ry="11" fill="#ffe08a" transform="rotate(-14 48 18)"/>'+
+  '<ellipse cx="38" cy="24" rx="7" ry="5.5" fill="#f0c04a"/>'+
+  '<path d="M44,6 v-6 M54,6 v-6" stroke="#c98f4a" stroke-width="4" stroke-linecap="round"/>'+
+  '<circle cx="44" cy="0" r="3" fill="#8c6242"/><circle cx="54" cy="0" r="3" fill="#8c6242"/>'+
+  '<circle cx="48" cy="15" r="2.6" fill="#2a2440"/>'+
+  '<g fill="#c98f4a"><circle cx="44" cy="40" r="5"/><circle cx="40" cy="56" r="5"/><circle cx="52" cy="66" r="6"/>'+
+  '<circle cx="70" cy="64" r="6"/><circle cx="62" cy="78" r="5"/><circle cx="80" cy="76" r="5"/></g>'+
+  '<path d="M48,86 v8 M64,88 v8 M78,86 v8" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>';
+TEKENING['egel'] = '<path d="M14,74 L18,52 L26,62 L30,38 L40,54 L46,30 L54,52 L64,34 L70,56 L80,44 L84,74 Z" fill="#8c6242"/>'+
+  '<path d="M46,30 L54,52 L64,34 L70,56 L80,44 L84,74 L50,74 Z" fill="#6b4a2e"/>'+
+  '<path d="M14,74 q-12,0 -14,6 q8,8 24,4 Z" fill="#e8c09a"/>'+
+  '<ellipse cx="2" cy="78" rx="5" ry="4" fill="#2a2440"/>'+
+  '<circle cx="18" cy="72" r="3" fill="#2a2440"/>'+
+  '<path d="M12,80 h72 q5,0 5,5 h-78 q0,-5 1,-5 Z" fill="#c98f6a"/>'+
+  '<path d="M26,86 v6 M46,86 v6 M66,86 v6" stroke="#c98f6a" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['kikker'] = '<ellipse cx="50" cy="62" rx="34" ry="24" fill="#4fcf9a"/>'+
+  '<circle cx="30" cy="30" r="14" fill="#5fe0a8"/><circle cx="70" cy="30" r="14" fill="#5fe0a8"/>'+
+  '<circle cx="30" cy="30" r="7" fill="#fffaf5"/><circle cx="70" cy="30" r="7" fill="#fffaf5"/>'+
+  '<circle cx="30" cy="30" r="3.4" fill="#2a2440"/><circle cx="70" cy="30" r="3.4" fill="#2a2440"/>'+
+  '<path d="M30,66 q20,12 40,0" stroke="#2f7d4f" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M14,78 q-12,8 -8,16 q12,2 18,-10 Z" fill="#4fcf9a"/>'+
+  '<path d="M86,78 q12,8 8,16 q-12,2 -18,-10 Z" fill="#4fcf9a"/>';
+TEKENING['varken'] = '<ellipse cx="54" cy="58" rx="32" ry="24" fill="#ffb3d1"/>'+
+  '<path d="M30,30 l-4,-14 l16,8 Z" fill="#ff9ec7"/><path d="M58,28 l6,-14 l6,12 Z" fill="#ff9ec7"/>'+
+  '<ellipse cx="26" cy="58" rx="14" ry="11" fill="#ff9ec7"/>'+
+  '<ellipse cx="22" cy="58" rx="3" ry="4" fill="#e07a9a"/><ellipse cx="30" cy="58" rx="3" ry="4" fill="#e07a9a"/>'+
+  '<circle cx="34" cy="42" r="3.4" fill="#2a2440"/><circle cx="52" cy="40" r="3.4" fill="#2a2440"/>'+
+  '<path d="M86,54 q12,-2 10,10 q-2,8 -8,4" stroke="#ff9ec7" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M38,80 v10 M54,82 v8 M72,80 v10" stroke="#ff9ec7" stroke-width="7" stroke-linecap="round"/>';
+TEKENING['emmer'] = '<path d="M20,34 h60 l-8,52 h-44 Z" fill="#5bb8f5"/>'+
+  '<rect x="16" y="28" width="68" height="10" rx="5" fill="#3d94cc"/>'+
+  '<path d="M22,30 q28,-32 56,0" stroke="#9fa4ae" stroke-width="5" fill="none"/>'+
+  '<path d="M26,56 h48" stroke="#3d94cc" stroke-width="4"/>';
+TEKENING['potlood'] = '<path d="M20,86 L30,58 L72,10 q6,-6 12,0 l6,6 q6,6 0,12 L48,76 Z" fill="#ffd166"/>'+
+  '<path d="M20,86 L30,58 L40,68 Z" fill="#f3d5c0"/>'+
+  '<path d="M20,86 L24,72 L32,80 Z" fill="#2a2440"/>'+
+  '<path d="M72,10 q6,-6 12,0 l6,6 q6,6 0,12 l-6,6 l-18,-18 Z" fill="#ff9ec7"/>'+
+  '<path d="M30,58 L48,76" stroke="#e8b84d" stroke-width="3"/>';
+TEKENING['raket'] = '<path d="M50,8 q18,18 18,44 v18 h-36 V52 q0,-26 18,-44 Z" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<circle cx="50" cy="40" r="10" fill="#5bb8f5" stroke="#3d94cc" stroke-width="3"/>'+
+  '<path d="M32,54 L14,76 l18,-4 Z" fill="#e63946"/><path d="M68,54 L86,76 l-18,-4 Z" fill="#e63946"/>'+
+  '<path d="M38,70 h24 l-2,8 h-20 Z" fill="#9fa4ae"/>'+
+  '<path d="M50,78 q-10,10 -6,20 q6,-6 6,-6 q0,0 6,6 q4,-10 -6,-20 Z" fill="#ff9f3a"/>';
+TEKENING['koffer'] = '<rect x="12" y="34" width="76" height="50" rx="8" fill="#c98f6a"/>'+
+  '<path d="M36,34 v-8 a8,8 0 0 1 8,-8 h12 a8,8 0 0 1 8,8 v8" fill="none" stroke="#8c6242" stroke-width="6"/>'+
+  '<rect x="12" y="52" width="76" height="10" fill="#8c6242"/>'+
+  '<rect x="42" y="48" width="16" height="18" rx="3" fill="#ffd166"/>'+
+  '<rect x="20" y="42" width="8" height="34" rx="3" fill="#a9754f"/>'+
+  '<rect x="72" y="42" width="8" height="34" rx="3" fill="#a9754f"/>';
+TEKENING['prinses'] = '<path d="M26,30 L32,14 L42,24 L50,8 L58,24 L68,14 L74,30 Z" fill="#ffd166"/>'+
+  '<circle cx="34" cy="24" r="3.4" fill="#e63946"/><circle cx="66" cy="24" r="3.4" fill="#5bb8f5"/>'+
+  '<circle cx="50" cy="46" r="17" fill="#f3d5c0"/>'+
+  '<path d="M33,44 q-6,20 2,34 q-14,-14 -10,-34 Z" fill="#c98f4a"/>'+
+  '<path d="M67,44 q6,20 -2,34 q14,-14 10,-34 Z" fill="#c98f4a"/>'+
+  '<path d="M33,42 q0,-18 17,-18 q17,0 17,18 q-4,-10 -17,-10 q-13,0 -17,10 Z" fill="#c98f4a"/>'+
+  '<circle cx="43" cy="46" r="3" fill="#2a2440"/><circle cx="57" cy="46" r="3" fill="#2a2440"/>'+
+  '<path d="M45,54 q5,4 10,0" stroke="#d1495b" stroke-width="2.4" fill="none"/>'+
+  '<path d="M38,64 h24 l16,30 h-56 Z" fill="#ff7aa8"/>'+
+  '<path d="M38,64 l-8,16 M62,64 l8,16" stroke="#f3d5c0" stroke-width="7" stroke-linecap="round"/>';
+TEKENING['ridder'] = '<path d="M26,40 q0,-24 24,-24 q24,0 24,24 v18 q0,16 -24,22 q-24,-6 -24,-22 Z" fill="#c9cdd6"/>'+
+  '<path d="M50,16 q24,0 24,24 v18 q0,16 -24,22 Z" fill="#aeb4c0"/>'+
+  '<rect x="32" y="38" width="36" height="9" rx="3" fill="#3b3350"/>'+
+  '<rect x="44" y="50" width="5" height="16" fill="#3b3350"/><rect x="53" y="50" width="5" height="16" fill="#3b3350"/>'+
+  '<path d="M50,16 v-9" stroke="#9fa4ae" stroke-width="4"/>'+
+  '<path d="M50,7 q-14,-6 -18,4 q14,6 18,-4 Z" fill="#e63946"/>'+
+  '<path d="M6,60 h26 v16 q0,14 -13,18 q-13,-4 -13,-18 Z" fill="#5bb8f5"/>'+
+  '<path d="M19,60 v34 M6,70 h26" stroke="#fffaf5" stroke-width="3"/>'+
+  '<path d="M80,86 L80,44 l5,-10 l5,10 v42 Z" fill="#dfe4ea"/>'+
+  '<rect x="74" y="84" width="22" height="6" rx="2" fill="#8c6242"/>'+
+  '<rect x="81" y="88" width="8" height="12" rx="3" fill="#8c6242"/>';
+TEKENING['toren'] = '<path d="M30,86 V32 h40 v54 Z" fill="#c9cdd6"/>'+
+  '<path d="M26,32 h48 v-8 h-10 v6 h-8 v-6 h-12 v6 h-8 v-6 h-10 Z" fill="#9fa4ae"/>'+
+  '<path d="M50,6 L74,28 h-48 Z" fill="#e63946"/>'+
+  '<path d="M50,6 v-8 h14 l-4,4 l4,4 Z" fill="#ffd166"/>'+
+  '<path d="M42,86 V62 a8,8 0 0 1 16,0 v24 Z" fill="#8c6242"/>'+
+  '<rect x="38" y="40" width="10" height="14" rx="4" fill="#5bb8f5"/>'+
+  '<rect x="54" y="40" width="10" height="14" rx="4" fill="#5bb8f5"/>';
+TEKENING['planeet'] = '<circle cx="50" cy="50" r="28" fill="#9b7ede"/>'+
+  '<path d="M26,38 q24,10 48,-4 M24,58 q26,12 52,-6" stroke="#b79ae8" stroke-width="5" fill="none"/>'+
+  '<circle cx="38" cy="42" r="6" fill="#8f6ed0"/><circle cx="64" cy="60" r="5" fill="#8f6ed0"/>'+
+  '<ellipse cx="50" cy="54" rx="46" ry="13" fill="none" stroke="#ffd166" stroke-width="6" transform="rotate(-18 50 54)"/>';
+TEKENING['pizza'] = '<path d="M50,10 L92,80 q-42,16 -84,0 Z" fill="#ffd166"/>'+
+  '<path d="M50,20 L84,78 q-34,12 -68,0 Z" fill="#ff9f3a"/>'+
+  '<path d="M14,80 q42,16 78,0 l4,8 q-44,16 -86,0 Z" fill="#e2a05f"/>'+
+  '<circle cx="50" cy="44" r="7" fill="#e63946"/><circle cx="34" cy="64" r="6" fill="#e63946"/>'+
+  '<circle cx="66" cy="66" r="6" fill="#e63946"/><circle cx="50" cy="72" r="5" fill="#e63946"/>'+
+  '<circle cx="58" cy="30" r="4" fill="#4fae57"/><circle cx="40" cy="54" r="4" fill="#4fae57"/>';
+TEKENING['pasta'] = '<path d="M14,58 q0,-10 36,-10 q36,0 36,10 v6 q0,22 -36,22 q-36,0 -36,-22 Z" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<g stroke="#ffd166" stroke-width="5" fill="none" stroke-linecap="round">'+
+  '<path d="M22,56 q10,-22 26,-18 M34,54 q6,-26 22,-24 M48,52 q14,-22 26,-14 M60,54 q16,-14 24,-4"/></g>'+
+  '<circle cx="42" cy="40" r="7" fill="#e63946"/><circle cx="64" cy="44" r="6" fill="#e63946"/>'+
+  '<path d="M14,64 q36,14 72,0" stroke="#cfe0ee" stroke-width="3" fill="none"/>';
+TEKENING['donut'] = '<circle cx="50" cy="52" r="34" fill="#e2a05f"/>'+
+  '<path d="M50,18 a34,34 0 0 1 0,68 a34,34 0 0 1 -30,-18 q10,-8 8,-16 q-2,-10 -10,-14 a34,34 0 0 1 32,-20 Z" fill="#ff9ec7"/>'+
+  '<circle cx="50" cy="52" r="12" fill="#fffaf5"/>'+
+  '<g stroke="#ffd166" stroke-width="3.4" stroke-linecap="round">'+
+  '<path d="M34,32 l6,6 M62,30 l-4,8 M72,48 l-8,2 M64,70 l6,6 M38,72 l-6,6 M30,50 l8,2 M50,24 l2,8"/></g>'+
+  '<g stroke="#5bb8f5" stroke-width="3.4" stroke-linecap="round"><path d="M44,36 l-6,4 M66,56 l8,-2 M46,74 l-4,8"/></g>';
+TEKENING['appel'] = '<path d="M50,30 q-6,-12 -22,-6 q-16,8 -14,30 q2,24 16,34 q10,8 20,2 q10,6 20,-2 q14,-10 16,-34 q2,-22 -14,-30 q-16,-6 -22,6 Z" fill="#e63946"/>'+
+  '<path d="M50,30 q6,-12 22,-6 q16,8 14,30 q-2,24 -16,34 q-10,8 -20,2 Z" fill="#c9323f"/>'+
+  '<path d="M48,28 q-2,-16 -4,-22 q8,2 10,22 Z" fill="#8c6242"/>'+
+  '<path d="M54,14 q14,-12 24,-8 q-6,16 -24,8 Z" fill="#4fae57"/>'+
+  '<ellipse cx="34" cy="48" rx="6" ry="12" fill="#ff8a94" opacity=".7"/>';
+TEKENING['paprika'] = '<path d="M24,44 q-4,34 12,42 q14,8 28,0 q16,-8 12,-42 q-26,-8 -52,0 Z" fill="#4fae57"/>'+
+  '<path d="M50,38 q20,-2 26,6 q4,34 -12,42 q-6,4 -14,4 Z" fill="#3d8f46"/>'+
+  '<path d="M24,44 q8,36 26,42 q-20,-4 -26,-42 Z" fill="#6ccb72"/>'+
+  '<path d="M38,50 q-2,24 6,34 M62,50 q2,24 -6,34" stroke="#2f7d4f" stroke-width="3.5" fill="none"/>'+
+  '<path d="M50,38 V20" stroke="#8c6242" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="M50,26 q-16,-4 -18,4 q10,8 18,2 Z" fill="#2f7d4f"/>'+
+  '<path d="M50,26 q16,-4 18,4 q-10,8 -18,2 Z" fill="#3d8f46"/>';
+TEKENING['limonade'] = '<path d="M28,22 h44 l-8,62 h-28 Z" fill="#dff2ff" opacity=".8"/>'+
+  '<path d="M30,38 h40 l-6,46 h-28 Z" fill="#ffd94d"/>'+
+  '<rect x="54" y="4" width="8" height="34" rx="4" fill="#e63946" transform="rotate(14 58 20)"/>'+
+  '<path d="M72,30 q10,-4 10,-14 q-10,-2 -14,8 Z" fill="#4fae57"/>'+
+  '<circle cx="46" cy="52" r="5" fill="#fff" opacity=".7"/><circle cx="58" cy="64" r="4" fill="#fff" opacity=".7"/>'+
+  '<path d="M26,20 h48" stroke="#9ddcff" stroke-width="5"/>';
+TEKENING['zeemeermin'] = '<circle cx="48" cy="26" r="14" fill="#f3d5c0"/>'+
+  '<path d="M34,24 q0,-16 14,-16 q14,0 14,16 q0,22 -6,30 q0,-28 -8,-28 q-8,0 -8,28 q-6,-8 -6,-30 Z" fill="#e2733a"/>'+
+  '<circle cx="43" cy="26" r="2.6" fill="#2a2440"/><circle cx="53" cy="26" r="2.6" fill="#2a2440"/>'+
+  '<path d="M44,33 q4,3 8,0" stroke="#d1495b" stroke-width="2.2" fill="none"/>'+
+  '<path d="M38,42 h20 v12 h-20 Z" fill="#f3d5c0"/>'+
+  '<path d="M36,46 q12,-6 24,0 q2,6 -12,6 q-14,0 -12,-6 Z" fill="#ff7aa8"/>'+
+  '<path d="M38,54 q10,-4 20,0 q8,20 -4,30 q-12,10 -22,0 q-10,-12 6,-30 Z" fill="#4fcf9a"/>'+
+  '<path d="M38,84 q-14,6 -20,-4 q14,-8 20,4 Z" fill="#3fb988"/>'+
+  '<path d="M44,86 q10,10 24,4 q-12,-12 -24,-4 Z" fill="#3fb988"/>'+
+  '<g fill="#3fb988"><circle cx="46" cy="62" r="3"/><circle cx="56" cy="66" r="3"/><circle cx="48" cy="74" r="3"/></g>';
+TEKENING['piano'] = '<rect x="10" y="30" width="80" height="30" rx="5" fill="#3b3350"/>'+
+  '<rect x="6" y="58" width="88" height="22" rx="4" fill="#fffaf5" stroke="#9b93ab" stroke-width="2"/>'+
+  '<g stroke="#9b93ab" stroke-width="2"><path d="M20,58 v22 M34,58 v22 M48,58 v22 M62,58 v22 M76,58 v22"/></g>'+
+  '<g fill="#2a2440"><rect x="15" y="58" width="7" height="14"/><rect x="29" y="58" width="7" height="14"/>'+
+  '<rect x="57" y="58" width="7" height="14"/><rect x="71" y="58" width="7" height="14"/>'+
+  '<rect x="43" y="58" width="7" height="14"/></g>'+
+  '<path d="M14,80 v10 M86,80 v10" stroke="#3b3350" stroke-width="6"/>';
+TEKENING['regen'] = '<path d="M28,54 q-20,0 -20,-16 q0,-16 20,-16 q2,-18 22,-18 q20,0 22,18 q20,0 20,16 q0,16 -20,16 Z" fill="#9fb4d4"/>'+
+  '<g fill="#5bb8f5">'+
+  '<path d="M24,62 q6,8 0,12 q-8,-2 0,-12 Z"/><path d="M40,66 q6,8 0,12 q-8,-2 0,-12 Z"/>'+
+  '<path d="M56,62 q6,8 0,12 q-8,-2 0,-12 Z"/><path d="M72,66 q6,8 0,12 q-8,-2 0,-12 Z"/>'+
+  '<path d="M32,82 q6,8 0,12 q-8,-2 0,-12 Z"/><path d="M64,82 q6,8 0,12 q-8,-2 0,-12 Z"/></g>';
+TEKENING['vogel'] = '<ellipse cx="52" cy="54" rx="26" ry="22" fill="#5bb8f5"/>'+
+  '<circle cx="30" cy="36" r="15" fill="#74c6f7"/>'+
+  '<path d="M18,38 L4,42 L18,46 Z" fill="#ff9f3a"/>'+
+  '<circle cx="28" cy="34" r="3.4" fill="#2a2440"/>'+
+  '<path d="M52,44 q20,0 24,16 q-18,8 -26,-6 Z" fill="#3d94cc"/>'+
+  '<path d="M76,52 q16,-4 22,6 q-14,10 -24,2 Z" fill="#3d94cc"/>'+
+  '<path d="M42,74 v10 M58,74 v10" stroke="#ff9f3a" stroke-width="4" stroke-linecap="round"/>';
+TEKENING['konijn'] = '<ellipse cx="56" cy="64" rx="28" ry="22" fill="#f3efe6"/>'+
+  '<circle cx="28" cy="48" r="18" fill="#fffaf5"/>'+
+  '<ellipse cx="20" cy="18" rx="8" ry="20" fill="#fffaf5" transform="rotate(-10 20 18)"/>'+
+  '<ellipse cx="38" cy="16" rx="8" ry="20" fill="#fffaf5" transform="rotate(10 38 16)"/>'+
+  '<ellipse cx="20" cy="20" rx="4" ry="13" fill="#ffd0e4" transform="rotate(-10 20 20)"/>'+
+  '<ellipse cx="38" cy="18" rx="4" ry="13" fill="#ffd0e4" transform="rotate(10 38 18)"/>'+
+  '<circle cx="20" cy="46" r="3.4" fill="#2a2440"/><circle cx="34" cy="46" r="3.4" fill="#2a2440"/>'+
+  '<ellipse cx="27" cy="54" rx="4" ry="3" fill="#e07a9a"/>'+
+  '<path d="M27,57 v4 M27,61 q-5,4 -9,0 M27,61 q5,4 9,0" stroke="#c9bdb2" stroke-width="2.2" fill="none"/>'+
+  '<circle cx="84" cy="54" r="9" fill="#fffaf5"/>';
+TEKENING['kameel'] = '<path d="M26,70 q-4,-20 10,-22 q6,-16 16,-16 q10,0 14,14 q8,-12 16,-10 q10,2 10,14 q0,16 -6,22 Z" fill="#e2a05f"/>'+
+  '<path d="M26,70 q-10,-24 -2,-38 q6,-10 14,-6 q6,4 2,14 l-4,14 Z" fill="#e2a05f"/>'+
+  '<ellipse cx="30" cy="24" rx="12" ry="10" fill="#f0b878" transform="rotate(-14 30 24)"/>'+
+  '<ellipse cx="20" cy="29" rx="7" ry="5" fill="#d99a5a"/>'+
+  '<path d="M26,14 l-2,-8 l8,5 Z" fill="#e2a05f"/>'+
+  '<circle cx="30" cy="22" r="2.6" fill="#2a2440"/>'+
+  '<path d="M34,70 v18 M50,72 v16 M66,72 v16 M80,68 v20" stroke="#e2a05f" stroke-width="7" stroke-linecap="round"/>';
+TEKENING['dolfijn'] = '<path d="M6,52 q22,-32 52,-30 q26,2 36,22 q-8,24 -36,28 q-30,4 -52,-20 Z" fill="#5bb8f5"/>'+
+  '<path d="M20,58 q26,10 54,2 q-10,14 -34,14 q-16,0 -20,-16 Z" fill="#cfe0ee"/>'+
+  '<path d="M48,24 L52,2 L70,28 Z" fill="#3d94cc"/>'+
+  '<path d="M94,44 q12,-20 6,-26 q-4,18 -14,20 Z" fill="#3d94cc"/>'+
+  '<path d="M6,52 q-8,14 -4,22 q10,-6 14,-12 Z" fill="#3d94cc"/>'+
+  '<path d="M14,54 q8,10 20,10" stroke="#3d94cc" stroke-width="3" fill="none"/>'+
+  '<circle cx="24" cy="44" r="3.4" fill="#2a2440"/>';
+TEKENING['salade'] = '<path d="M12,52 q0,-6 38,-6 q38,0 38,6 q0,26 -38,26 q-38,0 -38,-26 Z" fill="#fffaf5" stroke="#cfe0ee" stroke-width="3"/>'+
+  '<path d="M18,48 q6,-16 18,-12 q4,-14 18,-8 q12,-10 20,4 q10,2 8,16 Z" fill="#4fae57"/>'+
+  '<path d="M26,44 q8,-10 16,-6 M52,38 q10,-6 16,2" stroke="#5bbd63" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="36" cy="54" r="6" fill="#e63946"/><circle cx="60" cy="56" r="6" fill="#e63946"/>'+
+  '<circle cx="48" cy="62" r="5" fill="#ff9f3a"/>';
+TEKENING['trommel'] = '<ellipse cx="50" cy="38" rx="32" ry="12" fill="#fffaf5" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<path d="M18,38 v24 q0,14 32,14 q32,0 32,-14 V38" fill="#e63946"/>'+
+  '<path d="M22,44 l56,16 M22,60 l56,-16" stroke="#ffd166" stroke-width="4"/>'+
+  '<ellipse cx="50" cy="38" rx="32" ry="12" fill="#fffaf5" opacity=".95" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<path d="M66,30 l22,-20" stroke="#c98f6a" stroke-width="5" stroke-linecap="round"/>'+
+  '<circle cx="90" cy="8" r="6" fill="#8c6242"/>'+
+  '<path d="M34,32 l20,-20" stroke="#c98f6a" stroke-width="5" stroke-linecap="round"/>'+
+  '<circle cx="56" cy="10" r="6" fill="#8c6242"/>';
+TEKENING['kasteel'] = '<path d="M14,86 V36 h22 v50 Z" fill="#c9cdd6"/><path d="M64,86 V36 h22 v50 Z" fill="#c9cdd6"/>'+
+  '<path d="M36,86 V48 h28 v38 Z" fill="#dfe4ea"/>'+
+  '<g fill="#9fa4ae"><path d="M12,36 h26 v-8 h-6 v4 h-6 v-4 h-6 v4 h-6 Z"/>'+
+  '<path d="M62,36 h26 v-8 h-6 v4 h-6 v-4 h-6 v4 h-6 Z"/>'+
+  '<path d="M34,48 h32 v-8 h-7 v4 h-6 v-4 h-6 v4 h-7 Z"/></g>'+
+  '<path d="M42,86 V66 a8,8 0 0 1 16,0 v20 Z" fill="#8c6242"/>'+
+  '<rect x="20" y="48" width="10" height="14" rx="4" fill="#5bb8f5"/>'+
+  '<rect x="70" y="48" width="10" height="14" rx="4" fill="#5bb8f5"/>'+
+  '<path d="M25,28 v-16 h12 l-4,4 l4,4 h-12" fill="#e63946"/>';
+TEKENING['ballon'] = '<path d="M50,12 q24,0 24,24 q0,22 -24,36 q-24,-14 -24,-36 q0,-24 24,-24 Z" fill="#e63946"/>'+
+  '<path d="M50,72 l-5,8 h10 Z" fill="#c9323f"/>'+
+  '<path d="M50,80 q10,10 0,18" stroke="#9b93ab" stroke-width="2.6" fill="none"/>'+
+  '<ellipse cx="40" cy="30" rx="6" ry="9" fill="#ff8a94" opacity=".8" transform="rotate(-20 40 30)"/>';
+TEKENING['banaan'] = '<path d="M14,34 q0,46 40,50 q30,2 34,-20 q-10,-6 -16,2 q-12,-24 -46,-36 Z" fill="#ffd94d"/>'+
+  '<path d="M20,44 q6,36 36,38 q22,0 26,-14 q-12,2 -18,4 q-14,-18 -44,-28 Z" fill="#ffe47a"/>'+
+  '<path d="M14,34 q-4,-12 2,-14 q8,-2 10,10 Z" fill="#8c6242"/>'+
+  '<path d="M88,64 q10,2 8,10 q-6,6 -12,0 Z" fill="#8c6242"/>';
+TEKENING['tomaat'] = '<ellipse cx="50" cy="60" rx="34" ry="28" fill="#e63946"/>'+
+  '<path d="M50,32 q24,2 32,18 q6,32 -32,38 Z" fill="#c9323f"/>'+
+  '<path d="M50,36 q-18,-8 -26,-4 q6,10 26,4 Z" fill="#4fae57"/>'+
+  '<path d="M50,36 q18,-8 26,-4 q-6,10 -26,4 Z" fill="#5bbd63"/>'+
+  '<path d="M50,36 q-6,-14 -16,-16 q2,14 16,16 Z" fill="#4fae57"/>'+
+  '<path d="M50,36 q6,-14 16,-16 q-2,14 -16,16 Z" fill="#5bbd63"/>'+
+  '<circle cx="50" cy="32" r="5" fill="#2f7d4f"/>'+
+  '<ellipse cx="34" cy="52" rx="7" ry="10" fill="#ff8a94" opacity=".7"/>';
+TEKENING['wortel'] = '<path d="M34,34 L58,30 L52,86 q-4,10 -10,0 Z" fill="#ff9f3a"/>'+
+  '<g stroke="#e2733a" stroke-width="3"><path d="M36,44 h18 M38,56 h14 M40,68 h11"/></g>'+
+  '<path d="M46,32 q-18,-14 -28,-10 q6,16 28,10 Z" fill="#4fae57"/>'+
+  '<path d="M46,30 q0,-20 10,-26 q6,18 -10,26 Z" fill="#5bbd63"/>'+
+  '<path d="M46,32 q16,-16 28,-14 q-6,18 -28,14 Z" fill="#2f7d4f"/>';
+TEKENING['hamster'] = '<ellipse cx="50" cy="58" rx="32" ry="28" fill="#e2a05f"/>'+
+  '<ellipse cx="50" cy="68" rx="20" ry="16" fill="#f3d5c0"/>'+
+  '<circle cx="26" cy="32" r="10" fill="#e2a05f"/><circle cx="74" cy="32" r="10" fill="#e2a05f"/>'+
+  '<circle cx="26" cy="32" r="5" fill="#ffd0e4"/><circle cx="74" cy="32" r="5" fill="#ffd0e4"/>'+
+  '<ellipse cx="26" cy="56" rx="12" ry="11" fill="#f0c090"/><ellipse cx="74" cy="56" rx="12" ry="11" fill="#f0c090"/>'+
+  '<circle cx="38" cy="48" r="4" fill="#2a2440"/><circle cx="62" cy="48" r="4" fill="#2a2440"/>'+
+  '<ellipse cx="50" cy="58" rx="4.5" ry="3.4" fill="#e07a9a"/>'+
+  '<path d="M50,62 v4 M50,66 q-6,5 -10,1 M50,66 q6,5 10,1" stroke="#c98f4a" stroke-width="2.4" fill="none"/>'+
+  '<g stroke="#c98f4a" stroke-width="2"><path d="M44,60 L28,64 M56,60 L72,64"/></g>';
+TEKENING['sleutel'] = '<circle cx="28" cy="38" r="20" fill="none" stroke="#ffd166" stroke-width="10"/>'+
+  '<path d="M40,50 L84,86" stroke="#ffd166" stroke-width="10" stroke-linecap="round"/>'+
+  '<path d="M68,70 l10,-10 M78,80 l10,-10" stroke="#ffd166" stroke-width="8" stroke-linecap="round"/>';
+TEKENING['eekhoorn'] = '<path d="M62,82 q34,-6 30,-42 q-4,-30 -26,-26 q20,16 8,40 q-8,16 -24,16 Z" fill="#e2733a"/>'+
+  '<ellipse cx="42" cy="62" rx="22" ry="24" fill="#f08b4a"/>'+
+  '<ellipse cx="42" cy="70" rx="13" ry="14" fill="#f3d5c0"/>'+
+  '<circle cx="30" cy="34" r="19" fill="#f08b4a"/>'+
+  '<path d="M18,20 l-2,-14 l12,8 Z" fill="#e2733a"/><path d="M40,18 l6,-14 l4,12 Z" fill="#e2733a"/>'+
+  '<circle cx="24" cy="32" r="3.4" fill="#2a2440"/><circle cx="38" cy="32" r="3.4" fill="#2a2440"/>'+
+  '<ellipse cx="31" cy="40" rx="4" ry="3" fill="#8c6242"/>'+
+  '<circle cx="54" cy="56" r="10" fill="#b57f4a"/>';
+TEKENING['schildpad'] = '<path d="M16,62 q0,-32 34,-32 q34,0 34,32 Z" fill="#4fae57"/>'+
+  '<path d="M16,62 q0,-32 34,-32 q34,0 34,32 Z" fill="none" stroke="#2f7d4f" stroke-width="3"/>'+
+  '<g stroke="#2f7d4f" stroke-width="3" fill="none"><path d="M34,36 v26 M50,30 v32 M66,36 v26 M22,50 h56"/></g>'+
+  '<ellipse cx="50" cy="64" rx="38" ry="8" fill="#76c468"/>'+
+  '<circle cx="90" cy="58" r="11" fill="#8ed57f"/>'+
+  '<circle cx="94" cy="55" r="2.6" fill="#2a2440"/>'+
+  '<path d="M20,72 q-8,8 -2,10 q8,0 10,-8 Z" fill="#8ed57f"/>'+
+  '<path d="M68,72 q8,8 2,10 q-8,0 -10,-8 Z" fill="#8ed57f"/>';
+TEKENING['papegaai'] = '<path d="M46,30 q28,2 30,30 q2,28 -22,36 q-24,-6 -24,-32 q0,-28 16,-34 Z" fill="#4fcf9a"/>'+
+  '<path d="M52,38 q22,8 20,30 q-2,22 -18,26 Z" fill="#3fb988"/>'+
+  '<circle cx="42" cy="26" r="17" fill="#e63946"/>'+
+  '<path d="M28,22 q-12,2 -12,10 q0,10 14,10 q6,-10 -2,-20 Z" fill="#ffd166"/>'+
+  '<path d="M26,26 q-8,2 -6,8 q4,4 10,0 Z" fill="#e8b84d"/>'+
+  '<circle cx="42" cy="22" r="3.4" fill="#2a2440"/>'+
+  '<path d="M46,10 q12,-10 20,-2 q-10,8 -20,2 Z" fill="#ffd166"/>'+
+  '<path d="M70,78 q18,6 22,20 q-18,0 -26,-12 Z" fill="#5bb8f5"/>'+
+  '<path d="M44,92 v6 M56,92 v6" stroke="#9fa4ae" stroke-width="4" stroke-linecap="round"/>';
+TEKENING['vlieger'] = '<path d="M50,8 L84,42 L50,86 L16,42 Z" fill="#ff7aa8"/>'+
+  '<path d="M50,8 L84,42 L50,86 Z" fill="#e85c8d"/>'+
+  '<path d="M50,8 v78 M16,42 h68" stroke="#fffaf5" stroke-width="3"/>'+
+  '<path d="M50,86 q10,12 -2,20 q14,8 2,22" stroke="#9fa4ae" stroke-width="3" fill="none"/>'+
+  '<path d="M40,96 h14 M36,112 h14" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>';
+TEKENING['gitaar'] = '<path d="M42,52 q16,-6 22,6 q6,14 -4,24 q-8,8 -20,6 q-16,-4 -18,-18 q-2,-14 20,-18 Z" fill="#e2a05f"/>'+
+  '<path d="M44,34 q12,-4 16,6 q4,10 -4,16 q-10,6 -18,-2 q-6,-10 6,-20 Z" fill="#e2a05f"/>'+
+  '<circle cx="48" cy="66" r="9" fill="#8c6242"/>'+
+  '<path d="M54,34 L80,8" stroke="#8c6242" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M78,12 l8,-8 l6,6 l-8,8 Z" fill="#6b4a2e"/>'+
+  '<g stroke="#fffaf5" stroke-width="1.6"><path d="M56,36 L82,10 M60,40 L86,14"/></g>'+
+  '<path d="M40,76 h20" stroke="#8c6242" stroke-width="4"/>';
+TEKENING['winkel'] = '<path d="M12,42 h76 v44 h-76 Z" fill="#f0e6dc"/>'+
+  '<path d="M6,42 h88 l-8,-16 h-72 Z" fill="#e63946"/>'+
+  '<g fill="#fffaf5"><path d="M20,26 l-4,16 h10 l3,-16 Z"/><path d="M42,26 l-2,16 h10 l1,-16 Z"/>'+
+  '<path d="M64,26 l1,16 h10 l-3,-16 Z"/></g>'+
+  '<rect x="20" y="52" width="26" height="22" rx="3" fill="#9ddcff"/>'+
+  '<path d="M54,86 V56 h22 v30 Z" fill="#8c6242"/>'+
+  '<circle cx="60" cy="72" r="3" fill="#ffd166"/>'+
+  '<g fill="#ff7aa8"><circle cx="27" cy="60" r="4"/><circle cx="38" cy="64" r="4"/></g>';
+TEKENING['koekje'] = '<circle cx="50" cy="52" r="32" fill="#e2a05f"/>'+
+  '<path d="M50,20 a32,32 0 0 1 0,64 Z" fill="#d9924e"/>'+
+  '<g fill="#6b4a2e"><circle cx="38" cy="40" r="6"/><circle cx="62" cy="36" r="5"/>'+
+  '<circle cx="34" cy="62" r="5"/><circle cx="56" cy="58" r="6"/><circle cx="68" cy="66" r="4.5"/>'+
+  '<circle cx="48" cy="76" r="4"/></g>'+
+  '<path d="M78,38 q8,-4 10,2 q-6,6 -10,-2 Z" fill="#c98f4a"/>';
+TEKENING['aardbei'] = '<path d="M50,34 q26,-2 28,20 q2,24 -28,40 q-30,-16 -28,-40 q2,-22 28,-20 Z" fill="#e63946"/>'+
+  '<path d="M50,34 q26,-2 28,20 q2,24 -28,40 Z" fill="#c9323f"/>'+
+  '<g fill="#ffd166"><circle cx="40" cy="48" r="2.6"/><circle cx="58" cy="46" r="2.6"/><circle cx="50" cy="58" r="2.6"/>'+
+  '<circle cx="36" cy="64" r="2.6"/><circle cx="64" cy="62" r="2.6"/><circle cx="50" cy="76" r="2.6"/></g>'+
+  '<path d="M50,34 q-20,-6 -26,2 q8,12 26,-2 Z" fill="#4fae57"/>'+
+  '<path d="M50,34 q20,-6 26,2 q-8,12 -26,-2 Z" fill="#5bbd63"/>'+
+  '<path d="M50,34 V18" stroke="#2f7d4f" stroke-width="5"/>';
+TEKENING['bezem'] = '<path d="M50,8 L62,56" stroke="#c98f6a" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M52,52 q26,-6 34,12 q6,16 -14,26 q-26,10 -36,-10 q-6,-18 16,-28 Z" fill="#e8c06a"/>'+
+  '<g stroke="#c99a2e" stroke-width="3"><path d="M50,58 l16,32 M62,54 l12,34 M74,56 l6,32 M42,66 l12,28"/></g>'+
+  '<rect x="48" y="46" width="26" height="10" rx="4" fill="#8c6242" transform="rotate(14 60 50)"/>';
+TEKENING['turnen'] = '<circle cx="50" cy="18" r="12" fill="#f3d5c0"/>'+
+  '<path d="M38,16 q0,-12 12,-12 q12,0 12,12 q0,8 -3,12 q1,-12 -9,-12 q-10,0 -9,12 q-3,-4 -3,-12 Z" fill="#8c6242"/>'+
+  '<path d="M42,32 h16 l4,26 h-24 Z" fill="#ff7aa8"/>'+
+  '<path d="M44,30 q-20,-6 -28,-20" stroke="#f3d5c0" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+  '<path d="M56,30 q20,-6 28,-20" stroke="#f3d5c0" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+  '<path d="M44,58 q-18,12 -24,30" stroke="#f3d5c0" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+  '<path d="M56,58 q18,12 24,30" stroke="#f3d5c0" stroke-width="9" fill="none" stroke-linecap="round"/>';
+TEKENING['vulpen'] = '<path d="M18,84 L28,62 L70,14 q7,-7 14,0 l4,4 q7,7 0,14 L46,76 Z" fill="#9b7ede"/>'+
+  '<path d="M28,62 L46,76 L30,82 Z" fill="#c9cdd6"/>'+
+  '<path d="M18,84 L23,72 L30,78 Z" fill="#2a2440"/>'+
+  '<path d="M30,78 L34,70" stroke="#2a2440" stroke-width="2"/>'+
+  '<path d="M60,24 l18,16" stroke="#ffd166" stroke-width="6"/>';
+
+/* Geeft het plaatje van een woord: de eigen tekening als die er is,
+   anders de emoji (voor woorden die mama of papa zelf toevoegden). */
+function woordBeeld(woord, emoji){
+  var t = TEKENING[woord];
+  if(t) return '<svg class="wteken" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + t + '</svg>';
+  return '<span class="wemoji">' + (emoji || '') + '</span>';
+}
+function heeftTekening(woord){ return !!TEKENING[woord]; }
+
+/* --- doewoorden: een werkwoord kan ook een plaatje krijgen,
+       zolang de tekening maar één ding kan betekenen --- */
+TEKENING['kijk'] = '<ellipse cx="50" cy="50" rx="46" ry="28" fill="#fffaf5" stroke="#4a4560" stroke-width="5"/>'+
+  '<circle cx="50" cy="50" r="22" fill="#5bb8f5"/>'+
+  '<circle cx="50" cy="50" r="11" fill="#2a2440"/>'+
+  '<circle cx="42" cy="42" r="5" fill="#fffaf5"/>'+
+  '<path d="M8,38 q18,-18 42,-18 q24,0 42,18" fill="none" stroke="#4a4560" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['lees'] = '<circle cx="50" cy="26" r="16" fill="#f3d5c0"/>'+
+  '<path d="M34,24 q0,-18 16,-18 q16,0 16,18 q0,10 -4,14 q2,-16 -12,-16 q-14,0 -12,16 q-4,-4 -4,-14 Z" fill="#8c6242"/>'+
+  '<circle cx="44" cy="28" r="2.6" fill="#2a2440"/><circle cx="56" cy="28" r="2.6" fill="#2a2440"/>'+
+  '<path d="M4,56 h42 q4,0 4,5 v30 q0,-5 -4,-5 H4 Z" fill="#5bb8f5"/>'+
+  '<path d="M96,56 H54 q-4,0 -4,5 v30 q0,-5 4,-5 h42 Z" fill="#3d94cc"/>'+
+  '<g stroke="#dff2ff" stroke-width="2.6"><path d="M10,66 h30 M10,74 h30 M60,66 h30 M60,74 h30"/></g>';
+TEKENING['loop'] = '<circle cx="54" cy="16" r="12" fill="#f3d5c0"/>'+
+  '<path d="M42,14 q0,-12 12,-12 q12,0 12,12 q0,7 -3,10 q2,-12 -9,-12 q-11,0 -9,12 q-3,-3 -3,-10 Z" fill="#8c6242"/>'+
+  '<path d="M46,30 h16 l6,26 h-26 Z" fill="#5bb8f5"/>'+
+  '<path d="M48,54 l-16,34" stroke="#f3d5c0" stroke-width="10" stroke-linecap="round"/>'+
+  '<path d="M60,54 l16,32" stroke="#e8b48c" stroke-width="10" stroke-linecap="round"/>'+
+  '<path d="M44,32 l-16,16" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M64,32 l16,12" stroke="#e8b48c" stroke-width="8" stroke-linecap="round"/>'+
+  '<g stroke="#9fb4d4" stroke-width="3" stroke-linecap="round"><path d="M8,40 h14 M4,54 h12 M10,68 h12"/></g>';
+TEKENING['eet'] = '<circle cx="48" cy="48" r="30" fill="#f3d5c0"/>'+
+  '<circle cx="38" cy="40" r="3.4" fill="#2a2440"/><circle cx="58" cy="40" r="3.4" fill="#2a2440"/>'+
+  '<path d="M36,58 q12,14 24,0 q-12,8 -24,0 Z" fill="#d1495b"/>'+
+  '<path d="M80,10 v26 q0,8 8,8 v46" stroke="#9fa4ae" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M88,10 v26 M96,10 v26" stroke="#9fa4ae" stroke-width="5" stroke-linecap="round"/>'+
+  '<circle cx="78" cy="60" r="9" fill="#e63946"/>';
+TEKENING['pak'] = '<rect x="14" y="40" width="72" height="48" rx="5" fill="#e2a05f"/>'+
+  '<rect x="14" y="40" width="72" height="12" rx="4" fill="#c98f4a"/>'+
+  '<rect x="42" y="40" width="16" height="48" fill="#e63946"/>'+
+  '<path d="M50,40 q-22,-4 -20,-16 q2,-10 12,-6 q10,4 8,22 Z" fill="#e63946"/>'+
+  '<path d="M50,40 q22,-4 20,-16 q-2,-10 -12,-6 q-10,4 -8,22 Z" fill="#e63946"/>'+
+  '<circle cx="50" cy="26" r="7" fill="#c9323f"/>';
+TEKENING['knip'] = '<path d="M20,20 L62,58 M80,20 L38,58" stroke="#9fa4ae" stroke-width="8" stroke-linecap="round"/>'+
+  '<circle cx="30" cy="74" r="13" fill="none" stroke="#e63946" stroke-width="8"/>'+
+  '<circle cx="70" cy="74" r="13" fill="none" stroke="#e63946" stroke-width="8"/>'+
+  '<path d="M38,62 L30,62 M62,62 L70,62" stroke="#e63946" stroke-width="8" stroke-linecap="round"/>'+
+  '<circle cx="50" cy="50" r="5" fill="#6d6485"/>'+
+  '<path d="M4,16 h26 v10 h-26 Z" fill="#dff2ff"/><path d="M70,16 h26 v10 h-26 Z" fill="#dff2ff"/>';
+TEKENING['teken'] = '<rect x="10" y="12" width="60" height="70" rx="5" fill="#fffaf5" stroke="#c9bdb2" stroke-width="3"/>'+
+  '<circle cx="30" cy="32" r="10" fill="#ffd166"/>'+
+  '<g stroke="#ffd166" stroke-width="3" stroke-linecap="round"><path d="M30,16 v-4 M16,32 h-4 M20,22 l-3,-3 M40,22 l3,-3"/></g>'+
+  '<path d="M16,70 h46" stroke="#4fae57" stroke-width="5" stroke-linecap="round"/>'+
+  '<path d="M26,70 l10,-16 l10,16 Z" fill="#4fae57"/>'+
+  '<path d="M52,60 L86,24 q6,-6 12,0 l-40,42 Z" fill="#9b7ede"/>'+
+  '<path d="M52,60 L58,66 L46,70 Z" fill="#2a2440"/>';
+TEKENING['trek'] = '<circle cx="28" cy="24" r="13" fill="#f3d5c0"/>'+
+  '<path d="M15,22 q0,-13 13,-13 q13,0 13,13 q0,8 -3,11 q2,-13 -10,-13 q-12,0 -10,13 q-3,-3 -3,-11 Z" fill="#8c6242"/>'+
+  '<path d="M20,38 h16 l5,26 h-26 Z" fill="#ff7aa8"/>'+
+  '<path d="M24,62 l-6,26 M34,62 l6,26" stroke="#f3d5c0" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M38,42 L62,56" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M62,56 q18,-4 28,6" stroke="#c98f6a" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<rect x="62" y="62" width="34" height="18" rx="4" fill="#e2a05f"/>'+
+  '<circle cx="70" cy="84" r="7" fill="#3b3350"/><circle cx="88" cy="84" r="7" fill="#3b3350"/>'+
+  '<g stroke="#9fb4d4" stroke-width="3" stroke-linecap="round"><path d="M96,44 h8 M94,54 h10"/></g>';
+TEKENING['til'] = '<circle cx="50" cy="66" r="12" fill="#f3d5c0"/>'+
+  '<path d="M38,64 q0,-12 12,-12 q12,0 12,12 q0,7 -3,10 q2,-12 -9,-12 q-11,0 -9,12 q-3,-3 -3,-10 Z" fill="#8c6242"/>'+
+  '<path d="M42,78 h16 l5,18 h-26 Z" fill="#5bb8f5"/>'+
+  '<path d="M44,78 L30,46 M56,78 L70,46" stroke="#f3d5c0" stroke-width="9" stroke-linecap="round"/>'+
+  '<rect x="22" y="12" width="56" height="34" rx="5" fill="#e2a05f"/>'+
+  '<rect x="22" y="24" width="56" height="9" fill="#c98f4a"/>'+
+  '<g stroke="#4fae57" stroke-width="4" stroke-linecap="round"><path d="M14,18 l-8,-6 M86,18 l8,-6"/></g>';
+TEKENING['val'] = '<circle cx="62" cy="30" r="12" fill="#f3d5c0"/>'+
+  '<path d="M50,28 q0,-12 12,-12 q12,0 12,12 q0,7 -3,10 q2,-12 -9,-12 q-11,0 -9,12 q-3,-3 -3,-10 Z" fill="#8c6242"/>'+
+  '<path d="M52,44 l18,-6 l10,22 l-18,8 Z" fill="#ff7aa8"/>'+
+  '<path d="M56,46 L30,34 M58,54 L32,62" stroke="#f3d5c0" stroke-width="8" stroke-linecap="round"/>'+
+  '<path d="M66,68 L58,92 M76,66 L84,90" stroke="#f3d5c0" stroke-width="9" stroke-linecap="round"/>'+
+  '<g stroke="#e63946" stroke-width="4" stroke-linecap="round"><path d="M22,12 l-8,-8 M40,8 l-2,-8 M8,30 l-8,-2"/></g>'+
+  '<path d="M4,92 h92" stroke="#c9bdb2" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['vul'] = '<path d="M8,20 q22,-10 34,4 l12,16 l-18,12 L24,36 q-10,-10 -16,-16 Z" fill="#9fa4ae"/>'+
+  '<path d="M54,40 q-14,16 -12,28" stroke="#5bb8f5" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<path d="M34,74 h32 l-5,22 h-22 Z" fill="#dff2ff" stroke="#9ddcff" stroke-width="3"/>'+
+  '<path d="M36,84 h28 l-3,12 h-22 Z" fill="#5bb8f5"/>';
+TEKENING['stop'] = '<path d="M34,10 h32 L88,32 v32 L66,86 H34 L12,64 V32 Z" fill="#e63946"/>'+
+  '<path d="M34,10 h32 L88,32 v32 L66,86 H34 L12,64 V32 Z" fill="none" stroke="#fffaf5" stroke-width="5"/>'+
+  '<path d="M26,42 h48 v14 h-48 Z" fill="#fffaf5"/>';
+TEKENING['kruip'] = '<circle cx="24" cy="38" r="14" fill="#f3d5c0"/>'+
+  '<path d="M10,36 q0,-14 14,-14 q14,0 14,14 q0,8 -3,12 q2,-14 -11,-14 q-13,0 -11,14 q-3,-4 -3,-12 Z" fill="#8c6242"/>'+
+  '<circle cx="19" cy="40" r="2.4" fill="#2a2440"/>'+
+  '<path d="M34,40 q24,-6 38,8 l6,22 h-44 Z" fill="#ff7aa8"/>'+
+  '<path d="M38,52 L30,80 M72,52 L80,80" stroke="#f3d5c0" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M48,70 L44,88 M70,70 L74,88" stroke="#e8b48c" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M4,92 h92" stroke="#c9bdb2" stroke-width="5" stroke-linecap="round"/>';
+TEKENING['lacht'] = '<circle cx="50" cy="50" r="38" fill="#ffd166"/>'+
+  '<path d="M28,38 q8,-10 16,0" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M56,38 q8,-10 16,0" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M26,58 q24,30 48,0 Z" fill="#8c3a46"/>'+
+  '<path d="M38,74 q12,8 24,0 q-12,-6 -24,0 Z" fill="#ff8a94"/>';
+TEKENING['huil'] = '<circle cx="50" cy="50" r="38" fill="#ffd166"/>'+
+  '<path d="M28,34 q8,8 16,2" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M56,36 q8,-6 16,2" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M34,74 q16,-16 32,0" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M34,46 q6,10 0,14 q-8,-2 0,-14 Z" fill="#5bb8f5"/>'+
+  '<path d="M66,48 q6,10 0,14 q-8,-2 0,-14 Z" fill="#5bb8f5"/>'+
+  '<path d="M32,68 q6,10 0,14 q-8,-2 0,-14 Z" fill="#9ddcff"/>';
+TEKENING['slaap'] = '<path d="M14,66 h38 v16 h-38 Z" fill="#9b7ede"/>'+
+  '<rect x="8" y="54" width="30" height="16" rx="7" fill="#fffaf5" stroke="#dfeaf5" stroke-width="2"/>'+
+  '<circle cx="48" cy="56" r="15" fill="#f3d5c0"/>'+
+  '<path d="M33,54 q0,-15 15,-15 q15,0 15,15 q0,8 -3,12 q2,-15 -12,-15 q-14,0 -12,15 q-3,-4 -3,-12 Z" fill="#8c6242"/>'+
+  '<path d="M40,56 q5,-4 8,0 M52,56 q5,-4 8,0" stroke="#2a2440" stroke-width="2.6" fill="none"/>'+
+  '<path d="M44,66 q5,4 9,0" stroke="#d1495b" stroke-width="2.4" fill="none"/>'+
+  '<rect x="4" y="80" width="54" height="10" rx="4" fill="#a9754f"/>'+
+  '<g fill="#5bb8f5"><path d="M68,38 h16 l-16,16 h16" stroke="#5bb8f5" stroke-width="4" fill="none" stroke-linejoin="round"/>'+
+  '<path d="M80,16 h12 l-12,12 h12" stroke="#9ddcff" stroke-width="4" fill="none" stroke-linejoin="round"/></g>';
+TEKENING['maak'] = '<path d="M20,78 L58,40 l12,12 L32,90 Z" fill="#c98f6a"/>'+
+  '<path d="M58,40 l-8,-8 q-4,-4 0,-8 l10,-10 q4,-4 8,0 l20,20 q4,4 0,8 l-10,10 q-4,4 -8,0 Z" fill="#9fa4ae"/>'+
+  '<path d="M20,78 L32,90 l-14,6 Z" fill="#8c6242"/>'+
+  '<g stroke="#ffd166" stroke-width="4" stroke-linecap="round"><path d="M80,58 l10,6 M74,70 l6,12 M90,46 l10,0"/></g>';
+TEKENING['zoek'] = '<circle cx="42" cy="42" r="26" fill="#dff2ff" stroke="#4a4560" stroke-width="7"/>'+
+  '<circle cx="42" cy="42" r="26" fill="#9ddcff" opacity=".4"/>'+
+  '<path d="M60,60 L88,88" stroke="#8c6242" stroke-width="12" stroke-linecap="round"/>'+
+  '<path d="M32,34 q10,-10 20,-2" stroke="#fffaf5" stroke-width="5" fill="none" stroke-linecap="round"/>';
+TEKENING['zing'] = '<circle cx="42" cy="48" r="28" fill="#f3d5c0"/>'+
+  '<path d="M14,44 q0,-28 28,-28 q28,0 28,28 q0,12 -5,18 q3,-26 -23,-26 q-26,0 -23,26 q-5,-6 -5,-18 Z" fill="#8c6242"/>'+
+  '<circle cx="32" cy="44" r="3.4" fill="#2a2440"/><circle cx="52" cy="44" r="3.4" fill="#2a2440"/>'+
+  '<ellipse cx="42" cy="62" rx="10" ry="12" fill="#8c3a46"/>'+
+  '<g fill="#9b7ede"><ellipse cx="78" cy="30" rx="7" ry="5.5" transform="rotate(-20 78 30)"/>'+
+  '<path d="M84,30 V8 h10 v6 h-6 v16 Z"/>'+
+  '<ellipse cx="72" cy="66" rx="6" ry="4.5" transform="rotate(-20 72 66)"/><path d="M77,66 V48 h4 v18 Z"/></g>';
+TEKENING['drink'] = '<circle cx="38" cy="50" r="30" fill="#f3d5c0"/>'+
+  '<path d="M8,46 q0,-30 30,-30 q30,0 30,30 q0,10 -4,16 q3,-26 -26,-26 q-29,0 -26,26 q-4,-6 -4,-16 Z" fill="#8c6242"/>'+
+  '<circle cx="28" cy="46" r="3.4" fill="#2a2440"/><circle cx="46" cy="46" r="3.4" fill="#2a2440"/>'+
+  '<ellipse cx="42" cy="64" rx="8" ry="7" fill="#8c3a46"/>'+
+  '<g transform="rotate(22 74 54)">'+
+  '<path d="M60,34 h28 l-5,42 h-18 Z" fill="#dff2ff" stroke="#9ddcff" stroke-width="3"/>'+
+  '<path d="M62,50 h24 l-4,26 h-16 Z" fill="#ff9f3a"/></g>';
+TEKENING['was'] = '<path d="M18,40 h64 l-7,46 h-50 Z" fill="#9fa4ae"/>'+
+  '<rect x="14" y="32" width="72" height="12" rx="5" fill="#c9cdd6"/>'+
+  '<path d="M22,52 h56 l-4,30 h-48 Z" fill="#9ddcff"/>'+
+  '<path d="M34,54 q16,-10 30,-2 q8,14 -4,20 q-18,6 -28,-4 q-6,-8 2,-14 Z" fill="#ff7aa8"/>'+
+  '<path d="M34,56 q-10,-6 -12,2 M64,54 q10,-6 12,2" stroke="#ff7aa8" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<g fill="#dff2ff" stroke="#9ddcff" stroke-width="2">'+
+  '<circle cx="30" cy="26" r="9"/><circle cx="52" cy="14" r="7"/><circle cx="70" cy="24" r="6"/></g>';
 /* ---------- 5. TEKENING (decor + figuurtje) ----------
    Speelveld is 560 x 300. Het meisje staat in een groep die 40 naar rechts
    geschoven is, zodat haar eigen coördinaten rond x = 220 blijven liggen. */
@@ -3281,6 +4570,7 @@ function bevestig(t, doe){ dlgOpen(t, [{tekst:'Nee'}, {tekst:'Ja', kleur:'groen'
 /* ---------- 8. SCHERMEN ---------- */
 function naar(id){
   pas = null;
+  if(typeof zoemStop === 'function') zoemStop();
   var alle = document.querySelectorAll('.scr');
   for(var i=0;i<alle.length;i++) alle[i].classList.remove('actief');
   document.getElementById('scr-'+id).classList.add('actief');
@@ -3436,14 +4726,18 @@ function huidigNiveau(){ return S.niveau === 'auto' ? S.autoNiveau : parseInt(S.
 function woordenOpNiveau(n){
   return WOORDEN.filter(function(w){ return w.l === n && leesbaar(w.w, S.kennis); });
 }
+/* Alleen woorden met een eigen tekening kunnen in de plaatjesrondes:
+   zo hoort bij elk woord precies het juiste beeld. Woorden zonder tekening
+   (abstracte woorden zoals tijd of uur) komen alleen bij zoemend en hardop
+   lezen, en in de woordrijtjes bij tempolezen. */
 function woordenPoel(){
-  var n = huidigNiveau(), poel = woordenOpNiveau(n);
-  if(poel.length < 8 && n > 1) poel = poel.concat(woordenOpNiveau(n-1));
-  if(poel.length < 8 && n < 4) poel = poel.concat(woordenOpNiveau(n+1));
-  if(poel.length < 8) poel = WOORDEN.filter(function(w){ return leesbaar(w.w, S.kennis); });
+  var n = huidigNiveau(), poel = woordenOpNiveau(n).filter(function(w){ return heeftTekening(w.w); });
+  if(poel.length < 8 && n > 1) poel = poel.concat(woordenOpNiveau(n-1).filter(function(w){ return heeftTekening(w.w); }));
+  if(poel.length < 8 && n < 4) poel = poel.concat(woordenOpNiveau(n+1).filter(function(w){ return heeftTekening(w.w); }));
+  if(poel.length < 8) poel = WOORDEN.filter(function(w){ return leesbaar(w.w, S.kennis) && heeftTekening(w.w); });
   /* een vierde van de woorden uit het niveau eronder: herhaling houdt het vlot */
   if(n > 1){
-    var onder = husselen(woordenOpNiveau(n-1));
+    var onder = husselen(woordenOpNiveau(n-1).filter(function(w){ return heeftTekening(w.w); }));
     for(var i=0;i<Math.min(5,onder.length);i++) poel.push(onder[i]);
   }
   /* woorden uit haar boekje met een plaatje horen hier ook bij */
@@ -3456,8 +4750,12 @@ function woordenPoel(){
 /* Zoemend lezen, hardop lezen en tempolezen hebben geen plaatje nodig:
    daar hoort een mens het antwoord, dus elk woord mag mee. */
 function zoemPoel(){
-  var poel = woordenPoel().slice();
-  eigenLijst().forEach(function(x){ if(!x.e) poel.push({w:x.w, e:'', l:0}); });
+  var poel = woordenPoel().slice(), zien = {};
+  poel.forEach(function(x){ zien[x.w] = 1; });
+  WOORDEN.forEach(function(w){
+    if(!zien[w.w] && leesbaar(w.w, S.kennis)){ zien[w.w] = 1; poel.push(w); }
+  });
+  eigenLijst().forEach(function(x){ if(!x.e && !zien[x.w]) poel.push({w:x.w, e:'', l:0}); });
   return poel;
 }
 function zinnenPoel(){
@@ -3595,7 +4893,13 @@ function volgende(){
 }
 function keuzesTonen(item){
   var gezien = {}, uniek = [];
-  sp.poel.forEach(function(w){ if(w.e && w.e !== item.e && !gezien[w.e]){ gezien[w.e] = 1; uniek.push(w); } });
+  sp.poel.forEach(function(w){
+    if(w.w === item.w) return;
+    if(!w.e && !heeftTekening(w.w)) return;          /* zonder plaatje kan niet gekozen worden */
+    var sleutel = heeftTekening(w.w) ? 'T:' + w.w : 'E:' + w.e;
+    if(gezien[sleutel]) return;                       /* nooit twee keer hetzelfde plaatje */
+    gezien[sleutel] = 1; uniek.push(w);
+  });
   var andere = husselen(uniek).slice(0,2);
   var opties = husselen([item].concat(andere));
   var box = document.getElementById('keuzes');
@@ -3604,7 +4908,7 @@ function keuzesTonen(item){
   sp.vraagStart = Date.now();
   opties.forEach(function(o){
     var b = document.createElement('button');
-    b.className = 'keuze'; b.textContent = o.e;
+    b.className = 'keuze'; b.innerHTML = woordBeeld(o.w, o.e);
     b.onclick = function(){ antwoord(o.w === item.w, b, item); };
     box.appendChild(b);
   });
@@ -4108,7 +5412,7 @@ function codeZetten(){
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
   S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {};
-  S.bezit = []; S.spullen = []; S.bonus = ''; S.plaats = {};
+  S.bezit = []; S.spullen = []; S.bonus = ''; S.plaats = {}; S.look = {}; S.gezien = [];
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
   bewaren(); tekenOuders();
@@ -4146,16 +5450,61 @@ var rAF = (typeof window !== 'undefined' && window.requestAnimationFrame)
   ? function(f){ return window.requestAnimationFrame(f); }
   : function(f){ return setTimeout(function(){ f(Date.now()); }, 16); };
 
-function spreekTraag(tekst, snelheid){
-  if(!S.stem || !window.speechSynthesis) return;
+/* De stem van de browser kan geen klanken rekken: trager zetten geeft gehakkel,
+   en letter per letter geeft de letternamen ("em-aa-en") — precies het spellen
+   dat we willen afleren. Daarom zoemt de app zelf mee met een zachte toon die
+   het woord volgt: klinkers wat hoger, medeklinkers wat lager, met een beetje
+   trilling zodat het als neuriën klinkt. Het woord zelf komt pas na afloop. */
+var KLINKERS = {a:1,e:1,i:1,o:1,u:1,aa:1,ee:1,oo:1,uu:1,ie:1,oe:1,eu:1,ui:1,ij:1,ei:1,au:1,ou:1,aai:1,ooi:1,oei:1,eeuw:1,ieuw:1,uw:1,y:1};
+var zoemBron = null;
+function zoemStop(){
+  if(!zoemBron) return;
   try{
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(tekst);
-    u.lang = 'nl-BE'; u.rate = snelheid; u.pitch = 1.05;
-    var st = speechSynthesis.getVoices();
-    for(var i=0;i<st.length;i++){ if(/^nl/i.test(st[i].lang)){ u.voice = st[i]; break; } }
-    speechSynthesis.speak(u);
+    var nu = ac ? ac.currentTime : 0;
+    zoemBron.gain.gain.cancelScheduledValues(nu);
+    zoemBron.gain.gain.setValueAtTime(zoemBron.gain.gain.value || 0.0001, nu);
+    zoemBron.gain.gain.exponentialRampToValueAtTime(0.0001, nu + 0.08);
+    zoemBron.osc.stop(nu + 0.12);
+    if(zoemBron.lfo) zoemBron.lfo.stop(nu + 0.12);
   }catch(e){}
+  zoemBron = null;
+}
+function zoemToon(woord, duur){
+  zoemStop();
+  if(!S.geluid) return;
+  try{
+    if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state === 'suspended') ac.resume();
+    var kl = splitsKlanken(woord), n = kl.length || 1, t0 = ac.currentTime, sec = duur/1000;
+    var osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'triangle';
+    /* toonhoogte volgt het woord: klinker open en hoger, medeklinker geslotener */
+    var basis = 196;                                  /* ongeveer een lage g */
+    osc.frequency.setValueAtTime(basis, t0);
+    for(var i=0;i<n;i++){
+      var open = KLINKERS[kl[i]] ? 1 : 0;
+      var f = basis * (open ? 1.5 : 1.12) * (1 - i*0.015);   /* zakt licht naar het eind */
+      var tStart = t0 + (i/n)*sec, tMid = t0 + ((i+0.45)/n)*sec;
+      osc.frequency.linearRampToValueAtTime(f, tMid);
+      if(i === n-1) osc.frequency.linearRampToValueAtTime(f*0.9, t0 + sec);
+      if(tStart < t0) tStart = t0;
+    }
+    /* lichte trilling: zo klinkt het als neuriën en niet als een alarm */
+    var lfo = null, lfoG = null;
+    try{
+      lfo = ac.createOscillator(); lfoG = ac.createGain();
+      lfo.frequency.value = 5.2; lfoG.gain.value = 3.2;
+      lfo.connect(lfoG); lfoG.connect(osc.frequency); lfo.start(t0);
+    }catch(e){ lfo = null; }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.1);
+    g.gain.setValueAtTime(0.09, t0 + sec - 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + sec);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + sec + 0.05);
+    if(lfo) lfo.stop(t0 + sec + 0.05);
+    zoemBron = {osc:osc, gain:g, lfo:lfo};
+  }catch(e){ zoemBron = null; }
 }
 
 function zoemOpbouw(el, woord){
@@ -4175,7 +5524,7 @@ function zoemSweep(duur, snelheid, woord, klaar){
   var breed = el.offsetWidth || 240;
   baan.style.width = Math.max(80, breed) + 'px';
   var n = el.children.length, start = null;
-  if(woord) spreekTraag(woord, snelheid);
+  if(woord) zoemToon(woord, duur);
   function stap(nu){
     if(mijn !== zoemId) return;
     if(start === null) start = nu;
@@ -4200,13 +5549,24 @@ function toonZoem(){
   var box = document.getElementById('keuzes');
   box.className = 'keuzes'; box.innerHTML = '';
   sp.vraagStart = Date.now();
-  var duren = [2600, 1700, 1100], snelheden = [0.5, 0.7, 1];
+  /* langere woorden krijgen meer tijd: elke klank moet even kunnen blijven hangen */
+  var aantal = splitsKlanken(item.w).length || 3;
+  var duren = [
+    Math.min(5200, Math.max(3000, aantal * 760)),
+    Math.min(3200, Math.max(1900, aantal * 470)),
+    Math.min(2100, Math.max(1200, aantal * 300))
+  ];
   var k = 0;
   function pas(){
     if(!sp || sp.modus !== 'zoem') return;
-    if(k >= duren.length){ zoemAfronden(item); return; }
-    var d = duren[k], sn = snelheden[k]; k++;
-    zoemSweep(d, sn, item.w, function(){ sp.klok = setTimeout(pas, 420); });
+    if(k >= duren.length){
+      zoemStop();
+      spreek(item.w);                       /* nu pas het woord, in één keer */
+      zoemAfronden(item);
+      return;
+    }
+    var d = duren[k]; k++;
+    zoemSweep(d, 1, item.w, function(){ sp.klok = setTimeout(pas, k === 1 ? 620 : 420); });
   }
   pas();
 }
@@ -4218,7 +5578,7 @@ function zoemAfronden(item){
   box.className = 'keuzes'; box.innerHTML = '';
   var h = document.createElement('button');
   h.className = 'knop blauw'; h.textContent = '🔁 Nog eens';
-  h.onclick = function(){ toonZoem(); };
+  h.onclick = function(){ zoemStop(); toonZoem(); };
   var g = document.createElement('button');
   g.className = 'knop groen'; g.textContent = '✅ Gelukt';
   g.onclick = function(){ antwoord(true, g, item); };
@@ -4399,7 +5759,7 @@ function lijstToevoegen(){
   melding(erbij
     ? erbij + ' woord' + (erbij === 1 ? '' : 'en') + ' toegevoegd' +
       (aler ? ', ' + aler + ' stond' + (aler === 1 ? '' : 'en') + ' er al.' : '.') +
-      '\n\nZe krijgt bij deze woorden drie woorden om uit te kiezen.\nWil je er toch een plaatje bij? Haal het woord weg en voeg het opnieuw toe met een emoji.'
+      '\n\nZonder plaatje komen ze alleen bij zoemend en hardop lezen.\nWil je er toch een plaatje bij? Haal het woord weg en voeg het opnieuw toe met een emoji.'
     : 'Geen nieuwe woorden gevonden.');
   document.getElementById('lijstbak').style.display = 'none';
 }
@@ -4414,12 +5774,12 @@ function tekenEigen(){
   el.innerHTML = lijst.length ? lijst.map(function(x){
     var vlot = bakVan(x.w).g >= 3;
     return '<span class="mijnwoord' + (vlot ? ' vlot' : '') + '">' +
-      (x.e ? '<span class="em">' + x.e + '</span>' : '') +
+      (x.e || heeftTekening(x.w) ? '<span class="em">' + woordBeeld(x.w, x.e) + '</span>' : '') +
       '<b class="leeswoord">' + x.w + '</b>' + (vlot ? ' ✓' : '') +
       '<button type="button" onclick="eigenWeg(\'' + x.w + '\')">✕</button></span>';
   }).join('') : '<span class="hint">Nog geen eigen woorden toegevoegd.</span>';
   var zonder = 0;
-  lijst.forEach(function(x){ if(!x.e) zonder++; });
+  lijst.forEach(function(x){ if(!x.e && !heeftTekening(x.w)) zonder++; });
   var h = document.getElementById('eigen-hint');
   if(h){
     h.textContent = lijst.length
@@ -4513,10 +5873,17 @@ function naarTempo(){
 function tempoNiveaus(){
   var uit = [];
   [1,2,3,4].forEach(function(n){ if(teksenVan(n).length) uit.push(n); });
+  if(teksenVan('rij').length) uit.push('rij');
   if(teksenVan('eigen').length) uit.push('eigen');
   return uit.length ? uit : [1];
 }
-function kiesTempoNiveau(n){ tempoNiveau = (n === 'eigen') ? 'eigen' : parseInt(n,10); tekenTempo(); }
+function niveauNaam(n){
+  return n === 'eigen' ? 'Van ons' : n === 'rij' ? 'Woordrijtjes' : 'Niveau ' + n;
+}
+function kiesTempoNiveau(n){
+  tempoNiveau = (n === 'eigen' || n === 'rij') ? n : parseInt(n,10);
+  tekenTempo();
+}
 
 function tekenTempo(){
   document.getElementById('tempo-kiezer').style.display = '';
@@ -4524,22 +5891,24 @@ function tekenTempo(){
   document.getElementById('tempo-uitslag').innerHTML = '';
   var niveaus = tempoNiveaus();
   document.getElementById('tempo-niveaus').innerHTML = niveaus.map(function(n){
-    var nm = (n === 'eigen') ? 'Van ons' : 'Niveau ' + n;
+    var nm = niveauNaam(n);
     return '<button class="tab' + (n === tempoNiveau ? ' aan' : '') + '" onclick="kiesTempoNiveau(\'' + n + '\')">' + nm + '</button>';
   }).join('');
   var lijst = teksenVan(tempoNiveau);
   document.getElementById('tempo-lijst').innerHTML = lijst.map(function(t){
     var b = besteTijd(t.id), keer = tempoTijden(t.id).length;
     return '<button class="tekstkaart" onclick="tekstOpenen(\'' + t.id + '\')">' +
-      '<span class="nr">' + (b === null ? '📖' : '🏁') + '</span>' +
+      '<span class="nr">' + (t.soort === 'rij' ? '🔤' : (b === null ? '📖' : '🏁')) + '</span>' +
       '<span><b>' + t.t + '</b><small>' + tekstWoorden(t) + ' woorden' +
       (keer ? ' · ' + keer + ' keer gelezen' : '') + '</small></span>' +
       (b === null ? '' : '<span class="best">beste<br>' + klokTekst(b) + '</span>') +
       '</button>';
   }).join('');
-  document.getElementById('tempo-hint').textContent = lijst.length
-    ? 'Lees de tekst hardop aan mama of papa. De klok loopt mee. Dezelfde tekst een paar keer lezen helpt het meest.'
-    : 'Nog geen tekstjes op dit niveau. Vink meer klanken aan onder ⚙️, of plak er zelf een in.';
+  document.getElementById('tempo-hint').textContent = !lijst.length
+    ? 'Nog geen tekstjes op dit niveau. Vink meer klanken aan onder ⚙️, of plak er zelf een in.'
+    : tempoNiveau === 'rij'
+      ? 'Lees de woordjes hardop, rij per rij, zo vlot mogelijk. Hier staan ook de kleine woordjes en de doewoorden waar geen plaatje bij past.'
+      : 'Lees de tekst hardop aan mama of papa. De klok loopt mee. Dezelfde tekst een paar keer lezen helpt het meest.';
   var el = document.getElementById('sterren4');
   if(el) el.textContent = S.sterren;
 }
@@ -4555,7 +5924,15 @@ function tekstOpenen(id){
   tempoHuidig = t;
   document.getElementById('tempo-kiezer').style.display = 'none';
   document.getElementById('tempo-lezen').style.display = '';
-  document.getElementById('tempo-tekst').innerHTML = t.r.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  var vak = document.getElementById('tempo-tekst');
+  if(t.soort === 'rij'){
+    vak.className = 'tempotekst woordrooster';
+    vak.innerHTML = t.r.join(' ').split(/\s+/).filter(function(w){ return w; })
+      .map(function(w){ return '<span class="woordcel">' + w + '</span>'; }).join('');
+  } else {
+    vak.className = 'tempotekst';
+    vak.innerHTML = t.r.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  }
   document.getElementById('tempo-klok').textContent = '0:00';
   document.getElementById('tempo-knop').textContent = '▶ Start';
   document.getElementById('tempo-knop').className = 'knop groen';
