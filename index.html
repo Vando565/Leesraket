@@ -89,6 +89,25 @@ body{
 }
 .spelkaart b{display:block;font-size:19px;font-weight:700}
 .spelkaart small{color:var(--ink-l);font-size:14px;font-weight:500}
+.spelkaart{position:relative}
+.spelkaart .dagmerk{
+  position:absolute;top:10px;right:12px;font-size:21px;line-height:1;display:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))
+}
+.spelkaart.heeftster{box-shadow:0 0 0 3px #ffd166, var(--schaduw)}
+.spelkaart.gedaanster{box-shadow:0 0 0 3px #7bd8a6, var(--schaduw)}
+.opdrachtrij{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.opdrachtvak{
+  flex:1 1 0;min-width:92px;background:#f6f2f8;border-radius:16px;padding:9px 8px;text-align:center;
+  font-size:13px;font-weight:700;color:var(--ink);line-height:1.25
+}
+.opdrachtvak.klaar{background:#e3f7ec;color:#1f7a4d}
+.opdrachtvak span{display:block;font-size:19px;margin-bottom:2px}
+.opdrachtprijs{
+  margin-top:10px;background:#fff6dd;border-radius:16px;padding:9px 12px;
+  font-size:14px;font-weight:700;color:#8a6200;text-align:center
+}
+.opdrachtprijs.gehaald{background:#e3f7ec;color:#1f7a4d}
 .rijknoppen{display:flex;gap:10px;margin-top:4px}
 .rijknoppen .knop{flex:1}
 
@@ -309,34 +328,51 @@ body{
       </div>
     </div>
     <div class="spelknoppen">
-      <button class="spelkaart" onclick="startSpel('flits')">
+      <button class="spelkaart" onclick="startSpel('flits')" data-modus="flits">
+        <span class="dagmerk" id="merk-flits"></span>
         <span class="bol" style="background:#ffe8f0">⚡</span>
         <span><b>Flitswoorden</b><small>Het woord flitst even. Welk plaatje is het?</small></span>
       </button>
-      <button class="spelkaart" id="kaart-tempo" onclick="naarTempo()">
+      <button class="spelkaart" id="kaart-tempo" onclick="naarTempo()" data-modus="tempo">
+        <span class="dagmerk" id="merk-tempo"></span>
         <span class="bol" style="background:#e4fbef">⏱️</span>
         <span><b>Tempolezen</b><small id="tempo-sub">Lees een tekstje zo vlot mogelijk.</small></span>
       </button>
-      <button class="spelkaart" onclick="startSpel('zoem')">
+      <button class="spelkaart" onclick="startSpel('zoem')" data-modus="zoem">
+        <span class="dagmerk" id="merk-zoem"></span>
         <span class="bol" style="background:#efe8ff">🫧</span>
         <span><b>Zoemend lezen</b><small>Rek de klanken en plak ze aan elkaar.</small></span>
       </button>
-      <button class="spelkaart" id="kaart-paar" onclick="startSpel('paar')">
+      <button class="spelkaart" id="kaart-paar" onclick="startSpel('paar')" data-modus="paar">
+        <span class="dagmerk" id="merk-paar"></span>
         <span class="bol" style="background:#fff0f4">🔤</span>
         <span><b>Letterparen</b><small id="paar-sub">b en d, u en n</small></span>
       </button>
-      <button class="spelkaart" onclick="startSpel('race')">
+      <button class="spelkaart" onclick="startSpel('race')" data-modus="race">
+        <span class="dagmerk" id="merk-race"></span>
         <span class="bol" style="background:#e4f4ff">⏱️</span>
         <span><b>Woordenrace</b><small>Hoeveel woorden lees je in 1 minuut?</small></span>
       </button>
-      <button class="spelkaart" onclick="startSpel('zin')">
+      <button class="spelkaart" onclick="startSpel('zin')" data-modus="zin">
+        <span class="dagmerk" id="merk-zin"></span>
         <span class="bol" style="background:#e9fbf3">📖</span>
         <span><b>Zinnen lezen</b><small>Lees de zin en los het vraagje op.</small></span>
       </button>
-      <button class="spelkaart" onclick="startSpel('hardop')">
+      <button class="spelkaart" onclick="startSpel('hardop')" data-modus="hardop">
+        <span class="dagmerk" id="merk-hardop"></span>
         <span class="bol" style="background:#fff3e0">🗣️</span>
         <span><b>Hardop lezen</b><small>Lees voor aan mama of papa. Tik: gelukt!</small></span>
       </button>
+      <div class="kaart" id="opdrachtkaart" style="margin:2px 0 0;padding:14px 16px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">⭐</span>
+          <div style="flex:1">
+            <b style="font-size:15px">Sterretjes van vandaag</b>
+            <div class="hint" id="opdrachttekst" style="margin-top:4px"></div>
+          </div>
+        </div>
+        <div class="opdrachtrij" id="opdrachtrij"></div>
+      </div>
       <div class="kaart" style="margin:2px 0 0;padding:14px 16px">
         <div style="display:flex;align-items:center;gap:10px">
           <span style="font-size:26px">🎯</span>
@@ -463,6 +499,8 @@ body{
     <h3>🗓️ Woorden per dag (laatste 7 dagen)</h3>
     <div class="grafiek" id="ouder-grafiek"></div>
     <div style="height:18px"></div>
+    <p class="hint">Een ⭐ bij een dag betekent: alle drie de sterretjes van die dag gehaald.
+    In totaal al <b id="ouder-sterdagen">0</b> zulke dagen.</p>
   </div>
 
   <div class="kaart">
@@ -3128,7 +3166,7 @@ var S = {
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
   eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true, tempo:{}, eigenTekst:[], gezien:[], plaats:{},
-  look:{},
+  look:{}, opdracht:{d:'',modi:[],gedaan:[],bonus:false}, modusgebruik:{}, dagster:{},
   draagt:{figuur:'fg-meisje', huid:'sk-1', haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze',
           schoenen:'sc-geen', hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen',
           huisdier:'hu-geen', plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
@@ -3166,6 +3204,9 @@ function verhuizen(){
   if(!S.gezien) S.gezien = [];
   if(!S.plaats) S.plaats = {};
   if(!S.eigenTekst) S.eigenTekst = [];
+  if(!S.opdracht) S.opdracht = {d:'', modi:[], gedaan:[], bonus:false};
+  if(!S.modusgebruik) S.modusgebruik = {};
+  if(!S.dagster) S.dagster = {};
   if(S.zoemhulp === undefined) S.zoemhulp = true;
   /* eenmalig: de b is erbij gekomen */
   if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
@@ -3292,7 +3333,97 @@ function tekenHome(){
   var g = S.dagen[vandaagStr()] || 0;
   document.getElementById('doeltekst').textContent = Math.min(g, S.doel) + '/' + S.doel;
   document.getElementById('doelbalk').style.width = Math.min(100, g/S.doel*100) + '%';
+  tekenOpdracht();
   sterrenTonen();
+}
+/* ---------- 8b. STERRETJES VAN DE DAG ----------
+   Elke dag krijgen drie oefeningen een sterretje. Een sterretje wordt een vinkje
+   zodra ze die oefening één keer afmaakt. Alle drie = een flinke bonus.
+   De app kiest de drie uit de oefeningen die ze tot nu toe het minst deed,
+   zodat ze vanzelf alle soorten tegenkomt. */
+var MODI = [
+  {id:'flits',  nm:'Flitswoorden', ico:'⚡'},
+  {id:'tempo',  nm:'Tempolezen',   ico:'⏱️'},
+  {id:'zoem',   nm:'Zoemend',      ico:'🫧'},
+  {id:'paar',   nm:'Letterparen',  ico:'🔤'},
+  {id:'race',   nm:'Woordenrace',  ico:'🏁'},
+  {id:'zin',    nm:'Zinnen',       ico:'📖'},
+  {id:'hardop', nm:'Hardop',       ico:'🗣️'}
+];
+var OPDRACHT_BONUS = 150;
+function modusNaam(id){ for(var i=0;i<MODI.length;i++) if(MODI[i].id===id) return MODI[i]; return {id:id, nm:id, ico:'⭐'}; }
+function modusKan(id){
+  if(id === 'paar')  return actievParen().length > 0;
+  if(id === 'tempo'){ var n = 0; [1,2,3,4,'eigen'].forEach(function(x){ n += teksenVan(x).length; }); return n > 0; }
+  if(id === 'zin')   return zinnenPoel().length > 0;
+  if(id === 'zoem' || id === 'hardop') return zoemPoel().length >= 4;
+  return woordenPoel().length >= 4;
+}
+function zaad(tekst){ var h = 0; for(var i=0;i<tekst.length;i++) h = (h*31 + tekst.charCodeAt(i)) % 100000; return h; }
+function opdrachtKiezen(){
+  var kan = MODI.filter(function(m){ return modusKan(m.id); }).map(function(m){ return m.id; });
+  if(kan.length <= 3) return kan.slice();
+  kan.sort(function(a,b){
+    var va = S.modusgebruik[a]||0, vb = S.modusgebruik[b]||0;
+    if(va !== vb) return va - vb;
+    return a < b ? -1 : 1;
+  });
+  var pot = kan.slice(0, Math.min(5, kan.length));
+  var z = zaad(vandaagStr());
+  for(var i=pot.length-1;i>0;i--){ z = (z*1103515245 + 12345) % 2147483647; var j = z % (i+1); var t = pot[i]; pot[i] = pot[j]; pot[j] = t; }
+  return pot.slice(0,3);
+}
+function opdrachtNakijken(){
+  var d = vandaagStr();
+  if(!S.opdracht || S.opdracht.d !== d){
+    S.opdracht = {d:d, modi:opdrachtKiezen(), gedaan:[], bonus:false};
+    bewaren();
+  } else if(!S.opdracht.modi.length){
+    S.opdracht.modi = opdrachtKiezen(); bewaren();
+  }
+  return S.opdracht;
+}
+function opdrachtGedaan(modus){
+  S.modusgebruik[modus] = (S.modusgebruik[modus]||0) + 1;
+  var o = opdrachtNakijken(), gehaald = false;
+  if(o.modi.indexOf(modus) !== -1 && o.gedaan.indexOf(modus) === -1){
+    o.gedaan.push(modus);
+    if(o.gedaan.length >= o.modi.length && !o.bonus){
+      o.bonus = true; gehaald = true;
+      S.sterren += OPDRACHT_BONUS;
+      S.dagster[o.d] = 1;
+    }
+  }
+  bewaren();
+  return gehaald;
+}
+function tekenOpdracht(){
+  var o = opdrachtNakijken();
+  MODI.forEach(function(m){
+    var merk = document.getElementById('merk-' + m.id);
+    var kaart = document.querySelector('.spelkaart[data-modus="' + m.id + '"]');
+    var inLijst = o.modi.indexOf(m.id) !== -1, af = o.gedaan.indexOf(m.id) !== -1;
+    if(merk){
+      merk.style.display = inLijst ? 'block' : 'none';
+      merk.textContent = af ? '✅' : '⭐';
+    }
+    if(kaart){
+      kaart.classList.toggle('heeftster', inLijst && !af);
+      kaart.classList.toggle('gedaanster', inLijst && af);
+    }
+  });
+  var rij = document.getElementById('opdrachtrij'), tekst = document.getElementById('opdrachttekst');
+  if(!rij || !tekst) return;
+  var n = o.gedaan.length, tot = o.modi.length;
+  tekst.textContent = o.bonus
+    ? 'Alle sterretjes gepakt! ' + OPDRACHT_BONUS + ' bonussterren erbij. 🏅'
+    : n + ' van de ' + tot + ' gedaan · doe ze alle ' + tot + ' voor ⭐ ' + OPDRACHT_BONUS + ' erbij';
+  rij.innerHTML = o.modi.map(function(id){
+    var m = modusNaam(id), af = o.gedaan.indexOf(id) !== -1;
+    return '<div class="opdrachtvak' + (af?' klaar':'') + '"><span>' + (af ? '✅' : m.ico) + '</span>' + m.nm + '</div>';
+  }).join('') +
+  '<div class="opdrachtprijs' + (o.bonus?' gehaald':'') + '" style="flex:1 1 100%">' +
+    (o.bonus ? '🏅 Bonus van vandaag binnen: ⭐ ' + OPDRACHT_BONUS : '🎁 Alle drie samen: ⭐ ' + OPDRACHT_BONUS + ' extra') + '</div>';
 }
 function sterrenTonen(){
   ['sterren','sterren2','sterren3','sterren4'].forEach(function(id){
@@ -3603,12 +3734,16 @@ function einde(){
     if(score >= 0.85 && gem < 4 && S.rondes >= 2 && S.autoNiveau < 4){ S.autoNiveau++; S.rondes = 0; }
     else if(score < 0.55 && S.autoNiveau > 1){ S.autoNiveau--; S.rondes = 0; }
   }
+  /* telt deze ronde mee voor het sterretje van vandaag? */
+  var genoeg = (sp.modus === 'race') ? (totaal >= 3) : (totaal >= 4);
+  if(genoeg && opdrachtGedaan(sp.modus)) sp.dagbonus = true;
   bewaren();
   var ico = score >= 0.9 ? '🏆' : score >= 0.7 ? '🌟' : '💪';
   document.getElementById('klaar-ico').textContent = ico;
   document.getElementById('klaar-titel').textContent = score >= 0.9 ? 'Super gedaan, ' + S.naam + '!' : score >= 0.7 ? 'Goed gewerkt!' : 'Flink geoefend!';
   document.getElementById('klaar-sub').textContent = 'Je verdiende ' + sp.punten + ' sterren.' +
-    (sp.bonus ? ' Dagdoel gehaald — 25 bonussterren! 🏅' : '');
+    (sp.bonus ? ' Dagdoel gehaald — 25 bonussterren! 🏅' : '') +
+    (sp.dagbonus ? ' Alle drie de sterretjes van vandaag — ' + OPDRACHT_BONUS + ' bonussterren! ⭐' : '');
   var st = [['⭐', sp.punten, 'sterren'], ['✅', sp.goed, 'juist'], ['❌', sp.fout, 'fout'], ['⏱️', gem.toFixed(1)+'s', 'per woord']];
   if(sp.modus === 'race') st.push(['🏁', sp.goed, 'in 1 min']);
   document.getElementById('klaar-stats').innerHTML = st.map(function(x){
@@ -3899,8 +4034,12 @@ function tekenOuders(){
   }
   var max = Math.max(10, Math.max.apply(null, dagen.map(function(d){ return d.n; })));
   document.getElementById('ouder-grafiek').innerHTML = dagen.map(function(d){
-    return '<div style="height:'+Math.max(4, d.n/max*100)+'%" title="'+d.n+' woorden"><span>'+d.lbl+'</span></div>';
+    var ster = S.dagster && S.dagster[d.k] ? ' ⭐' : '';
+    return '<div style="height:'+Math.max(4, d.n/max*100)+'%" title="'+d.n+' woorden'+(ster?' · alle sterretjes gehaald':'')+'"><span>'+d.lbl+ster+'</span></div>';
   }).join('');
+  var dsn = 0; for(var ds in S.dagster){ if(S.dagster.hasOwnProperty(ds)) dsn++; }
+  var dsEl = document.getElementById('ouder-sterdagen');
+  if(dsEl) dsEl.textContent = dsn;
 
   tekenMoeilijk(); tekenEigen(); tekenParen(); tekenEigenTeksten();
   document.getElementById('klankrooster').innerHTML = KLANK_VOLGORDE.map(function(g){
@@ -3968,7 +4107,7 @@ function codeZetten(){
 
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
-  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {};
+  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {};
   S.bezit = []; S.spullen = []; S.bonus = ''; S.plaats = {};
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
@@ -4465,6 +4604,7 @@ function tempoKlaar(){
   S.sterren += punten;
   var d = vandaagStr(); S.dagen[d] = (S.dagen[d] || 0) + tekstWoorden(tempoHuidig);
   S.stats.woorden += tekstWoorden(tempoHuidig);
+  var dagbonus = opdrachtGedaan('tempo');
   bewaren();
   piep(record ? 'feest' : 'goed');
   toonVlag(record ? '🏆' : '⭐');
@@ -4476,6 +4616,7 @@ function tempoKlaar(){
   document.getElementById('tempo-uitslag').innerHTML =
     '<div class="kaart" style="margin-top:14px;text-align:center">' + kop +
     '<p class="hint" style="margin:6px 0 0">' + wpm + ' woorden per minuut · ⭐ ' + punten + ' sterren erbij</p>' +
+    (dagbonus ? '<p class="hint" style="margin:6px 0 0;color:var(--groen);font-weight:700">⭐ Alle drie de sterretjes van vandaag — ' + OPDRACHT_BONUS + ' bonussterren!</p>' : '') +
     tijdenHTML(id) + '</div>';
   sterrenTonen();
   var el = document.getElementById('sterren4');
