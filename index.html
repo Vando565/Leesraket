@@ -162,6 +162,11 @@ body{
   cursor:pointer;box-shadow:var(--schaduw);font-family:inherit;color:var(--ink);transition:transform .1s
 }
 .item:active{transform:scale(.96)}
+.item{position:relative}
+.item .nieuw{
+  position:absolute;top:-7px;right:-5px;background:var(--roze);color:#fff;font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(255,122,168,.45);letter-spacing:.02em
+}
 .item .ico{font-size:34px;line-height:1.2}
 .item .nm{font-size:13px;font-weight:600;margin-top:4px}
 .item .pr{font-size:13px;color:var(--ink-l);font-weight:600;margin-top:3px}
@@ -187,7 +192,7 @@ body{
 .schakel::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s}
 .schakel.aan{background:var(--groen)}
 .schakel.aan::after{left:28px}
-.kaart textarea{
+.kaart textarea, #inp-lijst{
   width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.4;
   padding:10px;border:2px solid var(--lijn);border-radius:12px;resize:vertical;min-height:84px;
   color:var(--ink-l);background:#fdfbff;margin-top:10px;-webkit-user-select:text;user-select:text
@@ -212,6 +217,31 @@ body{
   background:var(--roze);box-shadow:0 3px 8px rgba(255,122,168,.5)
 }
 .zoemuitleg{font-size:15px;color:var(--ink-l);margin-top:12px;font-weight:600}
+
+/* ---------- tempolezen ---------- */
+.tekstkaart{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--kaart);
+  border:0;border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--schaduw);
+  font-family:inherit;color:var(--ink);cursor:pointer
+}
+.tekstkaart:active{transform:scale(.99)}
+.tekstkaart .nr{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#f3ecfb;display:grid;place-items:center;font-size:22px}
+.tekstkaart b{display:block;font-size:17px}
+.tekstkaart small{color:var(--ink-l);font-size:13px;font-weight:500}
+.tekstkaart .best{margin-left:auto;text-align:right;font-size:14px;font-weight:700;color:var(--groen);white-space:nowrap}
+.tempotekst{
+  font-family:'Andika','Fredoka',sans-serif;font-size:clamp(22px,4.6vw,32px);line-height:1.75;
+  font-weight:400;text-align:left
+}
+.tempotekst div{margin-bottom:2px}
+.grotekolk{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--roze-d);margin:10px 0}
+.tijdlijst{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.tijdrij{display:flex;align-items:center;gap:10px;font-size:15px}
+.tijdrij i{flex:1;height:12px;border-radius:99px;background:#f0e8f6;overflow:hidden;font-style:normal}
+.tijdrij i b{display:block;height:100%;background:linear-gradient(90deg,var(--blauw),var(--groen))}
+.tijdrij span{width:78px;color:var(--ink-l)}
+.tijdrij em{font-style:normal;font-weight:700;width:52px;text-align:right}
+.tijdrij.record em{color:var(--groen)}
 
 /* ---------- letterparen ---------- */
 .paarkop{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
@@ -283,6 +313,10 @@ body{
         <span class="bol" style="background:#ffe8f0">⚡</span>
         <span><b>Flitswoorden</b><small>Het woord flitst even. Welk plaatje is het?</small></span>
       </button>
+      <button class="spelkaart" id="kaart-tempo" onclick="naarTempo()">
+        <span class="bol" style="background:#e4fbef">⏱️</span>
+        <span><b>Tempolezen</b><small id="tempo-sub">Lees een tekstje zo vlot mogelijk.</small></span>
+      </button>
       <button class="spelkaart" onclick="startSpel('zoem')">
         <span class="bol" style="background:#efe8ff">🫧</span>
         <span><b>Zoemend lezen</b><small>Rek de klanken en plak ze aan elkaar.</small></span>
@@ -336,6 +370,31 @@ body{
   <div style="text-align:center;margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="knop grijs klein" id="herhaalknop" onclick="herhaalWoord()" style="display:none">🔊 Zeg het nog eens</button>
     <button class="knop grijs klein" id="hulpknop" onclick="hulpTonen()" style="display:none">💡 Hulpje</button>
+  </div>
+</section>
+
+<!-- ====================== TEMPOLEZEN ====================== -->
+<section id="scr-tempo" class="scr">
+  <div class="topbar">
+    <button class="knop grijs klein" onclick="tempoTerug()">←</button>
+    <h1 class="titel">⏱️ Tempolezen</h1>
+    <div class="sterteller"><span class="ico">⭐</span><span id="sterren4">0</span></div>
+  </div>
+
+  <div id="tempo-kiezer">
+    <div class="tabs" id="tempo-niveaus"></div>
+    <div id="tempo-lijst"></div>
+    <p class="hint" id="tempo-hint" style="text-align:center"></p>
+  </div>
+
+  <div id="tempo-lezen" style="display:none">
+    <div class="kaart"><div class="tempotekst leeswoord" id="tempo-tekst"></div></div>
+    <div class="grotekolk" id="tempo-klok">0:00</div>
+    <div class="rijknoppen">
+      <button class="knop grijs" onclick="tempoStoppen()">Terug</button>
+      <button class="knop groen" id="tempo-knop" onclick="tempoKnop()">▶ Start</button>
+    </div>
+    <div id="tempo-uitslag"></div>
   </div>
 </section>
 
@@ -408,17 +467,39 @@ body{
 
   <div class="kaart">
     <h3>📒 Woorden uit haar boekje</h3>
-    <p class="hint" style="margin:0 0 12px">Typ een woord, kies er een plaatje bij en voeg het toe. Deze woorden
-    komen veel vaker langs dan gewone woorden, en ze blijven terugkomen tot ze er drie keer vlot door is.
-    Ze hoeven zich niets aan te trekken van de klankenlijst hieronder — jij beslist wat ze aankan.</p>
+    <p class="hint" style="margin:0 0 12px">Deze woorden komen veel vaker langs dan gewone woorden, en ze blijven
+    terugkomen tot ze er drie keer vlot door is. Ze trekken zich niets aan van de klankenlijst hieronder — jij
+    beslist wat ze aankan. <b>Een plaatje is niet nodig:</b> woorden zonder plaatje krijgen in de oefening drie
+    woorden om uit te kiezen in plaats van drie prentjes, en ze komen ook in zoemend en hardop lezen.</p>
     <div class="woordrij">
-      <input type="text" id="inp-eigen" maxlength="16" placeholder="bijvoorbeeld: boot" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button class="kozenemoji" id="eigen-emoji" onclick="emojibakWisselen()">🙂</button>
+      <input type="text" id="inp-eigen" maxlength="16" placeholder="bijvoorbeeld: kuil" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="kozenemoji" id="eigen-emoji" onclick="emojibakWisselen()" title="plaatje kiezen (mag leeg blijven)">🙂</button>
       <button class="knop groen klein" onclick="eigenToevoegen()">Toevoegen</button>
     </div>
     <div class="emojibak" id="emojibak" style="display:none"></div>
+    <div style="margin:4px 0 12px">
+      <button class="knop grijs klein" onclick="lijstWisselen()">📋 Hele lijst of tekst plakken</button>
+    </div>
+    <div id="lijstbak" style="display:none;margin-bottom:12px">
+      <textarea id="inp-lijst" spellcheck="false" autocapitalize="off" placeholder="Plak hier de woorden of de hele tekst uit haar boekje.&#10;&#10;pap is in de tuin.&#10;maak een kuil, pap.&#10;pap is net een mol."></textarea>
+      <div class="rijknoppen" style="margin-top:8px">
+        <button class="knop grijs klein" onclick="lijstWisselen()">Annuleren</button>
+        <button class="knop groen klein" onclick="lijstToevoegen()">Alle woorden toevoegen</button>
+      </div>
+    </div>
     <div class="mijnwoorden" id="mijnwoorden"></div>
     <p class="hint" id="eigen-hint"></p>
+  </div>
+
+  <div class="kaart">
+    <h3>📖 Eigen tekstjes voor tempolezen</h3>
+    <p class="hint" style="margin:0 0 12px">Plak een tekst uit haar boekje — één zin per regel. Die komt dan bij
+    "Tempolezen" onder <b>Van ons</b>, met dezelfde tijdenlijst als in haar schriftje. De eerste regel wordt de titel.</p>
+    <textarea id="inp-tekst" spellcheck="false" autocapitalize="off" placeholder="pap is in de tuin.&#10;maak een kuil, pap.&#10;pap is net een mol."></textarea>
+    <div class="rijknoppen" style="margin-top:8px">
+      <button class="knop groen klein" onclick="eigenTekstToevoegen()">Tekst toevoegen</button>
+    </div>
+    <div id="mijnteksten" style="margin-top:12px"></div>
   </div>
 
   <div class="kaart">
@@ -669,17 +750,83 @@ var ZINNEN = [
   {s:'Oma bakt een taart met kersen.',q:'Wat bakt oma?',             a:['taart','brood','pizza']}
 ];
 
+/* ---------- 3b. TEKSTJES VOOR TEMPOLEZEN ---------- */
+/* n = niveau. Een tekst verschijnt pas als alle woorden uit aangevinkte klanken bestaan. */
+var TEKSTEN = [
+  {id:'t1', n:1, t:'De kat', r:[
+    'de kat zit op de mat.','de kat is dik.','pim pakt de kat.','de kat rent in de tuin.']},
+  {id:'t2', n:1, t:'De pet van Pim', r:[
+    'pim pakt zijn pet.','de pet is rood.','pim zet de pet op.','kijk, pim is een kok!']},
+  {id:'t3', n:1, t:'De mug', r:[
+    'er zit een mug op mijn arm.','ik geef een tik.','tik! de mug is op.','ik lig in bed.']},
+  {id:'t4', n:1, t:'Sam vist', r:[
+    'sam zit in de boot.','sam vist en vist.','kijk, een vis!','sam is zo blij.']},
+  {id:'t5', n:1, t:'De aap', r:[
+    'de aap zit in de boom.','de aap eet een banaan.','nog een banaan!','de aap is zat.']},
+
+  {id:'t6', n:2, t:'De uil', r:[
+    'de uil zit in de boom.','de uil kijkt in de tuin.','er loopt een muis.',
+    'de muis duikt in een kuil.','de uil zit nog in de boom.']},
+  {id:'t7', n:2, t:'IJs', r:[
+    'mam koopt ijs.','ik eet mijn ijs op.','nu is er geen ijs meer.','mam koopt nog een ijs.']},
+  {id:'t8', n:2, t:'De muur', r:[
+    'tim verft de muur.','de muur is rood.','er zit verf op zijn duim.','en op zijn pet!']},
+  {id:'t9', n:2, t:'Bij de zee', r:[
+    'ik loop bij de zee.','de zee is groot.','ik vul mijn emmer.','er zit een krab in!']},
+  {id:'t10', n:2, t:'De taart van oma', r:[
+    'oma maakt taart.','de taart is voor mij.','ik eet de taart op.','oma maakt nog een taart.']},
+
+  {id:'t11', n:3, t:'Storm in de tuin', r:[
+    'er is storm in de tuin.','de plant valt om.','de kist valt om.',
+    'mijn vlag is stuk.','pap zet de tuin net.']},
+  {id:'t12', n:3, t:'Een feest', r:[
+    'er is een feest in de tent.','ik krijg een ballon.','pim krijgt een trom.',
+    'mila krijgt een strik.','dat is een tof feest!']},
+  {id:'t13', n:3, t:'De slak', r:[
+    'de slak kruipt op de steen.','stap voor stap.','de slak kruipt en kruipt.',
+    'tot op de top van de steen!']},
+  {id:'t14', n:3, t:'De vaas', r:[
+    'in de kast staat een vaas.','in de vaas staat een roos.',
+    'de kat klimt op de kast.','de vaas valt kapot!']},
+
+  {id:'t15', n:4, t:'De vlinder', r:[
+    'in de tuin zit een vlinder.','de vlinder is rood en geel.','ik kijk en kijk.',
+    'dan zit de vlinder op een roos.','en dan op mijn duim!']},
+  {id:'t16', n:4, t:'De krokodil', r:[
+    'in de modder zit een krokodil.','de krokodil is groot en sterk.','de olifant komt er ook.',
+    'de olifant spuit modder op de krokodil.','nu zit de krokodil vol modder!']},
+  {id:'t17', n:4, t:'De raket', r:[
+    'tim tekent een raket.','de raket is rood en geel.','tim zet de raket op de tafel.',
+    'tim zegt: start!','en de raket is al bij de sterren.']},
+  {id:'t18', n:4, t:'Het zandkasteel', r:[
+    'sam maakt een zandkasteel.','de toren is groot en de muur is dik.','dan komt er een golf.',
+    'de golf gaat over de muur.','sam maakt er dan nog een.']}
+];
+
 /* ---------- 4. WINKEL ---------- */
 /* cat = categorie · pr = prijs in sterren · ico = plaatje in de winkel */
 var WINKEL = [
+  /* --- wie ben jij? (gratis) --- */
+  {id:'fg-meisje', cat:'figuur', nm:'Meisje', pr:0, ico:'👧'},
+  {id:'fg-jongen', cat:'figuur', nm:'Jongen', pr:0, ico:'👦'},
+  /* --- huidskleur (gratis) --- */
+  {id:'sk-1', cat:'huid', nm:'Licht',  pr:0, ico:'🏻'},
+  {id:'sk-2', cat:'huid', nm:'Zacht',  pr:0, ico:'🏼'},
+  {id:'sk-3', cat:'huid', nm:'Getint', pr:0, ico:'🏽'},
+  {id:'sk-4', cat:'huid', nm:'Bruin',  pr:0, ico:'🏾'},
+  {id:'sk-5', cat:'huid', nm:'Donker', pr:0, ico:'🏿'},
   /* --- haar --- */
-  {id:'haar-lang',  cat:'haar', nm:'Lang haar',   pr:0,   ico:'💇‍♀️'},
-  {id:'haar-kort',  cat:'haar', nm:'Kort haar',   pr:60,  ico:'👩'},
-  {id:'haar-staart',cat:'haar', nm:'Staartjes',   pr:40,  ico:'👧'},
+  {id:'haar-lang',  cat:'haar', nm:'Lang haar',   pr:0,   ico:'💇‍♀️', voor:'m'},
+  {id:'haar-kort',  cat:'haar', nm:'Kort haar',   pr:0,   ico:'🧑'},
+  {id:'haar-staart',cat:'haar', nm:'Staartjes',   pr:40,  ico:'👧', voor:'m'},
   {id:'haar-krul',  cat:'haar', nm:'Krullen',     pr:80,  ico:'🦱'},
-  {id:'haar-vlecht',cat:'haar', nm:'Vlechten',    pr:120, ico:'👱‍♀️'},
-  {id:'haar-knot',  cat:'haar', nm:'Knotje',      pr:100, ico:'🩰'},
-  {id:'haar-hoog',  cat:'haar', nm:'Hoge staart', pr:140, ico:'🎀'},
+  {id:'haar-vlecht',cat:'haar', nm:'Vlechten',    pr:120, ico:'👱‍♀️', voor:'m'},
+  {id:'haar-knot',  cat:'haar', nm:'Knotje',      pr:100, ico:'🩰', voor:'m'},
+  {id:'haar-hoog',  cat:'haar', nm:'Hoge staart', pr:140, ico:'🎀', voor:'m'},
+  {id:'haar-stekel',cat:'haar', nm:'Stekels',     pr:50,  ico:'🧑‍🎤', voor:'j'},
+  {id:'haar-zij',   cat:'haar', nm:'Zijscheiding',pr:70,  ico:'👦', voor:'j'},
+  {id:'haar-piek',  cat:'haar', nm:'Piekjes',     pr:90,  ico:'🧒', voor:'j'},
+  {id:'haar-bol',   cat:'haar', nm:'Bolletjeshaar',pr:110,ico:'🧑‍🦱', voor:'j'},
   /* --- haarkleur --- */
   {id:'kl-bruin',  cat:'haarkleur', nm:'Bruin',      pr:0,   ico:'🟤'},
   {id:'kl-licht',  cat:'haarkleur', nm:'Lichtbruin', pr:60,  ico:'🧋'},
@@ -691,23 +838,34 @@ var WINKEL = [
   {id:'kl-blauw',  cat:'haarkleur', nm:'Blauw',      pr:180, ico:'💙'},
   {id:'kl-wit',    cat:'haarkleur', nm:'Zilver',     pr:220, ico:'🤍'},
   /* --- kleren --- */
-  {id:'kd-jurkroze', cat:'kleren', nm:'Roze jurk',      pr:0,   ico:'👗'},
-  {id:'kd-jurkgeel', cat:'kleren', nm:'Gele jurk',      pr:50,  ico:'🌻'},
-  {id:'kd-jurkblauw',cat:'kleren', nm:'Blauwe jurk',    pr:50,  ico:'💙'},
-  {id:'kd-stip',     cat:'kleren', nm:'Stippenjurk',    pr:90,  ico:'🔴'},
-  {id:'kd-tshirt',   cat:'kleren', nm:'Shirt en broek', pr:80,  ico:'👕'},
-  {id:'kd-hartjes',  cat:'kleren', nm:'Hartjesjurk',    pr:120, ico:'💗'},
+  {id:'kd-jurkroze', cat:'kleren', nm:'Roze jurk',      pr:0,   ico:'👗', voor:'m'},
+  {id:'kd-jurkgeel', cat:'kleren', nm:'Gele jurk',      pr:50,  ico:'🌻', voor:'m'},
+  {id:'kd-jurkblauw',cat:'kleren', nm:'Blauwe jurk',    pr:50,  ico:'💙', voor:'m'},
+  {id:'kd-stip',     cat:'kleren', nm:'Stippenjurk',    pr:90,  ico:'🔴', voor:'m'},
+  {id:'kd-tshirt',   cat:'kleren', nm:'Shirt en broek', pr:0,   ico:'👕'},
+  {id:'kd-trui',     cat:'kleren', nm:'Trui en broek',  pr:80,  ico:'🧶'},
+  {id:'kd-voetbal',  cat:'kleren', nm:'Voetbaltenue',   pr:140, ico:'⚽'},
+  {id:'kd-zwem',     cat:'kleren', nm:'Zwemkleren',     pr:70,  ico:'🩳'},
+  {id:'kd-hartjes',  cat:'kleren', nm:'Hartjesjurk',    pr:120, ico:'💗', voor:'m'},
   {id:'kd-pyjama',   cat:'kleren', nm:'Pyjama',         pr:130, ico:'🌙'},
   {id:'kd-tuinpak',  cat:'kleren', nm:'Tuinpak',        pr:110, ico:'🧑‍🌾'},
   {id:'kd-sport',    cat:'kleren', nm:'Sportkleren',    pr:140, ico:'🏃‍♀️'},
   {id:'kd-regenjas', cat:'kleren', nm:'Regenjas',       pr:160, ico:'🧥'},
-  {id:'kd-sterren',  cat:'kleren', nm:'Sterrenjurk',    pr:180, ico:'✨'},
-  {id:'kd-ballet',   cat:'kleren', nm:'Balletpak',      pr:190, ico:'🩰'},
+  {id:'kd-sterren',  cat:'kleren', nm:'Sterrenjurk',    pr:180, ico:'✨', voor:'m'},
+  {id:'kd-ballet',   cat:'kleren', nm:'Balletpak',      pr:190, ico:'🩰', voor:'m'},
   {id:'kd-winter',   cat:'kleren', nm:'Winterjas',      pr:200, ico:'🧣'},
-  {id:'kd-regenboog',cat:'kleren', nm:'Regenboogjurk',  pr:240, ico:'🌈'},
-  {id:'kd-prinses',  cat:'kleren', nm:'Prinsessenjurk', pr:300, ico:'👸'},
+  {id:'kd-regenboog',cat:'kleren', nm:'Regenboogjurk',  pr:240, ico:'🌈', voor:'m'},
+  {id:'kd-prinses',  cat:'kleren', nm:'Prinsessenjurk', pr:300, ico:'👸', voor:'m'},
   {id:'kd-ruimte',   cat:'kleren', nm:'Ruimtepak',      pr:340, ico:'👩‍🚀'},
-  {id:'kd-zeemeermin',cat:'kleren',nm:'Zeemeerminstaart',pr:420,ico:'🧜‍♀️'},
+  {id:'kd-zeemeermin',cat:'kleren',nm:'Zeemeerminstaart',pr:420,ico:'🧜‍♀️', voor:'m'},
+  {id:'kd-kok',      cat:'kleren', nm:'Kokspak',        pr:150, ico:'👨‍🍳'},
+  {id:'kd-dokter',   cat:'kleren', nm:'Dokterjas',      pr:160, ico:'🥼'},
+  {id:'kd-piraat',   cat:'kleren', nm:'Piratenpak',     pr:200, ico:'🏴‍☠️'},
+  {id:'kd-brandweer',cat:'kleren', nm:'Brandweerpak',   pr:210, ico:'🧑‍🚒'},
+  {id:'kd-dino',     cat:'kleren', nm:'Dinopyjama',     pr:220, ico:'🦖'},
+  {id:'kd-ridder',   cat:'kleren', nm:'Ridderharnas',   pr:260, ico:'🛡️'},
+  {id:'kd-tovenaar', cat:'kleren', nm:'Tovenaarsmantel',pr:280, ico:'🧙'},
+  {id:'kd-held',     cat:'kleren', nm:'Superheldenpak', pr:320, ico:'🦸'},
   /* --- schoenen --- */
   {id:'sc-geen',    cat:'schoenen', nm:'Blote voeten',  pr:0,   ico:'🦶'},
   {id:'sc-sandaal', cat:'schoenen', nm:'Sandalen',      pr:60,  ico:'🩴'},
@@ -719,21 +877,32 @@ var WINKEL = [
   {id:'sc-rol',     cat:'schoenen', nm:'Rolschaatsen',  pr:200, ico:'🛼'},
   /* --- op het hoofd --- */
   {id:'hd-geen',   cat:'hoofd', nm:'Niks',           pr:0,   ico:'🚫'},
-  {id:'hd-strik',  cat:'hoofd', nm:'Strik',          pr:30,  ico:'🎀'},
+  {id:'hd-strik',  cat:'hoofd', nm:'Strik',          pr:30,  ico:'🎀', voor:'m'},
   {id:'hd-bloem',  cat:'hoofd', nm:'Bloem',          pr:40,  ico:'🌸'},
   {id:'hd-band',   cat:'hoofd', nm:'Haarband',       pr:50,  ico:'➰'},
   {id:'hd-muts',   cat:'hoofd', nm:'Wintermuts',     pr:80,  ico:'🧢'},
   {id:'hd-hoed',   cat:'hoofd', nm:'Zonnehoed',      pr:90,  ico:'👒'},
   {id:'hd-oren',   cat:'hoofd', nm:'Kattenoortjes',  pr:120, ico:'🐱'},
   {id:'hd-krans',  cat:'hoofd', nm:'Bloemenkrans',   pr:160, ico:'💐'},
-  {id:'hd-diadeem',cat:'hoofd', nm:'Diadeem',        pr:150, ico:'💎'},
+  {id:'hd-diadeem',cat:'hoofd', nm:'Diadeem',        pr:150, ico:'💎', voor:'m'},
   {id:'hd-kroon',  cat:'hoofd', nm:'Kroon',          pr:200, ico:'👑'},
   {id:'hd-helm',   cat:'hoofd', nm:'Ruimtehelm',     pr:260, ico:'🪐'},
+  {id:'hd-speld',  cat:'hoofd', nm:'Haarspeldje',    pr:25,  ico:'📎'},
+  {id:'hd-pet',    cat:'hoofd', nm:'Petje',          pr:40,  ico:'🧢'},
+  {id:'hd-bandana',cat:'hoofd', nm:'Bandana',        pr:35,  ico:'🔺'},
+  {id:'hd-koksmuts',cat:'hoofd',nm:'Koksmuts',       pr:70,  ico:'👨‍🍳'},
+  {id:'hd-piraat', cat:'hoofd', nm:'Piratenhoed',    pr:95,  ico:'🏴‍☠️'},
+  {id:'hd-brand',  cat:'hoofd', nm:'Brandweerhelm',  pr:100, ico:'⛑️'},
+  {id:'hd-tovenaar',cat:'hoofd',nm:'Tovenaarshoed',  pr:130, ico:'🧙'},
+  {id:'hd-ridder', cat:'hoofd', nm:'Ridderhelm',     pr:140, ico:'🛡️'},
   /* --- gezicht --- */
   {id:'gz-geen',   cat:'gezicht', nm:'Niks',        pr:0,   ico:'🚫'},
   {id:'gz-bril',   cat:'gezicht', nm:'Bril',        pr:60,  ico:'👓'},
   {id:'gz-zonbril',cat:'gezicht', nm:'Zonnebril',   pr:80,  ico:'🕶️'},
   {id:'gz-masker', cat:'gezicht', nm:'Vlindermasker',pr:140, ico:'🦋'},
+  {id:'gz-sproeten',cat:'gezicht',nm:'Sproetjes',    pr:25,  ico:'🟤'},
+  {id:'gz-sterren',cat:'gezicht', nm:'Sterretjes op de wang',pr:35, ico:'⭐'},
+  {id:'gz-duikbril',cat:'gezicht',nm:'Duikbril',     pr:90,  ico:'🤿'},
   /* --- in de hand --- */
   {id:'hn-geen',   cat:'hand', nm:'Niks',       pr:0,   ico:'🚫'},
   {id:'hn-bloem',  cat:'hand', nm:'Bloem',      pr:50,  ico:'🌷'},
@@ -744,18 +913,38 @@ var WINKEL = [
   {id:'hn-paraplu',cat:'hand', nm:'Paraplu',    pr:110, ico:'☂️'},
   {id:'hn-knuffel',cat:'hand', nm:'Knuffelbeer',pr:130, ico:'🧸'},
   {id:'hn-staf',   cat:'hand', nm:'Toverstaf',  pr:180, ico:'🪄'},
+  {id:'hn-appel',  cat:'hand', nm:'Appel',      pr:20,  ico:'🍎'},
+  {id:'hn-lolly',  cat:'hand', nm:'Lolly',      pr:25,  ico:'🍭'},
+  {id:'hn-schep',  cat:'hand', nm:'Schepje',    pr:30,  ico:'🥄'},
+  {id:'hn-bal',    cat:'hand', nm:'Bal',        pr:35,  ico:'⚽'},
+  {id:'hn-net',    cat:'hand', nm:'Vlindernet', pr:45,  ico:'🦋'},
+  {id:'hn-zwaard', cat:'hand', nm:'Houten zwaard',pr:80,ico:'⚔️'},
+  {id:'hn-pan',    cat:'hand', nm:'Koekenpan',  pr:70,  ico:'🍳'},
+  {id:'hn-tas2',   cat:'hand', nm:'Dokterstas', pr:75,  ico:'🩺'},
+  {id:'hn-slang',  cat:'hand', nm:'Brandslang', pr:95,  ico:'🧯'},
+  {id:'hn-schild', cat:'hand', nm:'Schild',     pr:110, ico:'🛡️'},
   /* --- op de rug --- */
   {id:'rg-geen',    cat:'rug', nm:'Niks',       pr:0,   ico:'🚫'},
   {id:'rg-rugzak',  cat:'rug', nm:'Rugzak',     pr:100, ico:'🎒'},
   {id:'rg-cape',    cat:'rug', nm:'Cape',       pr:220, ico:'🦸‍♀️'},
   {id:'rg-vleugel', cat:'rug', nm:'Vleugels',   pr:350, ico:'🦋'},
+  {id:'rg-strik',   cat:'rug', nm:'Grote strik', pr:40,  ico:'🎀'},
+  {id:'rg-schild',  cat:'rug', nm:'Schild op de rug', pr:120, ico:'🛡️'},
+  {id:'rg-dino',    cat:'rug', nm:'Dinostekels', pr:180, ico:'🦖'},
   /* --- huisdier --- */
   {id:'hu-geen',    cat:'huisdier', nm:'Geen',     pr:0,   ico:'🚫'},
   {id:'hu-vogel',   cat:'huisdier', nm:'Vogeltje', pr:180, ico:'🐦'},
   {id:'hu-hamster', cat:'huisdier', nm:'Hamster',  pr:200, ico:'🐹'},
   {id:'hu-konijn',  cat:'huisdier', nm:'Konijn',   pr:220, ico:'🐰'},
   {id:'hu-poes',    cat:'huisdier', nm:'Poes',     pr:250, ico:'🐱'},
-  {id:'hu-hond',    cat:'huisdier', nm:'Hondje',   pr:280, ico:'🐶'}
+  {id:'hu-hond',    cat:'huisdier', nm:'Hondje',   pr:280, ico:'🐶'},
+  {id:'hu-vis',     cat:'huisdier', nm:'Vis in een kom', pr:150, ico:'🐠'},
+  {id:'hu-cavia',   cat:'huisdier', nm:'Cavia',    pr:170, ico:'🐹'},
+  {id:'hu-schildpad',cat:'huisdier',nm:'Schildpad',pr:210, ico:'🐢'},
+  {id:'hu-papegaai',cat:'huisdier', nm:'Papegaai', pr:260, ico:'🦜'},
+  {id:'hu-pony',    cat:'huisdier', nm:'Pony',     pr:340, ico:'🐴'},
+  {id:'hu-draak',   cat:'huisdier', nm:'Klein draakje', pr:700, ico:'🐉'},
+  {id:'hu-eenhoorn',cat:'huisdier', nm:'Eenhoorn', pr:850, ico:'🦄'}
 ];
 
 var KAMER = [
@@ -766,6 +955,10 @@ var KAMER = [
   {id:'pl-kasteel',cat:'plek',nm:'Het kasteel', pr:450, ico:'🏰'},
   {id:'pl-ruimte',cat:'plek', nm:'De ruimte',   pr:500, ico:'🚀'},
   {id:'pl-zee',   cat:'plek', nm:'Onder water', pr:600, ico:'🐠'},
+  {id:'pl-boerderij',cat:'plek',nm:'De boerderij',pr:380, ico:'🚜'},
+  {id:'pl-sneeuw',cat:'plek', nm:'In de sneeuw', pr:400, ico:'⛄'},
+  {id:'pl-jungle',cat:'plek', nm:'De jungle',    pr:450, ico:'🌴'},
+  {id:'pl-circus',cat:'plek', nm:'Het circus',   pr:520, ico:'🎪'},
   /* --- muur --- */
   {id:'mu-roze', cat:'muur', nm:'Roze',        pr:0,   ico:'🩷'},
   {id:'mu-blauw',cat:'muur', nm:'Blauw',       pr:40,  ico:'💙'},
@@ -860,16 +1053,68 @@ var KAMER = [
   {id:'ze-zeepaard', cat:'spullen', nm:'Zeepaardje',  pr:140, ico:'🐴', pl:'pl-zee'},
   {id:'ze-schat',    cat:'spullen', nm:'Schatkist',   pr:160, ico:'💎', pl:'pl-zee'},
   {id:'ze-wrak',     cat:'spullen', nm:'Scheepswrak', pr:220, ico:'🚢', pl:'pl-zee'},
-  {id:'ze-dolfijn',  cat:'spullen', nm:'Dolfijn',     pr:260, ico:'🐬', pl:'pl-zee'}
+  {id:'ze-dolfijn',  cat:'spullen', nm:'Dolfijn',     pr:260, ico:'🐬', pl:'pl-zee'},
+
+  /* --- de boerderij --- */
+  {id:'bo-emmer',  cat:'spullen', nm:'Melkemmer',  pr:50,  ico:'🪣', pl:'pl-boerderij'},
+  {id:'bo-kip',    cat:'spullen', nm:'Kippen',     pr:60,  ico:'🐔', pl:'pl-boerderij'},
+  {id:'bo-hooi',   cat:'spullen', nm:'Hooibalen',  pr:70,  ico:'🌾', pl:'pl-boerderij'},
+  {id:'bo-moestuin',cat:'spullen',nm:'Moestuin',   pr:100, ico:'🥕', pl:'pl-boerderij'},
+  {id:'bo-vogelverschrikker',cat:'spullen',nm:'Vogelverschrikker',pr:130,ico:'🧑‍🌾', pl:'pl-boerderij'},
+  {id:'bo-schaap', cat:'spullen', nm:'Schaap',     pr:150, ico:'🐑', pl:'pl-boerderij'},
+  {id:'bo-varken', cat:'spullen', nm:'Varken',     pr:170, ico:'🐷', pl:'pl-boerderij'},
+  {id:'bo-molen',  cat:'spullen', nm:'Windmolen',  pr:200, ico:'🌬️', pl:'pl-boerderij'},
+  {id:'bo-koe',    cat:'spullen', nm:'Koe',        pr:220, ico:'🐄', pl:'pl-boerderij'},
+  {id:'bo-tractor',cat:'spullen', nm:'Tractor',    pr:260, ico:'🚜', pl:'pl-boerderij'},
+
+  /* --- in de sneeuw --- */
+  {id:'sn-bal',    cat:'spullen', nm:'Sneeuwballen',pr:40, ico:'❄️', pl:'pl-sneeuw'},
+  {id:'sn-boom',   cat:'spullen', nm:'Kerstboom',  pr:70,  ico:'🎄', pl:'pl-sneeuw'},
+  {id:'sn-lantaarn',cat:'spullen',nm:'Lantaarn',   pr:80,  ico:'🏮', pl:'pl-sneeuw'},
+  {id:'sn-ski',    cat:'spullen', nm:'Ski\'s',      pr:90,  ico:'🎿', pl:'pl-sneeuw'},
+  {id:'sn-slee',   cat:'spullen', nm:'Slee',       pr:110, ico:'🛷', pl:'pl-sneeuw'},
+  {id:'sn-sneeuwpop',cat:'spullen',nm:'Sneeuwpop', pr:120, ico:'⛄', pl:'pl-sneeuw'},
+  {id:'sn-vuur',   cat:'spullen', nm:'Vuurkorf',   pr:130, ico:'🔥', pl:'pl-sneeuw'},
+  {id:'sn-pinguin',cat:'spullen', nm:'Pinguïns',   pr:180, ico:'🐧', pl:'pl-sneeuw'},
+  {id:'sn-iglo',   cat:'spullen', nm:'Iglo',       pr:200, ico:'🧊', pl:'pl-sneeuw'},
+  {id:'sn-rendier',cat:'spullen', nm:'Rendier',    pr:260, ico:'🦌', pl:'pl-sneeuw'},
+
+  /* --- de jungle --- */
+  {id:'ju-bloem',  cat:'spullen', nm:'Junglebloemen',pr:50, ico:'🌺', pl:'pl-jungle'},
+  {id:'ju-varen',  cat:'spullen', nm:'Varens',     pr:60,  ico:'🌿', pl:'pl-jungle'},
+  {id:'ju-liaan',  cat:'spullen', nm:'Lianen',     pr:70,  ico:'🪢', pl:'pl-jungle'},
+  {id:'ju-vlinder',cat:'spullen', nm:'Vlinders',   pr:80,  ico:'🦋', pl:'pl-jungle'},
+  {id:'ju-vogel',  cat:'spullen', nm:'Toekan',     pr:90,  ico:'🦜', pl:'pl-jungle'},
+  {id:'ju-hangmat',cat:'spullen', nm:'Hangmat',    pr:140, ico:'🛏️', pl:'pl-jungle'},
+  {id:'ju-slang',  cat:'spullen', nm:'Slang',      pr:150, ico:'🐍', pl:'pl-jungle'},
+  {id:'ju-aap',    cat:'spullen', nm:'Aapje',      pr:200, ico:'🐒', pl:'pl-jungle'},
+  {id:'ju-waterval',cat:'spullen',nm:'Waterval',   pr:220, ico:'💦', pl:'pl-jungle'},
+  {id:'ju-tempel', cat:'spullen', nm:'Oude tempel',pr:280, ico:'🛕', pl:'pl-jungle'},
+
+  /* --- het circus --- */
+  {id:'ci-ballon', cat:'spullen', nm:'Ballonnen',  pr:50,  ico:'🎈', pl:'pl-circus'},
+  {id:'ci-vlag',   cat:'spullen', nm:'Vlaggetjes', pr:70,  ico:'🎏', pl:'pl-circus'},
+  {id:'ci-bal',    cat:'spullen', nm:'Grote bal',  pr:90,  ico:'🔴', pl:'pl-circus'},
+  {id:'ci-ton',    cat:'spullen', nm:'Tonnen',     pr:110, ico:'🛢️', pl:'pl-circus'},
+  {id:'ci-ring',   cat:'spullen', nm:'Hoepel',     pr:130, ico:'⭕', pl:'pl-circus'},
+  {id:'ci-podium', cat:'spullen', nm:'Podium',     pr:140, ico:'🎭', pl:'pl-circus'},
+  {id:'ci-trapeze',cat:'spullen', nm:'Trapeze',    pr:160, ico:'🤸', pl:'pl-circus'},
+  {id:'ci-kanon',  cat:'spullen', nm:'Kanon',      pr:180, ico:'💥', pl:'pl-circus'},
+  {id:'ci-clown',  cat:'spullen', nm:'Clown',      pr:220, ico:'🤡', pl:'pl-circus'},
+  {id:'ci-olifant',cat:'spullen', nm:'Circusolifant',pr:280,ico:'🐘', pl:'pl-circus'}
 ];
 
-var CAT_NAMEN = {haar:'Haar', haarkleur:'Haarkleur', kleren:'Kleren', schoenen:'Schoenen',
+var CAT_NAMEN = {figuur:'Wie ben jij?', huid:'Huidskleur', haar:'Haar', haarkleur:'Haarkleur', kleren:'Kleren', schoenen:'Schoenen',
                  hoofd:'Op het hoofd', gezicht:'Gezicht', hand:'In de hand', rug:'Op de rug',
                  huisdier:'Huisdier', plek:'Plek', muur:'Muur', vloer:'Vloer', spullen:'Spullen'};
 /* ---------- 5. TEKENING (decor + figuurtje) ----------
    Speelveld is 560 x 300. Het meisje staat in een groep die 40 naar rechts
    geschoven is, zodat haar eigen coördinaten rond x = 220 blijven liggen. */
-var HUID = '#f7d4ba', HUID_D = '#e8bda0';
+var HUIDTINT = {
+  'sk-1':['#f7d4ba','#e4bb9c'], 'sk-2':['#eec29c','#d8a67c'], 'sk-3':['#d49a6a','#b87f50'],
+  'sk-4':['#a9693f','#8c5230'], 'sk-5':['#7a4a2a','#5f371d']
+};
+var HUID = '#f7d4ba', HUID_D = '#e4bb9c';
 var HAARKLEUR = {'kl-bruin':'#7a4a26','kl-licht':'#a9733f','kl-blond':'#f0c66a','kl-zwart':'#3a2e35',
                  'kl-rood':'#d1622f','kl-roze':'#ff8ec4','kl-paars':'#9b6ede','kl-blauw':'#5aa9e6','kl-wit':'#dcd8e8'};
 var MUUR = {
@@ -977,6 +1222,62 @@ function achtergrond(st){
     s += '<circle cx="76" cy="66" r="21" fill="#5bb8f5"/><path d="M62,58 q12,-6 24,2 q-8,8 -24,-2 Z" fill="#4fcf9a"/><path d="M68,78 q12,4 18,-4 q-6,10 -18,4 Z" fill="#4fcf9a"/>';
     s += '<rect x="0" y="238" width="560" height="62" fill="#6f6a90"/><path d="M0,238 q60,-14 140,0 q80,12 150,-4 q90,-14 170,4 q50,8 100,0 L560,300 L0,300 Z" fill="#817ca3"/>';
     s += '<ellipse cx="90" cy="268" rx="26" ry="9" fill="#6f6a90"/><ellipse cx="300" cy="282" rx="34" ry="10" fill="#6f6a90"/><ellipse cx="470" cy="266" rx="20" ry="7" fill="#6f6a90"/>';
+    return s;
+  }
+  if(plek === 'pl-boerderij'){
+    s += '<rect x="0" y="0" width="560" height="196" fill="#cdeeff"/>';
+    s += '<circle cx="268" cy="42" r="26" fill="#ffdf6b"/>';
+    s += '<ellipse cx="120" cy="44" rx="36" ry="16" fill="#fff"/><ellipse cx="150" cy="36" rx="24" ry="13" fill="#fff"/>';
+    s += '<ellipse cx="390" cy="28" rx="30" ry="13" fill="#fff" opacity=".9"/>';
+    s += '<path d="M0,196 q140,-16 280,0 q140,16 280,-4 L560,300 L0,300 Z" fill="#9ad87f"/>';
+    s += '<rect x="0" y="230" width="560" height="70" fill="#8ed073"/>';
+    for(var bg=0;bg<9;bg++) s += '<path d="M'+(bg*64+10)+',250 q6,-14 12,0 q-6,4 -12,0 Z" fill="#7cc166"/>';
+    /* schuur */
+    s += '<path d="M14,196 L120,196 L120,122 L67,96 L14,122 Z" fill="#d1495b"/>'+
+         '<path d="M10,124 L67,92 L124,124 L120,132 L67,102 L14,132 Z" fill="#b83a4b"/>'+
+         '<path d="M52,196 L82,196 L82,150 L52,150 Z" fill="#8c3a46"/>'+
+         '<path d="M67,150 L67,196 M52,170 L82,170" stroke="#fffaf5" stroke-width="3"/>'+
+         '<path d="M58,118 L76,118 L76,134 L58,134 Z" fill="#ffd166"/>';
+    /* hek */
+    s += '<rect x="130" y="186" width="430" height="6" rx="3" fill="#fffaf5"/><rect x="130" y="200" width="430" height="6" rx="3" fill="#fffaf5"/>';
+    for(var h2=0;h2<11;h2++){ var hx=140+h2*40; s += '<path d="M'+hx+',212 L'+hx+',182 L'+(hx+5)+',176 L'+(hx+10)+',182 L'+(hx+10)+',212 Z" fill="#fffaf5"/>'; }
+    return s;
+  }
+  if(plek === 'pl-sneeuw'){
+    s += '<rect x="0" y="0" width="560" height="300" fill="#dff0fb"/>';
+    s += '<circle cx="90" cy="48" r="24" fill="#fff4c9" opacity=".9"/>';
+    s += '<path d="M0,170 L90,96 L180,170 Z" fill="#c9dcef"/><path d="M90,96 L120,120 L60,120 Z" fill="#fffaf5"/>';
+    s += '<path d="M140,176 L250,86 L360,176 Z" fill="#b9d0e8"/><path d="M250,86 L288,118 L212,118 Z" fill="#fffaf5"/>';
+    s += '<path d="M330,172 L430,100 L530,172 Z" fill="#c9dcef"/><path d="M430,100 L462,126 L398,126 Z" fill="#fffaf5"/>';
+    s += '<path d="M0,196 q140,-20 280,0 q140,20 280,-6 L560,300 L0,300 Z" fill="#fffaf5"/>';
+    s += '<path d="M0,226 q120,-10 250,4 q130,14 310,-6" stroke="#e8f2fb" stroke-width="6" fill="none"/>';
+    var vx=[40,110,190,270,350,430,500,70,230,400,150,320,480], vy=[40,76,30,56,24,64,36,130,110,96,150,140,120];
+    for(var v2=0;v2<vx.length;v2++) s += '<circle cx="'+vx[v2]+'" cy="'+vy[v2]+'" r="'+(v2%3?3:4.5)+'" fill="#fff" opacity=".85"/>';
+    return s;
+  }
+  if(plek === 'pl-jungle'){
+    s += '<rect x="0" y="0" width="560" height="300" fill="#2f7d4f"/>';
+    s += '<rect x="0" y="0" width="560" height="150" fill="#3d9460"/>';
+    s += '<path d="M60,0 L120,0 L90,180 L50,180 Z" fill="#59ab74" opacity=".35"/><path d="M320,0 L370,0 L350,190 L312,190 Z" fill="#59ab74" opacity=".3"/>';
+    for(var bl=0;bl<7;bl++){
+      var lx=bl*86+10, ly=(bl%2)*26;
+      s += '<path d="M'+lx+','+ly+' q40,10 44,46 q-44,-6 -44,-46 Z" fill="#48a068"/>'+
+           '<path d="M'+(lx+58)+','+(ly+6)+' q-42,12 -46,48 q46,-8 46,-48 Z" fill="#56b276"/>';
+    }
+    s += '<path d="M0,214 q140,-16 280,2 q140,18 280,-6 L560,300 L0,300 Z" fill="#7a5a3a"/>';
+    s += '<path d="M0,238 q140,-10 280,4 q140,14 280,-4" stroke="#6b4c30" stroke-width="5" fill="none"/>';
+    s += '<path d="M0,120 q30,40 0,80 Z" fill="#59ab74"/><path d="M560,110 q-34,44 0,86 Z" fill="#59ab74"/>';
+    return s;
+  }
+  if(plek === 'pl-circus'){
+    s += '<rect x="0" y="0" width="560" height="300" fill="#ffe9d6"/>';
+    for(var cs=0;cs<10;cs++) s += '<path d="M'+(cs*62)+',0 L'+(cs*62+31)+',0 L'+(cs*62+56)+',226 L'+(cs*62-6)+',226 Z" fill="#f4b6b0" opacity="'+(cs%2?.9:.45)+'"/>';
+    s += '<path d="M0,0 L560,0 L560,26 Q280,46 0,26 Z" fill="#d1495b"/>';
+    for(var cv=0;cv<14;cv++){ var cx2=20+cv*39, cy2=30+Math.sin(cv/13*Math.PI)*14;
+      s += '<circle cx="'+cx2+'" cy="'+cy2+'" r="6" fill="'+(cv%3===0?'#ffd166':cv%3===1?'#5bb8f5':'#4fcf9a')+'"/>'; }
+    s += '<rect x="0" y="226" width="560" height="74" fill="#e8c9a0"/>';
+    s += '<ellipse cx="280" cy="268" rx="250" ry="42" fill="#f0dcc0"/>';
+    s += '<ellipse cx="280" cy="268" rx="250" ry="42" fill="none" stroke="#d1495b" stroke-width="7"/>';
     return s;
   }
   /* pl-zee */
@@ -1159,6 +1460,67 @@ function huisdier(st){
     '<circle cx="5" cy="6" r="5" fill="#e8c08a"/><circle cx="27" cy="6" r="5" fill="#e8c08a"/>'+
     '<circle cx="10" cy="17" r="2.2" fill="#3b3350"/><circle cx="22" cy="17" r="2.2" fill="#3b3350"/>'+
     '<circle cx="16" cy="22" r="2" fill="#d98a6a"/></g>';
+  if(h === 'hu-vis') return '<g transform="translate(318,206)">'+
+    '<path d="M4,16 q22,-14 44,0 q4,22 0,32 q-22,10 -44,0 q-4,-10 0,-32 Z" fill="#bfe6ff" opacity=".85"/>'+
+    '<path d="M2,36 q24,10 48,0 q2,8 0,12 q-24,10 -48,0 Z" fill="#f3e4bb"/>'+
+    '<ellipse cx="0" cy="12" rx="26" ry="5" fill="#9fb4d4"/>'+
+    '<g transform="translate(26,30)"><ellipse cx="0" cy="0" rx="11" ry="7" fill="#ff9f5a"/>'+
+    '<path d="M10,0 L18,-6 L18,6 Z" fill="#f08440"/><circle cx="-5" cy="-2" r="1.6" fill="#3b3350"/></g></g>';
+  if(h === 'hu-cavia') return '<g transform="translate(320,224)">'+
+    '<ellipse cx="18" cy="20" rx="22" ry="15" fill="#c98f6a"/>'+
+    '<ellipse cx="6" cy="14" rx="12" ry="11" fill="#e0b57c"/>'+
+    '<path d="M30,8 q10,-4 14,4 q-10,2 -14,2 Z" fill="#fffaf5"/>'+
+    '<ellipse cx="-2" cy="8" rx="5" ry="4" fill="#b87d58"/><ellipse cx="14" cy="6" rx="5" ry="4" fill="#b87d58"/>'+
+    '<circle cx="2" cy="14" r="2.2" fill="#3b3350"/><circle cx="11" cy="14" r="2.2" fill="#3b3350"/>'+
+    '<circle cx="6" cy="19" r="2.2" fill="#d98a6a"/></g>';
+  if(h === 'hu-schildpad') return '<g transform="translate(316,222)">'+
+    '<ellipse cx="24" cy="26" rx="26" ry="16" fill="#6ccb72"/>'+
+    '<path d="M4,24 q20,-20 40,0 q-20,10 -40,0 Z" fill="#4fae57"/>'+
+    '<path d="M10,22 q14,-12 28,0" stroke="#3d8f46" stroke-width="3" fill="none"/>'+
+    '<path d="M24,10 v14" stroke="#3d8f46" stroke-width="3"/>'+
+    '<circle cx="-10" cy="24" r="10" fill="#8fd98f"/>'+
+    '<circle cx="-14" cy="22" r="2.2" fill="#3b3350"/>'+
+    '<path d="M-17,27 q4,3 7,1" stroke="#4fae57" stroke-width="1.6" fill="none"/>'+
+    '<path d="M8,38 l0,6 M40,38 l0,6" stroke="#8fd98f" stroke-width="6" stroke-linecap="round"/></g>';
+  if(h === 'hu-papegaai') return '<g transform="translate(320,196)">'+
+    '<path d="M18,20 q18,8 16,30 q-2,18 -16,22 q-14,-4 -16,-22 q-2,-22 16,-30 Z" fill="#4fcf9a"/>'+
+    '<path d="M30,34 q16,8 14,28 q-10,-10 -16,-14 Z" fill="#2f9f74"/>'+
+    '<circle cx="18" cy="14" r="13" fill="#e63946"/>'+
+    '<path d="M18,2 q8,-10 14,-2 q-8,0 -12,6 Z" fill="#ffd166"/>'+
+    '<path d="M6,14 L-4,18 L6,22 Z" fill="#ffd166"/>'+
+    '<circle cx="13" cy="12" r="2.4" fill="#3b3350"/>'+
+    '<path d="M12,68 l0,6 M24,68 l0,6" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></g>';
+  if(h === 'hu-pony') return '<g transform="translate(306,186)">'+
+    '<ellipse cx="34" cy="40" rx="30" ry="20" fill="#e0b57c"/>'+
+    '<path d="M58,36 q16,-8 18,-26 q4,26 -14,34 Z" fill="#c98f6a"/>'+
+    '<path d="M10,24 q-4,-18 8,-22 q10,-4 14,8 l-4,16 Z" fill="#e0b57c"/>'+
+    '<circle cx="16" cy="10" r="12" fill="#e0b57c"/>'+
+    '<path d="M8,0 l0,-10 l8,8 Z" fill="#c98f6a"/><path d="M24,0 l4,-10 l4,10 Z" fill="#c98f6a"/>'+
+    '<path d="M4,6 q-10,10 -6,26 q10,-14 14,-20 Z" fill="#8c6242"/>'+
+    '<circle cx="12" cy="10" r="2.4" fill="#3b3350"/>'+
+    '<path d="M14,58 l0,12 M30,58 l0,12 M44,58 l0,12 M58,56 l0,14" stroke="#e0b57c" stroke-width="7" stroke-linecap="round"/></g>';
+  if(h === 'hu-draak') return '<g transform="translate(314,198)">'+
+    '<path d="M24,34 q-14,-6 -12,-22 q2,-18 22,-18 q20,0 22,18 q2,16 -12,22 Z" fill="#6ec6ff"/>'+
+    '<ellipse cx="34" cy="44" rx="26" ry="16" fill="#6ec6ff"/>'+
+    '<ellipse cx="34" cy="48" rx="15" ry="10" fill="#bfe6ff"/>'+
+    '<path d="M58,40 q20,-4 24,-22 q-4,28 -24,32 Z" fill="#4fa8e0"/>'+
+    '<path d="M18,22 q-18,-14 -24,-2 q12,4 24,10 Z" fill="#9ddcff"/>'+
+    '<path d="M50,22 q18,-14 24,-2 q-12,4 -24,10 Z" fill="#9ddcff"/>'+
+    '<circle cx="18" cy="14" r="14" fill="#9ddcff"/>'+
+    '<path d="M8,2 L10,-10 L18,0 Z" fill="#4fa8e0"/><path d="M24,0 L28,-10 L30,2 Z" fill="#4fa8e0"/>'+
+    '<circle cx="13" cy="13" r="2.6" fill="#3b3350"/><circle cx="23" cy="13" r="2.6" fill="#3b3350"/>'+
+    '<path d="M4,22 q-10,2 -12,10" stroke="#ff9f3a" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+  if(h === 'hu-eenhoorn') return '<g transform="translate(306,184)">'+
+    '<ellipse cx="34" cy="42" rx="30" ry="20" fill="#fffaf5"/>'+
+    '<path d="M58,38 q18,-6 22,-26 q2,28 -18,36 Z" fill="#ffc2dd"/>'+
+    '<path d="M10,26 q-4,-18 8,-22 q10,-4 14,8 l-4,16 Z" fill="#fffaf5"/>'+
+    '<circle cx="16" cy="12" r="12" fill="#fffaf5"/>'+
+    '<path d="M14,0 L18,-20 L24,0 Z" fill="#ffd94d"/>'+
+    '<path d="M6,2 l0,-9 l7,7 Z" fill="#f3eef8"/>'+
+    '<path d="M2,8 q-12,12 -8,30 q12,-16 16,-24 Z" fill="#c9a7e8"/>'+
+    '<path d="M6,4 q-8,10 -6,20" stroke="#9ddcff" stroke-width="4" fill="none"/>'+
+    '<circle cx="12" cy="12" r="2.4" fill="#3b3350"/>'+
+    '<path d="M14,60 l0,12 M30,60 l0,12 M44,60 l0,12 M58,58 l0,14" stroke="#fffaf5" stroke-width="7" stroke-linecap="round"/></g>';
   if(h === 'hu-vogel') return '<g transform="translate(324,218)">'+
     '<ellipse cx="18" cy="20" rx="16" ry="14" fill="#5bb8f5"/>'+
     '<path d="M30,16 q14,2 16,-8 q-4,16 -16,12 Z" fill="#3d94cc"/>'+
@@ -1175,41 +1537,59 @@ function jurkVorm(kleur, breed, deco){
          '<path d="M196,150 L244,150 L246,168 L194,168 Z" fill="rgba(255,255,255,.22)"/>' + (deco||'');
 }
 function broekVorm(kleur, lang, heup){
-  var h = lang ? 44 : 20, t = heup || 168;
-  return '<path d="M198,'+t+' L242,'+t+' L244,190 L196,190 Z" fill="'+kleur+'"/>'+
-         '<rect x="201" y="186" width="18" height="'+h+'" rx="6" fill="'+kleur+'"/>'+
-         '<rect x="221" y="186" width="18" height="'+h+'" rx="6" fill="'+kleur+'"/>';
+  var h = lang ? 46 : 22, t = heup || 184;
+  return '<path d="M196,'+t+' L244,'+t+' L246,198 L194,198 Z" fill="'+kleur+'"/>'+
+         '<rect x="200" y="194" width="18" height="'+h+'" rx="6" fill="'+kleur+'"/>'+
+         '<rect x="222" y="194" width="18" height="'+h+'" rx="6" fill="'+kleur+'"/>';
 }
 function topVorm(kleur){ return '<path d="M195,150 L245,150 L247,192 L193,192 Z" fill="'+kleur+'"/>'; }
 
-function kleding(k){
+function kleding(k, figuur){
   if(k === 'kd-tuinpak') return {svg:
     '<path d="M200,152 L240,152 L246,224 L194,224 Z" fill="#6ec6ff"/>'+
-    '<rect x="196" y="186" width="48" height="40" fill="#5bb8f5"/>'+
+    '<rect x="196" y="184" width="48" height="42" fill="#5bb8f5"/>'+
     '<rect x="202" y="146" width="8" height="24" rx="3" fill="#5bb8f5"/>'+
     '<rect x="230" y="146" width="8" height="24" rx="3" fill="#5bb8f5"/>'+
-    '<rect x="208" y="190" width="24" height="18" rx="4" fill="#9ddcff"/>'+
-    '<rect x="218" y="186" width="4" height="40" fill="#4aa8e0"/>', benen:true};
-  if(k === 'kd-tshirt')  return {svg: topVorm('#ff7aa8') + '<circle cx="220" cy="168" r="7" fill="#fff0f6"/>' + broekVorm('#5b7fd4', true), benen:true};
-  if(k === 'kd-sport')   return {svg: topVorm('#4fcf9a') + '<rect x="194" y="162" width="54" height="7" fill="#fff"/>' + broekVorm('#3b3350', false, 180), benen:true};
+    '<rect x="208" y="192" width="24" height="18" rx="4" fill="#9ddcff"/>'+
+    '<rect x="218" y="184" width="4" height="42" fill="#4aa8e0"/>', benen:true};
+  if(k === 'kd-tshirt')  return {svg: topVorm(figuur === 'fg-jongen' ? '#4fb0e8' : '#ff7aa8') +
+      '<circle cx="220" cy="168" r="7" fill="#fff8fc"/>' + broekVorm('#5b7fd4', true), benen:true,
+      mouw: figuur === 'fg-jongen' ? '#4fb0e8' : '#ff7aa8', kort:true};
+  if(k === 'kd-trui')    return {svg: topVorm('#e2795c') +
+      '<rect x="193" y="182" width="54" height="10" rx="5" fill="#c9634a"/>' +
+      '<path d="M206,158 q14,10 28,0" stroke="#c9634a" stroke-width="4" fill="none"/>' +
+      broekVorm('#3f4a6b', true), benen:true, mouw:'#e2795c'};
+  if(k === 'kd-voetbal') return {svg: topVorm('#e63946') +
+      '<path d="M195,150 L245,150 L246,160 L194,160 Z" fill="#fffaf5"/>' +
+      '<text x="220" y="178" font-family="Fredoka, sans-serif" font-size="22" font-weight="700" fill="#fffaf5" text-anchor="middle">7</text>' +
+      broekVorm('#fffaf5', false, 182) +
+      '<rect x="203" y="226" width="15" height="22" rx="5" fill="#e63946"/><rect x="222" y="226" width="15" height="22" rx="5" fill="#e63946"/>', benen:true, mouw:'#e63946', kort:true};
+  if(k === 'kd-zwem')    return {svg:
+      '<path d="M200,148 q20,-6 40,0 L242,190 L198,190 Z" fill="'+HUID+'"/>' +
+      '<path d="M200,148 q20,-6 40,0 q-2,10 -20,10 q-18,0 -20,-10 Z" fill="'+HUID_D+'" opacity=".45"/>' +
+      broekVorm('#1f9bd8', false, 184) +
+      '<rect x="196" y="184" width="48" height="7" rx="3" fill="#ffd166"/>', benen:true};
+  if(k === 'kd-sport')   return {svg: topVorm('#4fcf9a') + '<rect x="194" y="162" width="54" height="7" fill="#fff"/>' + broekVorm('#3b3350', false, 180), benen:true, mouw:'#4fcf9a', kort:true};
   if(k === 'kd-pyjama')  return {svg: topVorm('#b79ae8') + broekVorm('#b79ae8', true) +
-    ster(206,166,5,'#fff6c9')+ster(234,178,4.5,'#fff6c9')+ster(220,154,4,'#fff6c9')+ster(208,206,4.5,'#fff6c9')+ster(232,214,4,'#fff6c9'), benen:true};
+    ster(206,166,5,'#fff6c9')+ster(234,178,4.5,'#fff6c9')+ster(220,154,4,'#fff6c9')+ster(208,210,4.5,'#fff6c9')+ster(232,218,4,'#fff6c9'), benen:true, mouw:'#b79ae8'};
   if(k === 'kd-regenjas')return {svg:
     '<path d="M192,148 L248,148 L252,216 L188,216 Z" fill="#ffd166"/>'+
     '<path d="M196,142 q24,-14 48,0 q-24,10 -48,0 Z" fill="#f5bf45"/>'+
     '<rect x="217" y="150" width="6" height="66" fill="#f5bf45"/>'+
-    '<circle cx="220" cy="170" r="3.5" fill="#fff8e0"/><circle cx="220" cy="188" r="3.5" fill="#fff8e0"/><circle cx="220" cy="206" r="3.5" fill="#fff8e0"/>', benen:true};
+    '<circle cx="220" cy="170" r="3.5" fill="#fff8e0"/><circle cx="220" cy="188" r="3.5" fill="#fff8e0"/><circle cx="220" cy="206" r="3.5" fill="#fff8e0"/>', benen:true, mouw:'#ffd166'};
   if(k === 'kd-winter')  return {svg:
     '<path d="M190,150 L250,150 L254,220 L186,220 Z" fill="#8f6ed0"/>'+
     '<rect x="186" y="214" width="68" height="10" rx="5" fill="#7a5cc0"/>'+
     '<rect x="217" y="150" width="6" height="70" fill="#7a5cc0"/>'+
     '<rect x="193" y="137" width="54" height="16" rx="8" fill="#ff7aa8"/>'+
-    '<path d="M231,151 q12,17 6,37 l-13,-3 q7,-18 -1,-33 Z" fill="#ff8ab3"/>', benen:true};
+    '<path d="M231,151 q12,17 6,37 l-13,-3 q7,-18 -1,-33 Z" fill="#ff8ab3"/>', benen:true, mouw:'#8f6ed0'};
   if(k === 'kd-ballet')  return {svg:
     '<path d="M198,150 L242,150 L244,194 L196,194 Z" fill="#ff9ec7"/>'+
-    '<ellipse cx="220" cy="196" rx="46" ry="16" fill="#ffd0e4"/>'+
-    '<ellipse cx="220" cy="192" rx="38" ry="13" fill="#ffe3ef"/>'+
-    '<rect x="197" y="184" width="46" height="7" rx="3.5" fill="#ff7aa8"/>', benen:true};
+    '<ellipse cx="220" cy="202" rx="52" ry="18" fill="#ffc2dd"/>'+
+    '<ellipse cx="220" cy="196" rx="45" ry="16" fill="#ffd9ea"/>'+
+    '<ellipse cx="220" cy="190" rx="36" ry="13" fill="#ffeef5"/>'+
+    '<path d="M168,202 q9,9 17,0 q9,9 17,0 q9,9 18,0 q9,9 17,0 q9,9 17,0 q9,9 18,0" fill="#ffc2dd"/>'+
+    '<rect x="196" y="182" width="48" height="8" rx="4" fill="#ff7aa8"/>', benen:true, band:'#ff9ec7'};
   if(k === 'kd-ruimte')  return {svg:
     '<path d="M193,150 L247,150 L249,192 L191,192 Z" fill="#f2f4f8"/>'+
     '<rect x="199" y="186" width="20" height="46" rx="7" fill="#f2f4f8"/>'+
@@ -1219,7 +1599,7 @@ function kleding(k){
     '<rect x="206" y="162" width="28" height="20" rx="5" fill="#9fb4d4"/>'+
     '<circle cx="213" cy="172" r="3" fill="#4fcf9a"/><circle cx="222" cy="172" r="3" fill="#ffd166"/><circle cx="231" cy="172" r="3" fill="#ff7aa8"/>'+
     '<rect x="191" y="144" width="58" height="9" rx="4" fill="#c9d4e4"/>'+
-    '<rect x="186" y="156" width="10" height="34" rx="5" fill="#e4e9f2"/><rect x="244" y="156" width="10" height="34" rx="5" fill="#e4e9f2"/>', benen:false};
+    '', benen:false, mouw:'#f2f4f8'};
   if(k === 'kd-zeemeermin') return {svg:
     '<path d="M202,148 q18,-8 36,0 q-4,16 -18,16 q-14,0 -18,-16 Z" fill="#ff9ec7"/>'+
     '<circle cx="209" cy="152" r="9" fill="#ffd0e4"/><circle cx="231" cy="152" r="9" fill="#ffd0e4"/>'+
@@ -1227,6 +1607,51 @@ function kleding(k){
     '<path d="M198,226 q22,10 44,0 q-4,20 -22,26 q-18,-6 -22,-26 Z" fill="#3fb988"/>'+
     '<path d="M220,252 q-26,-4 -34,-20 q26,2 34,10 q8,-8 34,-10 q-8,16 -34,20 Z" fill="#62ddab"/>'+
     '<circle cx="210" cy="190" r="4" fill="#62ddab"/><circle cx="228" cy="196" r="4" fill="#62ddab"/><circle cx="218" cy="208" r="4" fill="#62ddab"/>', benen:false, blote:true};
+  if(k === 'kd-kok')     return {svg: topVorm('#fffaf5') +
+      '<path d="M202,158 q18,-10 36,0 l-4,10 q-14,-7 -28,0 Z" fill="#f0ece6"/>' +
+      '<circle cx="212" cy="172" r="3" fill="#d8d2c8"/><circle cx="212" cy="184" r="3" fill="#d8d2c8"/>' +
+      '<circle cx="228" cy="172" r="3" fill="#d8d2c8"/><circle cx="228" cy="184" r="3" fill="#d8d2c8"/>' +
+      broekVorm('#7d8699', true) +
+      '<path d="M200,186 L240,186 L243,226 L197,226 Z" fill="#fffaf5" stroke="#e0dbd2" stroke-width="2"/>' +
+      '<rect x="196" y="183" width="48" height="8" rx="4" fill="#e63946"/>', benen:true, mouw:'#fffaf5'};
+  if(k === 'kd-dokter')  return {svg: topVorm('#8fc7e8') + broekVorm('#5b7fd4', true) +
+      '<path d="M190,150 L214,150 L217,216 L188,216 Z" fill="#fffaf5"/>' +
+      '<path d="M250,150 L226,150 L223,216 L252,216 Z" fill="#fffaf5"/>' +
+      '<rect x="230" y="180" width="17" height="14" rx="3" fill="#eef4f8" stroke="#dde4ea" stroke-width="2"/>' +
+      '<path d="M210,152 q-6,24 8,30 q14,-6 12,-30" stroke="#6d6485" stroke-width="3.5" fill="none"/>' +
+      '<circle cx="218" cy="184" r="6" fill="#aeb8c8" stroke="#8e98a8" stroke-width="2"/>', benen:true, mouw:'#fffaf5'};
+  if(k === 'kd-piraat')  return {svg:
+      '<path d="M195,150 L245,150 L247,192 L193,192 Z" fill="#fffaf5"/>' +
+      '<rect x="193" y="156" width="54" height="7" fill="#d1495b"/><rect x="193" y="170" width="54" height="7" fill="#d1495b"/>' +
+      '<rect x="193" y="184" width="54" height="7" fill="#d1495b"/>' +
+      broekVorm('#3b3350', false, 186) +
+      '<rect x="194" y="184" width="52" height="11" rx="5" fill="#e63946"/>' +
+      '<rect x="212" y="186" width="16" height="7" rx="2" fill="#ffd94d"/>', benen:true, mouw:'#fffaf5'};
+  if(k === 'kd-brandweer') return {svg: topVorm('#2f3a56') +
+      '<rect x="193" y="166" width="54" height="7" fill="#ffd166"/><rect x="193" y="180" width="54" height="7" fill="#ffd166"/>' +
+      broekVorm('#2f3a56', true) +
+      '<rect x="200" y="214" width="18" height="6" fill="#ffd166"/><rect x="222" y="214" width="18" height="6" fill="#ffd166"/>' +
+      '<rect x="216" y="150" width="8" height="42" fill="#1f2840"/>', benen:true, mouw:'#2f3a56'};
+  if(k === 'kd-dino')    return {svg: topVorm('#4fcf9a') + broekVorm('#4fcf9a', true) +
+      '<ellipse cx="220" cy="178" rx="20" ry="22" fill="#b7f0d6"/>' +
+      '<path d="M206,166 h28 M206,176 h28 M208,186 h24" stroke="#8fe0bd" stroke-width="3"/>', benen:true, mouw:'#4fcf9a'};
+  if(k === 'kd-ridder')  return {svg:
+      '<path d="M193,150 L247,150 L249,194 L191,194 Z" fill="#c9cdd6"/>' +
+      '<path d="M202,150 q18,12 36,0 l-3,10 q-15,9 -30,0 Z" fill="#aeb4c0"/>' +
+      '<path d="M193,166 h54 M193,180 h54" stroke="#aeb4c0" stroke-width="3"/>' +
+      '<path d="M220,160 l7,14 l-7,14 l-7,-14 Z" fill="#ffd94d"/>' +
+      broekVorm('#8e94a3', true) +
+      '<rect x="198" y="222" width="22" height="18" rx="5" fill="#c9cdd6"/><rect x="220" y="222" width="22" height="18" rx="5" fill="#c9cdd6"/>', benen:true, mouw:'#c9cdd6'};
+  if(k === 'kd-tovenaar') return {svg:
+      '<path d="M196,150 L244,150 L268,232 L172,232 Z" fill="#6b4fb5"/>' +
+      '<path d="M196,150 L244,150 L246,166 L194,166 Z" fill="#5a3fa0"/>' +
+      ster(202,190,8,'#ffe08a')+ster(236,204,7,'#ffe08a')+ster(220,176,6,'#ffe08a')+ster(212,216,6,'#ffe08a')+ster(246,224,5,'#ffe08a') +
+      '<path d="M172,232 q48,10 96,0 l3,10 q-51,11 -102,0 Z" fill="#ffd94d"/>', benen:true, mouw:'#6b4fb5'};
+  if(k === 'kd-held')    return {svg: topVorm('#2f6fd0') +
+      '<path d="M220,158 l9,16 l-9,16 l-9,-16 Z" fill="#ffd94d"/>' +
+      broekVorm('#2f6fd0', true) +
+      '<path d="M194,184 L246,184 L246,198 L194,198 Z" fill="#e63946"/>' +
+      '<rect x="198" y="218" width="20" height="24" rx="6" fill="#e63946"/><rect x="222" y="218" width="20" height="24" rx="6" fill="#e63946"/>', benen:true, mouw:'#2f6fd0'};
   /* jurken */
   var kleur = JURK[k] || JURK['kd-jurkroze'], deco = '', breed = 60;
   if(k === 'kd-stip')    deco = '<circle cx="208" cy="188" r="5" fill="#fff"/><circle cx="232" cy="200" r="5" fill="#fff"/><circle cx="220" cy="174" r="5" fill="#fff"/><circle cx="210" cy="214" r="5" fill="#fff"/><circle cx="234" cy="176" r="5" fill="#fff"/>';
@@ -1241,20 +1666,22 @@ function kleding(k){
       deco += '<path d="M'+(196-s1).toFixed(1)+','+y1.toFixed(1)+' L'+(244+s1).toFixed(1)+','+y1.toFixed(1)+
               ' L'+(244+s2).toFixed(1)+','+y2.toFixed(1)+' L'+(196-s2).toFixed(1)+','+y2.toFixed(1)+' Z" fill="'+rk[i]+'"/>';
     }
-    return {svg: deco + '<path d="M196,150 L244,150 L245,164 L195,164 Z" fill="rgba(255,255,255,.25)"/>', benen:true};
+    return {svg: deco + '<path d="M196,150 L244,150 L245,164 L195,164 Z" fill="rgba(255,255,255,.25)"/>', benen:true, band:'#ff7aa8'};
   }
   if(k === 'kd-prinses'){
-    breed = 78;
-    deco = '<path d="M181,226 L259,226 L264,240 Q220,251 176,240 Z" fill="#ff8ac4"/>'+
+    breed = 74;
+    deco = '<path d="M181,222 L259,222 L263,234 Q220,243 177,234 Z" fill="#ff8ac4"/>'+
            '<rect x="196" y="176" width="48" height="8" rx="4" fill="#ffe08a"/>' + ster(220,180,7,'#fff3b8');
   }
-  return {svg: jurkVorm(kleur, breed, deco), benen:true};
+  return {svg: jurkVorm(kleur, breed, deco), benen:true, band:kleur};
 }
 
 /* ================= MEISJE ================= */
 function tekenMeisje(st){
   var hk = HAARKLEUR[st.haarkleur] || HAARKLEUR['kl-bruin'];
-  var kl = kleding(st.kleren);
+  var tint = HUIDTINT[st.huid] || HUIDTINT['sk-1'];
+  HUID = tint[0]; HUID_D = tint[1];
+  var kl = kleding(st.kleren, st.figuur);
   var s = '';
 
   /* --- op de rug (achter alles) --- */
@@ -1264,17 +1691,27 @@ function tekenMeisje(st){
     '<path d="M198,150 q22,-10 44,0 q4,8 6,16 q-28,10 -56,0 q2,-8 6,-16 Z" fill="#b83a4b"/>';
   if(st.rug === 'rg-rugzak') s += '<rect x="186" y="156" width="68" height="56" rx="14" fill="#4fcf9a"/>'+
     '<rect x="200" y="182" width="40" height="18" rx="6" fill="#3fb988"/>';
+  if(st.rug === 'rg-strik') s += '<path d="M198,158 L176,144 L176,176 Z" fill="#ff7aa8"/><path d="M242,158 L264,144 L264,176 Z" fill="#ff7aa8"/>'+
+    '<ellipse cx="220" cy="160" rx="10" ry="9" fill="#ff5f9b"/>';
+  if(st.rug === 'rg-schild') s += '<path d="M192,150 L248,150 L248,186 q0,20 -28,28 q-28,-8 -28,-28 Z" fill="#c9cdd6" stroke="#8e94a3" stroke-width="3"/>'+
+    '<path d="M220,150 v62" stroke="#e63946" stroke-width="6"/><path d="M192,172 h56" stroke="#e63946" stroke-width="6"/>';
+  if(st.rug === 'rg-dino') s += '<path d="M200,150 l-10,-14 l-2,18 Z" fill="#3fb988"/><path d="M196,174 l-14,-12 l-2,18 Z" fill="#3fb988"/>'+
+    '<path d="M196,198 l-14,-10 l0,18 Z" fill="#3fb988"/>'+
+    '<path d="M240,150 l10,-14 l2,18 Z" fill="#3fb988"/><path d="M244,174 l14,-12 l2,18 Z" fill="#3fb988"/>'+
+    '<path d="M244,198 l14,-10 l0,18 Z" fill="#3fb988"/>';
 
   /* --- haar achter --- */
   if(st.haar === 'haar-lang')   s += '<ellipse cx="220" cy="130" rx="42" ry="56" fill="'+hk+'"/>';
-  if(st.haar === 'haar-kort')   s += '<ellipse cx="220" cy="114" rx="37" ry="40" fill="'+hk+'"/>';
+  if(st.haar === 'haar-kort')   s += '<path d="M182,112 q0,-44 38,-44 q38,0 38,44 q0,20 -5,28 q-6,-10 -7,-26 q-13,7 -26,7 q-13,0 -26,-7 q-1,16 -7,26 q-5,-8 -5,-28 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-stekel' || st.haar === 'haar-zij' || st.haar === 'haar-piek' || st.haar === 'haar-bol')
+    s += '<ellipse cx="220" cy="106" rx="34" ry="34" fill="'+hk+'"/>';
   if(st.haar === 'haar-krul')   s += '<ellipse cx="220" cy="118" rx="40" ry="42" fill="'+hk+'"/>';
   if(st.haar === 'haar-vlecht') s += '<ellipse cx="220" cy="118" rx="38" ry="44" fill="'+hk+'"/>';
   if(st.haar === 'haar-staart') s += '<ellipse cx="220" cy="116" rx="37" ry="42" fill="'+hk+'"/>';
   if(st.haar === 'haar-knot')   s += '<ellipse cx="220" cy="114" rx="36" ry="38" fill="'+hk+'"/><circle cx="220" cy="66" r="17" fill="'+hk+'"/>';
-  if(st.haar === 'haar-hoog')   s += '<ellipse cx="220" cy="114" rx="36" ry="38" fill="'+hk+'"/>'+
-    '<path d="M224,66 q34,-4 42,30 q8,30 -6,54" stroke="'+hk+'" stroke-width="18" fill="none" stroke-linecap="round"/>'+
-    '<circle cx="232" cy="70" r="8" fill="#ff7aa8"/>';
+  if(st.haar === 'haar-hoog')   s += '<ellipse cx="220" cy="112" rx="36" ry="36" fill="'+hk+'"/>'+
+    '<path d="M248,84 q30,8 32,38 q2,26 -14,38" stroke="'+hk+'" stroke-width="19" fill="none" stroke-linecap="round"/>'+
+    '<path d="M250,96 q20,10 20,34" stroke="rgba(255,255,255,.18)" stroke-width="6" fill="none" stroke-linecap="round"/>';
 
   /* --- benen + schoenen --- */
   if(kl.benen !== false){
@@ -1298,14 +1735,25 @@ function tekenMeisje(st){
   }
 
   /* --- armen --- */
-  s += '<path d="M202,158 L182,202" stroke="'+HUID+'" stroke-width="14" stroke-linecap="round" fill="none"/>'+
-       '<path d="M238,158 L258,202" stroke="'+HUID+'" stroke-width="14" stroke-linecap="round" fill="none"/>'+
-       '<circle cx="182" cy="204" r="8" fill="'+HUID+'"/><circle cx="258" cy="204" r="8" fill="'+HUID+'"/>';
+  s += '<path d="M203,157 q-14,20 -21,44" stroke="'+HUID+'" stroke-width="14" stroke-linecap="round" fill="none"/>'+
+       '<path d="M237,157 q14,20 21,44" stroke="'+HUID+'" stroke-width="14" stroke-linecap="round" fill="none"/>'+
+       '<ellipse cx="181" cy="205" rx="8.5" ry="9" fill="'+HUID+'"/><ellipse cx="259" cy="205" rx="8.5" ry="9" fill="'+HUID+'"/>';
+  if(kl.band){
+    s += '<path d="M206,151 q-3,6 -5,12" stroke="'+kl.band+'" stroke-width="9" stroke-linecap="round" fill="none"/>'+
+         '<path d="M234,151 q3,6 5,12" stroke="'+kl.band+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+  }
+  if(kl.mouw){
+    var mL = kl.kort ? 'M203,156 q-7,9 -11,19' : 'M203,156 q-10,15 -15,30';
+    var mR = kl.kort ? 'M237,156 q7,9 11,19'   : 'M237,156 q10,15 15,30';
+    s += '<path d="'+mL+'" stroke="'+kl.mouw+'" stroke-width="18" stroke-linecap="round" fill="none"/>'+
+         '<path d="'+mR+'" stroke="'+kl.mouw+'" stroke-width="18" stroke-linecap="round" fill="none"/>';
+  }
   if(st.rug === 'rg-rugzak') s += '<path d="M206,152 L198,196" stroke="#3fb988" stroke-width="7" stroke-linecap="round"/>'+
                                   '<path d="M234,152 L242,196" stroke="#3fb988" stroke-width="7" stroke-linecap="round"/>';
 
   /* --- hoofd --- */
-  s += '<rect x="212" y="134" width="16" height="14" fill="'+HUID_D+'"/>';
+  s += '<rect x="210" y="130" width="20" height="20" rx="7" fill="'+HUID+'"/>'+
+       '<ellipse cx="220" cy="136" rx="13" ry="5" fill="'+HUID_D+'" opacity=".6"/>';
   s += '<circle cx="220" cy="110" r="32" fill="'+HUID+'"/>';
   s += '<ellipse cx="209" cy="109" rx="3.6" ry="4.8" fill="#3b3350"/>'+
        '<ellipse cx="231" cy="109" rx="3.6" ry="4.8" fill="#3b3350"/>'+
@@ -1316,7 +1764,21 @@ function tekenMeisje(st){
 
   /* --- haar voor --- */
   if(st.haar === 'haar-kort'){
-    s += '<path d="M187,108 Q189,74 220,74 Q251,74 253,108 Q244,86 220,88 Q196,86 187,108 Z" fill="'+hk+'"/>';
+    s += '<path d="M184,106 q0,-38 36,-38 q36,0 36,38 q-9,-20 -22,-24 q-16,8 -30,2 q-13,4 -20,22 Z" fill="'+hk+'"/>';
+  } else if(st.haar === 'haar-stekel'){
+    s += '<path d="M186,104 q1,-22 11,-26 l5,-15 l7,15 l6,-19 l7,19 l7,-17 l7,17 l7,-14 l5,15 q11,4 12,25'+
+         ' q-12,-15 -37,-13 q-25,-2 -37,13 Z" fill="'+hk+'"/>';
+  } else if(st.haar === 'haar-zij'){
+    s += '<path d="M186,104 q-1,-32 34,-32 q36,0 34,32 q-7,-15 -21,-18 q-13,13 -32,10 q-10,-1 -15,8 Z" fill="'+hk+'"/>'+
+         '<path d="M233,76 q-10,12 -28,12" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  } else if(st.haar === 'haar-piek'){
+    s += '<path d="M187,104 q0,-30 33,-30 q33,0 33,30 q-9,-16 -24,-18 q-16,6 -28,1 q-10,3 -14,17 Z" fill="'+hk+'"/>'+
+         '<path d="M203,78 q4,-16 12,-8 q-6,2 -6,10 Z" fill="'+hk+'"/>'+
+         '<path d="M222,74 q6,-17 14,-7 q-7,2 -8,11 Z" fill="'+hk+'"/>';
+  } else if(st.haar === 'haar-bol'){
+    var bx=[196,208,220,232,244,190,250], by=[88,76,72,76,88,102,102];
+    s += '';
+    for(var q=0;q<bx.length;q++) s += '<circle cx="'+bx[q]+'" cy="'+by[q]+'" r="12" fill="'+hk+'"/>';
   } else {
     s += '<path d="M189,104 Q191,76 220,76 Q249,76 251,104 Q242,88 220,90 Q198,88 189,104 Z" fill="'+hk+'"/>';
   }
@@ -1338,6 +1800,13 @@ function tekenMeisje(st){
   /* --- gezicht --- */
   if(st.gezicht === 'gz-bril')    s += '<circle cx="209" cy="109" r="11" fill="none" stroke="#6d6485" stroke-width="3"/><circle cx="231" cy="109" r="11" fill="none" stroke="#6d6485" stroke-width="3"/><path d="M220,108 L220,110" stroke="#6d6485" stroke-width="3"/>';
   if(st.gezicht === 'gz-zonbril') s += '<path d="M196,104 h48 v4 h-48 Z" fill="#3b3350"/><ellipse cx="208" cy="111" rx="11" ry="9" fill="#3b3350"/><ellipse cx="232" cy="111" rx="11" ry="9" fill="#3b3350"/><path d="M219,108 h2" stroke="#3b3350" stroke-width="4"/>';
+  if(st.gezicht === 'gz-sproeten') s += '<circle cx="204" cy="118" r="1.8" fill="#c98f6a"/><circle cx="210" cy="124" r="1.8" fill="#c98f6a"/>'+
+    '<circle cx="198" cy="124" r="1.8" fill="#c98f6a"/><circle cx="236" cy="118" r="1.8" fill="#c98f6a"/>'+
+    '<circle cx="230" cy="124" r="1.8" fill="#c98f6a"/><circle cx="242" cy="124" r="1.8" fill="#c98f6a"/>';
+  if(st.gezicht === 'gz-sterren') s += ster(201,122,6,'#ff7aa8')+ster(239,122,6,'#5bb8f5')+ster(210,131,4,'#ffd94d');
+  if(st.gezicht === 'gz-duikbril') s += '<path d="M190,106 h60 v4 h-60 Z" fill="#2f6fd0"/>'+
+    '<rect x="192" y="98" width="56" height="24" rx="10" fill="#9ddcff" opacity=".75" stroke="#2f6fd0" stroke-width="4"/>'+
+    '<path d="M220,98 v24" stroke="#2f6fd0" stroke-width="3"/>';
   if(st.gezicht === 'gz-masker')  s += '<path d="M192,104 q12,-10 26,-2 q2,4 2,8 q0,4 -2,8 q-14,8 -26,-2 q-3,-6 0,-12 Z" fill="#9b7ede"/>'+
     '<path d="M248,104 q-12,-10 -26,-2 q-2,4 -2,8 q0,4 2,8 q14,8 26,-2 q3,-6 0,-12 Z" fill="#9b7ede"/>'+
     '<circle cx="207" cy="110" r="5" fill="#ffe3ef"/><circle cx="233" cy="110" r="5" fill="#ffe3ef"/>'+
@@ -1356,6 +1825,31 @@ function tekenMeisje(st){
     '<circle cx="196" cy="84" r="6" fill="#ff9ec7"/><circle cx="210" cy="72" r="6" fill="#ffd166"/><circle cx="230" cy="72" r="6" fill="#ffffff"/><circle cx="244" cy="84" r="6" fill="#c9a7e8"/>';
   if(hd === 'hd-diadeem')s += '<path d="M198,82 q22,-16 44,0" stroke="#ffd94d" stroke-width="5" fill="none"/><path d="M220,62 l6,12 l-12,0 Z" fill="#9ae0f5"/><circle cx="206" cy="78" r="3" fill="#9ae0f5"/><circle cx="234" cy="78" r="3" fill="#9ae0f5"/>';
   if(hd === 'hd-kroon')  s += '<path d="M194,80 L194,56 L206,68 L220,50 L234,68 L246,56 L246,80 Z" fill="#ffd94d" stroke="#f0bb24" stroke-width="2" stroke-linejoin="round"/><circle cx="220" cy="68" r="4" fill="#ff7aa8"/>';
+  if(hd === 'hd-speld')  s += '<path d="M240,86 l16,-6 l2,6 l-16,6 Z" fill="#ff7aa8"/><circle cx="240" cy="89" r="4" fill="#ff5f9b"/>';
+  if(hd === 'hd-pet')    s += '<path d="M188,90 q0,-32 32,-32 q32,0 32,32 Z" fill="#2f6fd0"/>'+
+    '<path d="M186,88 q34,8 68,0 l2,9 q-36,9 -72,0 Z" fill="#2f6fd0"/>'+
+    '<path d="M252,86 q20,2 24,12 q-24,4 -26,-4 Z" fill="#2559ad"/>'+
+    '<circle cx="220" cy="60" r="5" fill="#ffd94d"/>';
+  if(hd === 'hd-bandana')s += '<path d="M187,92 q33,-22 66,0 q-33,10 -66,0 Z" fill="#e63946"/>'+
+    '<path d="M253,88 q14,2 16,14 q-14,0 -18,-8 Z" fill="#c92d3c"/>'+
+    '<circle cx="200" cy="86" r="3" fill="#fffaf5"/><circle cx="216" cy="82" r="3" fill="#fffaf5"/><circle cx="234" cy="84" r="3" fill="#fffaf5"/>';
+  if(hd === 'hd-koksmuts') s += '<rect x="192" y="76" width="56" height="16" rx="5" fill="#fffaf5"/>'+
+    '<circle cx="202" cy="64" r="16" fill="#fffaf5"/><circle cx="220" cy="56" r="18" fill="#fffaf5"/><circle cx="238" cy="64" r="16" fill="#fffaf5"/>';
+  if(hd === 'hd-piraat') s += '<path d="M180,88 q40,-12 80,0 q-8,8 -40,8 q-32,0 -40,-8 Z" fill="#2f2b3d"/>'+
+    '<path d="M186,86 q10,-34 34,-34 q24,0 34,34 q-34,-12 -68,0 Z" fill="#3b3550"/>'+
+    ster(220,70,10,'#fffaf5');
+  if(hd === 'hd-brand')  s += '<path d="M186,92 q34,-10 68,0 l2,8 q-36,8 -72,0 Z" fill="#c92d3c"/>'+
+    '<path d="M192,86 q6,-32 28,-32 q22,0 28,32 q-28,-10 -56,0 Z" fill="#e63946"/>'+
+    '<path d="M216,54 l8,0 l0,32 l-8,0 Z" fill="#ffd94d"/>'+
+    '<rect x="198" y="74" width="44" height="7" rx="3" fill="#ffd94d"/>';
+  if(hd === 'hd-tovenaar') s += '<path d="M220,20 q22,38 34,68 q-34,-12 -68,0 q12,-30 34,-68 Z" fill="#6b4fb5"/>'+
+    '<path d="M184,88 q36,-14 72,0 q-36,10 -72,0 Z" fill="#5a3fa0"/>'+
+    ster(224,60,8,'#ffe08a')+ster(212,76,6,'#ffe08a')+ster(230,40,5,'#ffe08a');
+  if(hd === 'hd-ridder') s += '<path d="M188,96 q0,-44 32,-44 q32,0 32,44 Z" fill="#c9cdd6"/>'+
+    '<rect x="186" y="92" width="68" height="10" rx="4" fill="#aeb4c0"/>'+
+    '<rect x="196" y="100" width="48" height="10" rx="3" fill="#8e94a3"/>'+
+    '<path d="M220,52 l6,-22 l6,22 Z" fill="#e63946"/>'+
+    '<rect x="217" y="60" width="6" height="36" fill="#aeb4c0"/>';
   if(hd === 'hd-helm')   s += '<circle cx="220" cy="108" r="43" fill="#bfe6ff" opacity=".45" stroke="#e8f4ff" stroke-width="5"/><path d="M196,82 q24,-14 48,0" stroke="#fff" stroke-width="6" fill="none" opacity=".8"/>';
 
   /* --- in de hand (rechterhand op x=258) --- */
@@ -1376,6 +1870,29 @@ function tekenMeisje(st){
     '<ellipse cx="17" cy="28" rx="19" ry="16" fill="#d9a87a"/><circle cx="17" cy="10" r="15" fill="#d9a87a"/>'+
     '<circle cx="6" cy="0" r="6" fill="#c98f6a"/><circle cx="28" cy="0" r="6" fill="#c98f6a"/>'+
     '<circle cx="12" cy="8" r="2.2" fill="#3b3350"/><circle cx="22" cy="8" r="2.2" fill="#3b3350"/><ellipse cx="17" cy="14" rx="4" ry="3" fill="#8c6242"/></g>';
+  if(hn === 'hn-appel')  s += '<circle cx="259" cy="212" r="11" fill="#e63946"/><path d="M259,202 q4,-7 9,-6 q-3,6 -9,7 Z" fill="#4fae57"/><rect x="258" y="198" width="2.5" height="7" fill="#8c6242"/>';
+  if(hn === 'hn-lolly')  s += '<rect x="258" y="196" width="3" height="18" rx="1.5" fill="#fffaf5"/>'+
+    '<circle cx="259" cy="188" r="12" fill="#ff5f9b" stroke="#fffaf5" stroke-width="2.5"/>'+
+    '<path d="M259,177 a11,11 0 0 1 9,16 a8,8 0 0 0 -9,-11 Z" fill="#fffaf5"/>';
+  if(hn === 'hn-schep')  s += '<rect x="256" y="190" width="5" height="26" rx="2" fill="#ffd166"/><path d="M250,214 L268,214 L264,232 L254,232 Z" fill="#5bb8f5"/>';
+  if(hn === 'hn-bal')    s += '<circle cx="262" cy="216" r="15" fill="#fffaf5" stroke="#dcd3e4" stroke-width="2"/>'+
+    '<path d="M262,206 l6,5 l-2,8 l-8,0 l-2,-8 Z" fill="#3b3350"/>';
+  if(hn === 'hn-net')    s += '<rect x="257" y="178" width="4" height="34" rx="2" fill="#c98f6a"/>'+
+    '<ellipse cx="259" cy="168" rx="19" ry="15" fill="#eaf3fb" opacity=".8" stroke="#9fb4d4" stroke-width="4"/>'+
+    '<path d="M246,160 l26,16 M246,176 l26,-16 M259,153 v30 M240,168 h38" stroke="#b9c8d8" stroke-width="1.6"/>';
+  if(hn === 'hn-zwaard') s += '<rect x="256" y="160" width="7" height="46" rx="3" fill="#d8d2e0"/>'+
+    '<rect x="248" y="204" width="23" height="6" rx="3" fill="#c98f6a"/>'+
+    '<rect x="256" y="208" width="7" height="14" rx="3" fill="#8c6242"/>';
+  if(hn === 'hn-pan')    s += '<path d="M244,200 L274,200 L270,216 L248,216 Z" fill="#3b3350"/>'+
+    '<rect x="272" y="200" width="22" height="6" rx="3" fill="#8c6242" transform="rotate(-18 272 203)"/>'+
+    '<ellipse cx="259" cy="201" rx="15" ry="4" fill="#5a5470"/>';
+  if(hn === 'hn-tas2')   s += '<path d="M248,204 q11,-9 22,0" stroke="#c9bdb2" stroke-width="3" fill="none"/>'+
+    '<rect x="243" y="203" width="32" height="22" rx="4" fill="#fffaf5" stroke="#dcd3e4" stroke-width="2"/>'+
+    '<rect x="256" y="208" width="6" height="12" fill="#e63946"/><rect x="250" y="211" width="18" height="6" fill="#e63946"/>';
+  if(hn === 'hn-slang')  s += '<path d="M259,204 q22,6 20,26 q-2,16 -18,18" stroke="#ffd166" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+    '<rect x="250" y="192" width="18" height="14" rx="4" fill="#c92d3c"/>';
+  if(hn === 'hn-schild') s += '<path d="M240,186 L280,186 L280,214 q0,16 -20,22 q-20,-6 -20,-22 Z" fill="#c9cdd6" stroke="#8e94a3" stroke-width="3"/>'+
+    '<path d="M260,186 v42" stroke="#e63946" stroke-width="5"/><path d="M240,202 h40" stroke="#e63946" stroke-width="5"/>';
   if(hn === 'hn-staf')   s += '<path d="M258,206 L268,166" stroke="#c9a7e8" stroke-width="5" stroke-linecap="round"/>'+ster(270,158,14,'#ffd94d')+ster(284,142,6,'#fff6c9',.9)+ster(256,146,5,'#fff6c9',.8);
   return s;
 }
@@ -1625,6 +2142,247 @@ function plekSpullen(st){
     return s;
   }
 
+  /* ================= BOERDERIJ ================= */
+  if(plek === 'pl-boerderij'){
+    if(h('bo-molen')) s += '<rect x="486" y="120" width="16" height="92" fill="#c9bdb2"/>'+
+      '<path d="M494,118 l-4,-14 l12,0 Z" fill="#8e879c"/>'+
+      '<g transform="translate(494,112)"><path d="M0,0 L-6,-46 L6,-46 Z" fill="#fffaf5"/><path d="M0,0 L44,-6 L44,6 Z" fill="#fffaf5"/>'+
+      '<path d="M0,0 L6,46 L-6,46 Z" fill="#e8e3db"/><path d="M0,0 L-44,6 L-44,-6 Z" fill="#e8e3db"/><circle cx="0" cy="0" r="6" fill="#8c6242"/></g>';
+    if(h('bo-tractor')) s += '<g transform="translate(410,184)">'+
+      '<rect x="10" y="18" width="78" height="26" rx="6" fill="#4fae57"/>'+
+      '<path d="M16,18 L16,-4 L52,-4 L52,18 Z" fill="#3d8f46"/><rect x="22" y="2" width="24" height="12" rx="3" fill="#9ddcff"/>'+
+      '<rect x="54" y="26" width="34" height="12" rx="4" fill="#3d8f46"/>'+
+      '<circle cx="26" cy="50" r="18" fill="#3b3350"/><circle cx="26" cy="50" r="7" fill="#c9bdb2"/>'+
+      '<circle cx="78" cy="54" r="12" fill="#3b3350"/><circle cx="78" cy="54" r="5" fill="#c9bdb2"/></g>';
+    if(h('bo-hooi')) s += '<g transform="translate(138,214)"><ellipse cx="22" cy="24" rx="24" ry="22" fill="#e8c06a"/>'+
+      '<ellipse cx="22" cy="24" rx="14" ry="22" fill="#d9ab4e" opacity=".6"/><ellipse cx="22" cy="24" rx="6" ry="22" fill="#e8c06a"/></g>'+
+      '<g transform="translate(96,236) scale(.7)"><ellipse cx="22" cy="24" rx="24" ry="22" fill="#e8c06a"/><ellipse cx="22" cy="24" rx="12" ry="22" fill="#d9ab4e" opacity=".6"/></g>';
+    if(h('bo-koe')) s += '<g transform="translate(318,222)">'+
+      '<ellipse cx="38" cy="26" rx="36" ry="22" fill="#fffaf5"/>'+
+      '<path d="M18,10 q14,-8 24,2 q-12,10 -24,-2 Z" fill="#3b3350"/><path d="M50,36 q14,-6 18,6 q-14,6 -18,-6 Z" fill="#3b3350"/>'+
+      '<path d="M70,22 q16,-4 18,-16 q4,20 -14,26 Z" fill="#fffaf5"/>'+
+      '<circle cx="8" cy="14" r="15" fill="#fffaf5"/>'+
+      '<path d="M-2,2 l-4,-10 l10,4 Z" fill="#e8e3db"/><path d="M18,2 l6,-10 l2,10 Z" fill="#e8e3db"/>'+
+      '<ellipse cx="4" cy="20" rx="9" ry="6" fill="#ffc2d6"/>'+
+      '<circle cx="2" cy="11" r="2.2" fill="#3b3350"/><circle cx="13" cy="11" r="2.2" fill="#3b3350"/>'+
+      '<path d="M16,48 l0,14 M34,48 l0,14 M52,48 l0,14 M66,44 l0,18" stroke="#fffaf5" stroke-width="8" stroke-linecap="round"/></g>';
+    if(h('bo-schaap')) s += '<g transform="translate(112,246)">'+
+      '<circle cx="14" cy="14" r="12" fill="#fffaf5"/><circle cx="30" cy="10" r="13" fill="#fffaf5"/><circle cx="46" cy="14" r="12" fill="#fffaf5"/>'+
+      '<ellipse cx="30" cy="22" rx="26" ry="14" fill="#fffaf5"/>'+
+      '<circle cx="2" cy="18" r="9" fill="#3b3350"/><ellipse cx="-6" cy="16" rx="5" ry="4" fill="#3b3350"/>'+
+      '<circle cx="0" cy="16" r="1.8" fill="#fff"/>'+
+      '<path d="M16,34 l0,10 M30,34 l0,10 M44,34 l0,10" stroke="#3b3350" stroke-width="5" stroke-linecap="round"/></g>';
+    if(h('bo-varken')) s += '<g transform="translate(40,252)">'+
+      '<ellipse cx="26" cy="16" rx="24" ry="15" fill="#ffb3c8"/>'+
+      '<path d="M46,10 q12,-4 10,8 q-8,0 -10,-2 Z" fill="#ffb3c8"/>'+
+      '<circle cx="6" cy="10" r="12" fill="#ffb3c8"/>'+
+      '<path d="M-2,-2 l0,-8 l8,6 Z" fill="#ff9ec7"/><path d="M12,-2 l4,-8 l2,8 Z" fill="#ff9ec7"/>'+
+      '<ellipse cx="0" cy="14" rx="6" ry="5" fill="#ff9ec7"/><circle cx="-2" cy="13" r="1.3" fill="#d98aa8"/><circle cx="2" cy="13" r="1.3" fill="#d98aa8"/>'+
+      '<circle cx="4" cy="6" r="1.8" fill="#3b3350"/>'+
+      '<path d="M12,30 l0,8 M26,30 l0,8 M40,28 l0,10" stroke="#ffb3c8" stroke-width="6" stroke-linecap="round"/></g>';
+    if(h('bo-kip')) s += '<g transform="translate(316,268)"><ellipse cx="12" cy="14" rx="13" ry="11" fill="#fffaf5"/>'+
+      '<circle cx="2" cy="6" r="7" fill="#fffaf5"/><path d="M-1,-2 q3,-6 6,0 q3,-5 4,2 Z" fill="#e63946"/>'+
+      '<path d="M-5,6 L-11,8 L-5,10 Z" fill="#ffb84d"/><circle cx="0" cy="5" r="1.4" fill="#3b3350"/>'+
+      '<path d="M8,25 l0,5 M16,25 l0,5" stroke="#ffb84d" stroke-width="3" stroke-linecap="round"/></g>'+
+      '<g transform="translate(372,276) scale(.8)"><ellipse cx="12" cy="14" rx="13" ry="11" fill="#e8c06a"/>'+
+      '<circle cx="2" cy="6" r="7" fill="#e8c06a"/><path d="M-5,6 L-11,8 L-5,10 Z" fill="#ffb84d"/><circle cx="0" cy="5" r="1.4" fill="#3b3350"/></g>';
+    if(h('bo-emmer')) s += '<path d="M186,258 L216,258 L212,286 L190,286 Z" fill="#c9cdd6"/>'+
+      '<rect x="184" y="254" width="34" height="7" rx="3" fill="#aeb4c0"/>'+
+      '<path d="M188,254 q13,-14 26,0" stroke="#aeb4c0" stroke-width="3" fill="none"/>'+
+      '<path d="M190,274 q11,8 22,0 l-2,12 l-18,0 Z" fill="#fffaf5"/>';
+    if(h('bo-moestuin')) s += '<rect x="430" y="258" width="126" height="34" rx="5" fill="#8c6242"/>'+
+      '<rect x="434" y="254" width="118" height="8" rx="4" fill="#a9754f"/>'+
+      bloempje(452,262,'#ff7aa8')+
+      '<path d="M484,254 q-6,-18 2,-24 q8,8 4,24 Z" fill="#4fae57"/><path d="M484,268 q-6,10 2,16 q8,-8 4,-16 Z" fill="#ff9f5a"/>'+
+      '<path d="M516,254 q-6,-18 2,-24 q8,8 4,24 Z" fill="#4fae57"/><path d="M516,268 q-6,10 2,16 q8,-8 4,-16 Z" fill="#ff9f5a"/>'+
+      '<path d="M542,256 q-5,-14 2,-20 q7,7 3,20 Z" fill="#4fae57"/>';
+    if(h('bo-vogelverschrikker')) s += '<g transform="translate(140,160)">'+
+      '<rect x="12" y="24" width="7" height="72" fill="#a9754f"/><rect x="-8" y="44" width="46" height="6" fill="#a9754f"/>'+
+      '<path d="M0,46 L30,46 L34,86 L-4,86 Z" fill="#d1495b"/>'+
+      '<path d="M0,46 L30,46 L30,56 L0,56 Z" fill="#b83a4b"/>'+
+      '<circle cx="15" cy="30" r="14" fill="#e8c06a"/>'+
+      '<path d="M-2,22 q17,-12 34,0 q-17,6 -34,0 Z" fill="#c9a24e"/><path d="M2,22 q13,-22 26,0 q-13,-8 -26,0 Z" fill="#c9a24e"/>'+
+      '<circle cx="10" cy="30" r="2" fill="#3b3350"/><circle cx="20" cy="30" r="2" fill="#3b3350"/>'+
+      '<path d="M11,36 q4,4 8,0" stroke="#3b3350" stroke-width="1.6" fill="none"/>'+
+      '<path d="M-8,44 l-8,6 M38,44 l8,6" stroke="#e8c06a" stroke-width="5" stroke-linecap="round"/></g>';
+    return s;
+  }
+
+  /* ================= SNEEUW ================= */
+  if(plek === 'pl-sneeuw'){
+    if(h('sn-iglo')) s += '<path d="M300,250 q0,-56 62,-56 q62,0 62,56 Z" fill="#fffaf5"/>'+
+      '<path d="M308,224 q54,-14 108,0 M300,240 q62,-12 124,0" stroke="#dde8f2" stroke-width="3" fill="none"/>'+
+      '<path d="M344,250 q0,-26 18,-26 q18,0 18,26 Z" fill="#cfe0ee"/>'+
+      '<path d="M338,250 q0,-32 24,-32 q24,0 24,32 Z" fill="none" stroke="#e8f0f8" stroke-width="5"/>';
+    if(h('sn-boom')) s += '<rect x="64" y="236" width="12" height="20" fill="#8c6242"/>'+
+      '<path d="M70,140 L98,192 L42,192 Z" fill="#2f7d4f"/><path d="M70,166 L106,222 L34,222 Z" fill="#3d9460"/>'+
+      '<path d="M70,196 L112,244 L28,244 Z" fill="#48a068"/>'+
+      ster(70,136,10,'#ffd94d')+'<circle cx="52" cy="208" r="4" fill="#e63946"/><circle cx="88" cy="230" r="4" fill="#5bb8f5"/>'+
+      '<circle cx="74" cy="182" r="4" fill="#ffd166"/>';
+    if(h('sn-sneeuwpop')) s += '<g transform="translate(126,186)">'+
+      '<ellipse cx="30" cy="66" rx="30" ry="24" fill="#fffaf5"/><ellipse cx="30" cy="34" rx="22" ry="20" fill="#fffaf5"/>'+
+      '<circle cx="30" cy="10" r="15" fill="#fffaf5"/>'+
+      '<path d="M14,2 q16,-10 32,0 l0,-6 q-16,-8 -32,0 Z" fill="#d1495b"/><rect x="18" y="-14" width="24" height="18" rx="3" fill="#3b3350"/>'+
+      '<rect x="14" y="0" width="32" height="5" rx="2" fill="#3b3350"/>'+
+      '<circle cx="25" cy="9" r="2" fill="#3b3350"/><circle cx="35" cy="9" r="2" fill="#3b3350"/>'+
+      '<path d="M30,13 L42,16 L30,19 Z" fill="#ff9f3a"/>'+
+      '<circle cx="30" cy="30" r="3" fill="#3b3350"/><circle cx="30" cy="42" r="3" fill="#3b3350"/>'+
+      '<path d="M8,32 L-12,20 M52,32 L72,20" stroke="#a9754f" stroke-width="4" stroke-linecap="round"/></g>';
+    if(h('sn-slee')) s += '<g transform="translate(310,252)">'+
+      '<path d="M4,16 L74,16 L70,28 L8,28 Z" fill="#c98f6a"/>'+
+      '<path d="M0,32 q40,8 80,0" stroke="#d1495b" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      '<path d="M10,28 l-2,6 M68,28 l2,6" stroke="#8c6242" stroke-width="4"/>'+
+      '<path d="M16,16 q22,-10 44,0" stroke="#a9754f" stroke-width="4" fill="none"/></g>';
+    if(h('sn-ski')) s += '<g transform="translate(8,230) rotate(-12)">'+
+      '<rect x="0" y="0" width="12" height="62" rx="5" fill="#e63946"/><rect x="16" y="2" width="12" height="62" rx="5" fill="#5bb8f5"/>'+
+      '<rect x="34" y="-6" width="4" height="70" rx="2" fill="#8c6242"/><rect x="44" y="-2" width="4" height="70" rx="2" fill="#8c6242"/></g>';
+    if(h('sn-lantaarn')) s += '<rect x="248" y="150" width="7" height="90" fill="#3b3350"/>'+
+      '<path d="M238,150 L265,150 L260,122 L243,122 Z" fill="#ffd166"/>'+
+      '<path d="M240,122 L263,122 L251,112 Z" fill="#3b3350"/>'+
+      '<ellipse cx="251" cy="244" rx="16" ry="5" fill="#3b3350"/>'+
+      '<circle cx="251" cy="138" r="22" fill="#fff3b8" opacity=".3"/>';
+    if(h('sn-vuur')) s += '<g transform="translate(406,236)">'+
+      '<path d="M4,22 L44,22 L38,46 L10,46 Z" fill="#6d6485"/>'+
+      '<path d="M4,22 L44,22 M8,32 L40,32 M11,40 L37,40" stroke="#56506b" stroke-width="3"/>'+
+      '<path d="M24,22 q-16,-10 -8,-24 q2,10 10,10 q-6,-16 6,-22 q-2,14 8,18 q8,6 2,18 Z" fill="#ff9f3a"/>'+
+      '<path d="M24,22 q-8,-6 -4,-14 q2,6 6,6 q-2,-8 2,-12 q0,8 5,11 q4,4 1,9 Z" fill="#ffd166"/></g>';
+    if(h('sn-pinguin')) s += '<g transform="translate(202,248)">'+
+      '<ellipse cx="16" cy="20" rx="14" ry="20" fill="#3b3350"/><ellipse cx="16" cy="24" rx="9" ry="14" fill="#fffaf5"/>'+
+      '<circle cx="16" cy="2" r="11" fill="#3b3350"/><path d="M8,0 q8,-6 16,0 q-8,8 -16,0 Z" fill="#fffaf5"/>'+
+      '<circle cx="12" cy="0" r="1.8" fill="#fff"/><circle cx="20" cy="0" r="1.8" fill="#fff"/>'+
+      '<path d="M16,5 L23,8 L16,11 Z" fill="#ff9f3a"/>'+
+      '<path d="M10,38 l-5,5 M22,38 l5,5" stroke="#ff9f3a" stroke-width="4" stroke-linecap="round"/></g>'+
+      '<g transform="translate(248,262) scale(.72)"><ellipse cx="16" cy="20" rx="14" ry="20" fill="#3b3350"/>'+
+      '<ellipse cx="16" cy="24" rx="9" ry="14" fill="#fffaf5"/><circle cx="16" cy="2" r="11" fill="#3b3350"/>'+
+      '<path d="M8,0 q8,-6 16,0 q-8,8 -16,0 Z" fill="#fffaf5"/><path d="M16,5 L23,8 L16,11 Z" fill="#ff9f3a"/></g>';
+    if(h('sn-rendier')) s += '<g transform="translate(458,204)">'+
+      '<ellipse cx="40" cy="48" rx="32" ry="20" fill="#b07d4f"/>'+
+      '<path d="M66,44 q14,-6 16,-18 q4,20 -14,26 Z" fill="#9c6a3e"/>'+
+      '<path d="M14,32 q-6,-18 6,-24 q12,-4 16,8 l-4,18 Z" fill="#b07d4f"/>'+
+      '<circle cx="18" cy="10" r="13" fill="#c08e5e"/>'+
+      '<path d="M8,-2 q-10,-10 -6,-22 q4,8 10,8 q-4,-12 2,-18 q0,12 8,14" stroke="#8c6242" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+      '<path d="M28,-2 q10,-10 6,-22 q-4,8 -10,8 q4,-12 -2,-18 q0,12 -8,14" stroke="#8c6242" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="12" cy="10" r="2.2" fill="#3b3350"/><circle cx="8" cy="18" r="5" fill="#e63946"/>'+
+      '<path d="M20,66 l0,14 M38,66 l0,14 M54,66 l0,14 M66,62 l0,18" stroke="#b07d4f" stroke-width="7" stroke-linecap="round"/></g>';
+    if(h('sn-bal')) s += '<circle cx="160" cy="284" r="12" fill="#fffaf5"/><circle cx="184" cy="290" r="9" fill="#fffaf5"/>'+
+      '<circle cx="330" cy="286" r="11" fill="#fffaf5"/><circle cx="352" cy="292" r="8" fill="#fffaf5"/>'+
+      '<circle cx="160" cy="284" r="12" fill="none" stroke="#dde8f2" stroke-width="2"/>';
+    return s;
+  }
+
+  /* ================= JUNGLE ================= */
+  if(plek === 'pl-jungle'){
+    if(h('ju-waterval')) s += '<path d="M452,0 L548,0 L548,236 L452,236 Z" fill="#9ddcff" opacity=".65"/>'+
+      '<path d="M462,0 L470,236 M488,0 L492,236 M514,0 L516,236 M538,0 L536,236" stroke="#dff2ff" stroke-width="5" opacity=".7" fill="none"/>'+
+      '<ellipse cx="500" cy="244" rx="60" ry="16" fill="#9ddcff" opacity=".8"/>'+
+      '<circle cx="470" cy="238" r="7" fill="#fff" opacity=".6"/><circle cx="520" cy="246" r="6" fill="#fff" opacity=".5"/>';
+    if(h('ju-tempel')) s += '<g transform="translate(18,118)">'+
+      '<path d="M0,120 L110,120 L110,36 L55,4 L0,36 Z" fill="#9c9a86"/>'+
+      '<path d="M-6,38 L55,0 L116,38 L110,46 L55,12 L0,46 Z" fill="#86846f"/>'+
+      '<path d="M38,120 L72,120 L72,66 Q55,52 38,66 Z" fill="#5c5a4c"/>'+
+      '<path d="M8,60 h16 v14 h-16 Z M86,60 h16 v14 h-16 Z" fill="#6f6d5c"/>'+
+      '<path d="M0,96 h110" stroke="#7d7b68" stroke-width="4"/>'+
+      '<path d="M8,30 q14,-14 22,-2 q-12,6 -22,2 Z" fill="#48a068"/>'+
+      '<path d="M92,34 q-14,-14 -22,-2 q12,6 22,2 Z" fill="#48a068"/></g>';
+    if(h('ju-liaan')){
+      [148,300,392].forEach(function(lx){
+        s += '<path d="M'+lx+',0 q12,50 -4,96 q-14,44 4,90" stroke="#4a7a3a" stroke-width="6" fill="none"/>';
+        for(var li=0;li<4;li++) s += '<path d="M'+(lx+(li%2?6:-6))+','+(30+li*44)+' q14,-6 16,8 q-14,4 -16,-8 Z" fill="#56b276"/>';
+      });
+    }
+    if(h('ju-aap')) s += '<g transform="translate(306,196)">'+
+      '<ellipse cx="34" cy="44" rx="24" ry="18" fill="#a9754f"/><ellipse cx="34" cy="48" rx="15" ry="12" fill="#e0b57c"/>'+
+      '<path d="M56,38 q22,-2 22,-22 q6,24 -18,30 Z" fill="#a9754f"/>'+
+      '<circle cx="22" cy="16" r="16" fill="#a9754f"/><circle cx="22" cy="20" r="11" fill="#e0b57c"/>'+
+      '<circle cx="6" cy="12" r="7" fill="#a9754f"/><circle cx="38" cy="12" r="7" fill="#a9754f"/>'+
+      '<circle cx="17" cy="16" r="2.2" fill="#3b3350"/><circle cx="27" cy="16" r="2.2" fill="#3b3350"/>'+
+      '<path d="M18,24 q4,4 8,0" stroke="#8c6242" stroke-width="2" fill="none"/>'+
+      '<path d="M20,60 l0,10 M42,60 l0,10" stroke="#a9754f" stroke-width="7" stroke-linecap="round"/></g>';
+    if(h('ju-slang')) s += '<path d="M120,276 q26,-22 52,0 q26,22 52,0 q20,-16 36,-2" stroke="#4fcf9a" stroke-width="15" fill="none" stroke-linecap="round"/>'+
+      '<path d="M120,276 q26,-22 52,0 q26,22 52,0 q20,-16 36,-2" stroke="#8fe0bd" stroke-width="5" fill="none" stroke-dasharray="6 12"/>'+
+      '<circle cx="264" cy="272" r="11" fill="#4fcf9a"/><circle cx="268" cy="269" r="2" fill="#3b3350"/>'+
+      '<path d="M274,274 l10,2 l-10,2" stroke="#e63946" stroke-width="2" fill="none"/>';
+    if(h('ju-hangmat')) s += '<path d="M130,160 q90,70 180,0" stroke="#e8c06a" stroke-width="7" fill="none"/>'+
+      '<path d="M130,160 q90,70 180,0 q-90,40 -180,0 Z" fill="#e8c06a" opacity=".55"/>'+
+      '<path d="M150,172 q70,46 140,0 M168,186 q52,34 104,0" stroke="#d9ab4e" stroke-width="3" fill="none"/>';
+    if(h('ju-varen')) s += '<path d="M60,286 q-16,-40 2,-60 q18,20 10,60 Z" fill="#56b276"/>'+
+      '<path d="M94,290 q16,-36 0,-54 q-18,18 -8,54 Z" fill="#48a068"/>'+
+      '<path d="M420,288 q-18,-36 0,-56 q18,20 6,56 Z" fill="#56b276"/>'+
+      '<path d="M196,292 q-14,-30 0,-44 q14,14 6,44 Z" fill="#48a068"/>';
+    if(h('ju-bloem')) s += bloempje(84,250,'#ff5f9b')+bloempje(188,264,'#ffd166')+bloempje(404,256,'#ff9f5a')+bloempje(352,276,'#c9a7e8');
+    if(h('ju-vlinder')) s += vlindertje(140,98,'#ffd166','#fff0b8',1)+vlindertje(386,72,'#ff7aa8','#ffc2d6',.85)+vlindertje(246,54,'#9ddcff','#dff2ff',.75);
+    if(h('ju-vogel')) s += '<g transform="translate(420,120)">'+
+      '<ellipse cx="18" cy="20" rx="17" ry="15" fill="#3b3350"/>'+
+      '<path d="M32,16 q16,4 18,-6 q-2,18 -18,14 Z" fill="#2f2b3d"/>'+
+      '<circle cx="10" cy="8" r="11" fill="#3b3350"/>'+
+      '<path d="M2,4 q-16,-6 -18,6 q14,10 20,2 Z" fill="#ffd166"/>'+
+      '<path d="M0,6 q-12,-2 -14,4" stroke="#ff9f3a" stroke-width="2" fill="none"/>'+
+      '<circle cx="9" cy="6" r="2.4" fill="#fffaf5"/><circle cx="9" cy="6" r="1.2" fill="#3b3350"/>'+
+      '<ellipse cx="18" cy="26" rx="10" ry="7" fill="#ffd166"/></g>';
+    return s;
+  }
+
+  /* ================= CIRCUS ================= */
+  if(plek === 'pl-circus'){
+    if(h('ci-podium')) s += '<ellipse cx="280" cy="258" rx="74" ry="18" fill="#d1495b"/>'+
+      '<path d="M206,258 L354,258 L354,270 Q280,284 206,270 Z" fill="#b83a4b"/>'+
+      '<ellipse cx="280" cy="256" rx="66" ry="15" fill="#e05c6e"/>'+
+      '<path d="M222,250 q58,-10 116,0" stroke="#ffd166" stroke-width="4" fill="none"/>';
+    if(h('ci-trapeze')) s += '<path d="M160,0 L160,72 M240,0 L240,72" stroke="#8c6242" stroke-width="4"/>'+
+      '<rect x="148" y="70" width="104" height="9" rx="4" fill="#d1495b"/>'+
+      '<path d="M400,0 L400,52 M470,0 L470,52" stroke="#8c6242" stroke-width="4"/>'+
+      '<rect x="390" y="50" width="90" height="9" rx="4" fill="#5bb8f5"/>';
+    if(h('ci-vlag')){
+      s += '<path d="M4,56 q138,34 272,16 q138,-18 280,20" stroke="#e0d3e8" stroke-width="3" fill="none"/>';
+      var vk=['#e63946','#ffd166','#5bb8f5','#4fcf9a','#9b7ede'];
+      for(var vi=0;vi<16;vi++){ var vxx=16+vi*34, vyy=58+Math.sin(vi/15*Math.PI)*18;
+        s += '<path d="M'+(vxx-11)+','+vyy+' L'+(vxx+11)+','+vyy+' L'+vxx+','+(vyy+26)+' Z" fill="'+vk[vi%5]+'"/>'; }
+    }
+    if(h('ci-olifant')) s += '<g transform="translate(372,180)">'+
+      '<ellipse cx="54" cy="56" rx="46" ry="34" fill="#9b93ab"/>'+
+      '<circle cx="14" cy="36" r="26" fill="#a9a1b8"/>'+
+      '<ellipse cx="-2" cy="30" rx="16" ry="20" fill="#9b93ab"/>'+
+      '<path d="M10,56 q-14,20 -4,34 q10,8 14,-4" stroke="#a9a1b8" stroke-width="11" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="18" cy="32" r="2.6" fill="#3b3350"/>'+
+      '<path d="M6,16 q16,-12 30,-2" stroke="#d1495b" stroke-width="6" fill="none"/>'+
+      '<path d="M26,86 l0,14 M50,88 l0,12 M72,86 l0,14 M90,82 l0,18" stroke="#9b93ab" stroke-width="12" stroke-linecap="round"/></g>';
+    if(h('ci-clown')) s += '<g transform="translate(92,166)">'+
+      '<path d="M20,52 L52,52 L62,112 L10,112 Z" fill="#5bb8f5"/>'+
+      '<circle cx="36" cy="88" r="6" fill="#e63946"/><circle cx="36" cy="68" r="6" fill="#ffd166"/>'+
+      '<circle cx="36" cy="32" r="20" fill="#ffe3d6"/>'+
+      '<circle cx="14" cy="26" r="11" fill="#e63946"/><circle cx="58" cy="26" r="11" fill="#e63946"/>'+
+      '<path d="M18,16 q18,-16 36,0 q-18,-4 -36,0 Z" fill="#4fcf9a"/>'+
+      '<circle cx="29" cy="30" r="2.4" fill="#3b3350"/><circle cx="43" cy="30" r="2.4" fill="#3b3350"/>'+
+      '<circle cx="36" cy="38" r="6" fill="#e63946"/>'+
+      '<path d="M26,44 q10,10 20,0" stroke="#e63946" stroke-width="2.5" fill="none"/>'+
+      '<path d="M6,112 q12,8 24,0 M42,112 q12,8 24,0" stroke="#3b3350" stroke-width="7" stroke-linecap="round"/></g>';
+    if(h('ci-kanon')) s += '<g transform="translate(8,214)">'+
+      '<path d="M8,42 L66,22 L74,44 L14,62 Z" fill="#3b3350" transform="rotate(-10 40 42)"/>'+
+      '<circle cx="18" cy="56" r="16" fill="#5a5470"/>'+
+      '<circle cx="54" cy="62" r="12" fill="#2f2b3d"/><circle cx="54" cy="62" r="5" fill="#8e879c"/>'+
+      '<path d="M70,18 q14,-10 24,0 q-10,10 -24,0 Z" fill="#ff9f3a"/></g>';
+    if(h('ci-ton')) s += '<g transform="translate(150,232)">'+
+      '<path d="M4,10 L36,10 L32,54 L8,54 Z" fill="#d1495b"/>'+
+      '<rect x="2" y="18" width="36" height="7" fill="#ffd166"/><rect x="4" y="40" width="32" height="7" fill="#ffd166"/>'+
+      '<ellipse cx="20" cy="10" rx="16" ry="5" fill="#e05c6e"/></g>'+
+      '<g transform="translate(192,246) scale(.78)"><path d="M4,10 L36,10 L32,54 L8,54 Z" fill="#5bb8f5"/>'+
+      '<rect x="2" y="18" width="36" height="7" fill="#fffaf5"/><ellipse cx="20" cy="10" rx="16" ry="5" fill="#74c6f7"/></g>';
+    if(h('ci-ring')) s += '<ellipse cx="512" cy="212" rx="36" ry="46" fill="none" stroke="#ffd166" stroke-width="9"/>'+
+      '<ellipse cx="512" cy="212" rx="36" ry="46" fill="none" stroke="#ff9f3a" stroke-width="4" stroke-dasharray="10 14"/>'+
+      '<rect x="508" y="256" width="8" height="22" fill="#8c6242"/><ellipse cx="512" cy="280" rx="16" ry="5" fill="#8c6242"/>';
+    if(h('ci-bal')) s += '<circle cx="336" cy="266" r="26" fill="#e63946"/>'+
+      '<path d="M310,266 a26,26 0 0 1 52,0 Z" fill="#ffd166"/>'+
+      '<path d="M336,240 v52" stroke="#fffaf5" stroke-width="3"/><path d="M310,266 h52" stroke="#fffaf5" stroke-width="3"/>'+
+      ster(336,254,7,'#fffaf5');
+    if(h('ci-ballon')){
+      var cb=['#e63946','#ffd166','#5bb8f5','#4fcf9a'];
+      for(var q2=0;q2<4;q2++){ var qx=66+q2*20, qy=120+(q2%2)*18;
+        s += '<path d="M'+qx+','+(qy+20)+' q6,24 -2,44" stroke="#d8c9dd" stroke-width="2" fill="none"/>'+
+             '<ellipse cx="'+qx+'" cy="'+qy+'" rx="13" ry="16" fill="'+cb[q2]+'"/>'; }
+    }
+    return s;
+  }
+
   /* ================= ONDER WATER ================= */
   if(plek === 'pl-zee'){
     if(h('ze-wrak')) s += '<g opacity=".95" transform="translate(332,148)">'+
@@ -1688,14 +2446,17 @@ var S = {
   niveau:'auto', autoNiveau:1, flits:2600, ronde:15, doel:20,
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
-  eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true,
-  draagt:{haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze', schoenen:'sc-geen',
-          hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen', huisdier:'hu-geen',
-          plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
+  eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true, tempo:{}, eigenTekst:[], gezien:[],
+  look:{},
+  draagt:{figuur:'fg-meisje', huid:'sk-1', haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze',
+          schoenen:'sc-geen', hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen',
+          huisdier:'hu-geen', plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
 };
-var STANDAARD_DRAAGT = {haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze', schoenen:'sc-geen',
-  hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen', huisdier:'hu-geen',
-  plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'};
+var STANDAARD_DRAAGT = {figuur:'fg-meisje', huid:'sk-1', haar:'haar-lang', haarkleur:'kl-bruin',
+  kleren:'kd-jurkroze', schoenen:'sc-geen', hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen',
+  rug:'rg-geen', huisdier:'hu-geen', plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'};
+/* Wat per plek onthouden wordt. Spullen niet: die horen bij hun eigen plek en blijven daar. */
+var LOOKVELDEN = ['haar','haarkleur','kleren','schoenen','hoofd','gezicht','hand','rug','huisdier'];
 /* oude opgeslagen namen naar de nieuwe omzetten */
 var OUD_NIEUW = {'kl-jurkroze':'kd-jurkroze','kl-jurkgeel':'kd-jurkgeel','kl-jurkblauw':'kd-jurkblauw',
   'kl-tuinpak':'kd-tuinpak','kl-sterren':'kd-sterren','kl-prinses':'kd-prinses',
@@ -1719,6 +2480,10 @@ function verhuizen(){
   if(!S.bak) S.bak = {};
   if(!S.paren) S.paren = ['bd','un'];
   if(!S.vlag) S.vlag = {};
+  if(!S.tempo) S.tempo = {};
+  if(!S.look) S.look = {};
+  if(!S.gezien) S.gezien = [];
+  if(!S.eigenTekst) S.eigenTekst = [];
   if(S.zoemhulp === undefined) S.zoemhulp = true;
   /* eenmalig: de b is erbij gekomen */
   if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
@@ -1800,6 +2565,7 @@ function naar(id){
   if(id==='home')   tekenHome();
   if(id==='shop')   tekenWinkel();
   if(id==='kamer')  tekenKamerScherm();
+  if(id==='tempo')  tekenTempo();
   if(id==='ouders') tekenOuders();
 }
 function toonVlag(tekst){
@@ -1827,6 +2593,13 @@ function tekenHome(){
   document.getElementById('groet').textContent = 'Hallo ' + S.naam + '!';
   document.getElementById('voetnaam').textContent = S.naam;
   document.getElementById('voetniveau').textContent = huidigNiveau();
+  var nt = 0;
+  [1,2,3,4,'eigen'].forEach(function(n){ nt += teksenVan(n).length; });
+  var kt = document.getElementById('kaart-tempo');
+  if(kt){
+    kt.style.display = nt ? '' : 'none';
+    document.getElementById('tempo-sub').textContent = 'Lees een tekstje zo vlot mogelijk · ' + nt + ' tekstjes';
+  }
   var ap = actievParen();
   var kaart = document.getElementById('kaart-paar');
   if(kaart){
@@ -1839,7 +2612,7 @@ function tekenHome(){
   sterrenTonen();
 }
 function sterrenTonen(){
-  ['sterren','sterren2','sterren3'].forEach(function(id){
+  ['sterren','sterren2','sterren3','sterren4'].forEach(function(id){
     var el = document.getElementById(id); if(el) el.textContent = S.sterren;
   });
 }
@@ -1859,14 +2632,15 @@ function woordenPoel(){
     var onder = husselen(woordenOpNiveau(n-1));
     for(var i=0;i<Math.min(5,onder.length);i++) poel.push(onder[i]);
   }
-  /* woorden uit haar boekje horen er altijd bij */
+  /* woorden uit haar boekje met een plaatje horen hier ook bij */
   eigenLijst().forEach(function(x){ if(x.e) poel.push({w:x.w, e:x.e, l:0}); });
   /* dubbels eruit, anders tellen ze dubbel mee in de weging */
   var zien = {}, net = [];
   poel.forEach(function(x){ if(!zien[x.w]){ zien[x.w] = 1; net.push(x); } });
   return net;
 }
-/* Voor zoemend en hardop lezen heeft een woord geen plaatje nodig. */
+/* Zoemend lezen, hardop lezen en tempolezen hebben geen plaatje nodig:
+   daar hoort een mens het antwoord, dus elk woord mag mee. */
 function zoemPoel(){
   var poel = woordenPoel().slice();
   eigenLijst().forEach(function(x){ if(!x.e) poel.push({w:x.w, e:'', l:0}); });
@@ -2007,7 +2781,7 @@ function volgende(){
 }
 function keuzesTonen(item){
   var gezien = {}, uniek = [];
-  sp.poel.forEach(function(w){ if(w.e !== item.e && !gezien[w.e]){ gezien[w.e] = 1; uniek.push(w); } });
+  sp.poel.forEach(function(w){ if(w.e && w.e !== item.e && !gezien[w.e]){ gezien[w.e] = 1; uniek.push(w); } });
   var andere = husselen(uniek).slice(0,2);
   var opties = husselen([item].concat(andere));
   var box = document.getElementById('keuzes');
@@ -2017,7 +2791,7 @@ function keuzesTonen(item){
   opties.forEach(function(o){
     var b = document.createElement('button');
     b.className = 'keuze'; b.textContent = o.e;
-    b.onclick = function(){ antwoord(o.e === item.e, b, item); };
+    b.onclick = function(){ antwoord(o.w === item.w, b, item); };
     box.appendChild(b);
   });
 }
@@ -2188,12 +2962,64 @@ function itemHTML(it, aan){
   var bezit = S.bezit.indexOf(it.id) !== -1 || it.pr === 0;
   var kl = 'item' + (bezit?' bezit':'') + (aan?' aan':'') + (pas===it.id?' past':'') +
            (!bezit && S.sterren < it.pr ? ' duur':'');
-  return '<button class="'+kl+'" onclick="klikItem(\''+it.id+'\')">'+
+  var nieuw = (it.pr > 0 && S.gezien.indexOf(it.id) === -1) ? '<span class="nieuw">nieuw</span>' : '';
+  return '<button class="'+kl+'" onclick="klikItem(\''+it.id+'\')">'+ nieuw +
     '<div class="ico">'+it.ico+'</div><div class="nm">'+it.nm+'</div>'+
     '<div class="pr">'+(bezit ? (aan?'aan ✓':'in bezit') : '⭐ '+it.pr)+'</div></button>';
 }
 function alleItems(){ return WINKEL.concat(KAMER); }
 function vindItem(id){ var a = alleItems(); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+
+function jongen(){ return S.draagt.figuur === 'fg-jongen'; }
+function itemGeldig(it){ return !it.voor || it.voor === (jongen() ? 'j' : 'm'); }
+
+/* De look van de huidige plek wegschrijven, en die van de nieuwe ophalen. */
+function lookBewaren(plek){
+  if(!S.look) S.look = {};
+  var o = {};
+  LOOKVELDEN.forEach(function(k){ o[k] = S.draagt[k]; });
+  S.look[plek] = o;
+}
+function plekWisselen(nieuw){
+  var oud = S.draagt.plek;
+  if(oud === nieuw){ return; }
+  lookBewaren(oud);
+  S.draagt.plek = nieuw;
+  var o = S.look[nieuw];
+  if(o){ LOOKVELDEN.forEach(function(k){ if(o[k]) S.draagt[k] = o[k]; }); }
+  /* nog geen look voor deze plek? dan houdt ze gewoon aan wat ze draagt */
+}
+function lookOveral(){
+  bevestig('Op elke plek hetzelfde aandoen?\nDe spullen van elke plek blijven staan waar ze staan.', function(){
+    var o = {};
+    LOOKVELDEN.forEach(function(k){ o[k] = S.draagt[k]; });
+    KAMER.forEach(function(i){ if(i.cat === 'plek'){ S.look[i.id] = {}; LOOKVELDEN.forEach(function(k){ S.look[i.id][k] = o[k]; }); } });
+    bewaren(); piep('feest'); toonVlag('👕'); nuTekenen();
+  });
+}
+/* Na een wissel van meisje naar jongen (of omgekeerd) kan ze iets dragen dat
+   niet meer past. Dan pakken we het eerste stuk dat ze heeft en dat wel past. */
+function figuurNakijken(){
+  ['haar','kleren','hoofd'].forEach(function(cat){
+    var nu = vindItem(S.draagt[cat]);
+    if(nu && itemGeldig(nu)) return;
+    var keus = null, gratis = null;
+    WINKEL.forEach(function(i){
+      if(i.cat !== cat || !itemGeldig(i)) return;
+      if(i.pr === 0 && !gratis) gratis = i.id;
+      if(!keus && (i.pr === 0 || S.bezit.indexOf(i.id) !== -1)) keus = i.id;
+    });
+    S.draagt[cat] = keus || gratis || S.draagt[cat];
+  });
+}
+
+/* Wat ze nog nooit in de winkel gezien heeft, krijgt een "nieuw"-label.
+   Zo valt het op als er dingen bijkomen, ook bij een latere uitbreiding. */
+function gezienMarkeren(lijst){
+  var erbij = false;
+  lijst.forEach(function(i){ if(i.pr > 0 && S.gezien.indexOf(i.id) === -1){ S.gezien.push(i.id); erbij = true; } });
+  if(erbij) setTimeout(bewaren, 1200);
+}
 
 function nuTekenen(){
   if(document.getElementById('scr-shop').classList.contains('actief')) tekenWinkel(); else tekenKamerScherm();
@@ -2216,8 +3042,11 @@ function klikItem(id){
   if(it.cat === 'spullen'){
     var p = S.spullen.indexOf(id);
     if(p === -1) S.spullen.push(id); else S.spullen.splice(p,1);
+  } else if(it.cat === 'plek'){
+    plekWisselen(id);
   } else {
     S.draagt[it.cat] = id;
+    if(it.cat === 'figuur') figuurNakijken();
   }
   bewaren(); sterrenTonen(); nuTekenen();
 }
@@ -2227,7 +3056,8 @@ function kopen(){
   S.sterren -= it.pr;
   if(S.bezit.indexOf(it.id) === -1) S.bezit.push(it.id);
   if(it.cat === 'spullen'){ if(S.spullen.indexOf(it.id) === -1) S.spullen.push(it.id); }
-  else S.draagt[it.cat] = it.id;
+  else if(it.cat === 'plek'){ plekWisselen(it.id); }
+  else { S.draagt[it.cat] = it.id; if(it.cat === 'figuur') figuurNakijken(); }
   pas = null;
   piep('feest'); toonVlag('🎁'); bewaren(); sterrenTonen(); nuTekenen();
 }
@@ -2249,8 +3079,9 @@ function pasBalk(elId){
 function tekenWinkel(){
   document.getElementById('shop-svg').innerHTML = scene();
   maakTabs(catsVan(WINKEL), tabShop, 'shop-tabs', 'kiesShopTab');
-  document.getElementById('shop-rooster').innerHTML = WINKEL.filter(function(i){ return i.cat===tabShop; })
+  document.getElementById('shop-rooster').innerHTML = WINKEL.filter(function(i){ return i.cat===tabShop && itemGeldig(i); })
     .map(function(i){ return itemHTML(i, S.draagt[i.cat]===i.id); }).join('');
+  gezienMarkeren(WINKEL.filter(function(i){ return i.cat===tabShop && itemGeldig(i); }));
   pasBalk('pas-shop');
   sterrenTonen();
 }
@@ -2269,14 +3100,18 @@ function tekenKamerScherm(){
   if(tabKamer === 'plek'){
     var n = 0;
     KAMER.forEach(function(i){ if(i.cat === 'spullen' && !plekVrij(i.pl)) n++; });
-    hint = 'Elke plek heeft eigen spullen. Koop een plek en er komen ' +
-           (n ? n + ' nieuwe dingen bij om te sparen.' : 'nieuwe dingen bij om te sparen.');
+    hint = 'Elke plek heeft eigen spullen én onthoudt wat je er draagt.' +
+           (n ? ' Koop een plek en er komen ' + n + ' nieuwe dingen bij om te sparen.' : '');
+    document.getElementById('kamer-rooster').innerHTML +=
+      '<button class="item" onclick="lookOveral()" style="border-style:dashed"><div class="ico">👕</div>' +
+      '<div class="nm">Overal hetzelfde aandoen</div><div class="pr">gratis</div></button>';
   } else if(tabKamer === 'spullen'){
     hint = 'Spullen voor "' + plekNaam(S.draagt.plek) + '". Tik op iets dat je al hebt om het aan of uit te zetten.';
   } else {
     hint = 'Tik op een kleur om hem te kiezen.';
   }
   document.getElementById('kamer-hint').textContent = hint;
+  gezienMarkeren(lijst);
   pasBalk('pas-kamer');
   sterrenTonen();
 }
@@ -2322,7 +3157,7 @@ function tekenOuders(){
     return '<div style="height:'+Math.max(4, d.n/max*100)+'%" title="'+d.n+' woorden"><span>'+d.lbl+'</span></div>';
   }).join('');
 
-  tekenMoeilijk(); tekenEigen(); tekenParen();
+  tekenMoeilijk(); tekenEigen(); tekenParen(); tekenEigenTeksten();
   document.getElementById('klankrooster').innerHTML = KLANK_VOLGORDE.map(function(g){
     return '<button class="klank'+(S.kennis.indexOf(g)!==-1?' aan':'')+'" onclick="klankWissel(\''+g+'\')">'+g+'</button>';
   }).join('');
@@ -2388,7 +3223,7 @@ function codeZetten(){
 
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
-  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {};
+  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {};
   S.bezit = []; S.spullen = []; S.bonus = '';
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
@@ -2658,6 +3493,32 @@ function eigenToevoegen(){
   document.getElementById('eigen-emoji').textContent = '🙂';
   bewaren(); tekenEigen(); piep('goed');
 }
+function lijstWisselen(){
+  var bak = document.getElementById('lijstbak');
+  bak.style.display = (bak.style.display === 'none') ? '' : 'none';
+  if(bak.style.display === ''){ try{ document.getElementById('inp-lijst').focus(); }catch(e){} }
+}
+function lijstToevoegen(){
+  var ta = document.getElementById('inp-lijst');
+  var stukken = (ta.value || '').toLowerCase().split(/[^a-zëïé]+/);
+  var erbij = 0, aler = 0, zien = {};
+  stukken.forEach(function(w){
+    if(w.length < 2) return;             /* losse letters slaan we over */
+    if(zien[w]) return; zien[w] = 1;
+    if(eigenWoord(w)){ aler++; return; }
+    S.eigen.push({w:w, e:''});
+    erbij++;
+  });
+  ta.value = '';
+  bewaren(); tekenEigen();
+  if(erbij) piep('feest'); else piep('fout');
+  melding(erbij
+    ? erbij + ' woord' + (erbij === 1 ? '' : 'en') + ' toegevoegd' +
+      (aler ? ', ' + aler + ' stond' + (aler === 1 ? '' : 'en') + ' er al.' : '.') +
+      '\n\nZe krijgt bij deze woorden drie woorden om uit te kiezen.\nWil je er toch een plaatje bij? Haal het woord weg en voeg het opnieuw toe met een emoji.'
+    : 'Geen nieuwe woorden gevonden.');
+  document.getElementById('lijstbak').style.display = 'none';
+}
 function eigenWeg(w){
   for(var i=0;i<S.eigen.length;i++) if(S.eigen[i].w === w){ S.eigen.splice(i,1); break; }
   bewaren(); tekenEigen();
@@ -2719,6 +3580,203 @@ function tekenMoeilijk(){
       'je kan ze ook samen op papier oefenen.</p><div class="moeilijk">' +
       lijst.map(function(x){ return '<b>' + x.w + '</b>'; }).join('') + '</div>'
     : '';
+}
+/* ============================================================
+   18. TEMPOLEZEN
+   Een tekstje hardop lezen met de klok erbij, en de tijden bijhouden —
+   net als de tabelletjes "datum / tijd" in haar schriftje.
+   Herhaald lezen van dezelfde tekst is de beste manier om tempo op te bouwen.
+   ============================================================ */
+var tempoNiveau = 1, tempoHuidig = null, tempoTeller = null, tempoStart0 = 0;
+
+function alleTeksten(){
+  var uit = TEKSTEN.slice();
+  (S.eigenTekst || []).forEach(function(t){ uit.push({id:t.id, n:'eigen', t:t.t, r:t.r, eigen:true}); });
+  return uit;
+}
+function tekstLeesbaar(t){
+  if(t.eigen) return true;                     /* jij hebt hem zelf gekozen */
+  var woorden = t.r.join(' ').toLowerCase().split(/[^a-zëïé]+/);
+  for(var i=0;i<woorden.length;i++){
+    if(woorden[i] && !leesbaar(woorden[i], S.kennis)) return false;
+  }
+  return true;
+}
+function teksenVan(niveau){
+  return alleTeksten().filter(function(t){ return t.n === niveau && tekstLeesbaar(t); });
+}
+function tekstWoorden(t){
+  return t.r.join(' ').split(/\s+/).filter(function(x){ return x.replace(/[^a-zëïé]/gi,'').length; }).length;
+}
+function tempoTijden(id){ return (S.tempo && S.tempo[id]) ? S.tempo[id] : []; }
+function besteTijd(id){
+  var l = tempoTijden(id);
+  if(!l.length) return null;
+  var b = l[0].s;
+  for(var i=1;i<l.length;i++) if(l[i].s < b) b = l[i].s;
+  return b;
+}
+function klokTekst(sec){
+  var m = Math.floor(sec/60), r = Math.round(sec%60);
+  return m + ':' + ('0'+r).slice(-2);
+}
+
+function naarTempo(){
+  var niveaus = tempoNiveaus();
+  if(niveaus.indexOf(tempoNiveau) === -1) tempoNiveau = niveaus[0];
+  naar('tempo');
+}
+function tempoNiveaus(){
+  var uit = [];
+  [1,2,3,4].forEach(function(n){ if(teksenVan(n).length) uit.push(n); });
+  if(teksenVan('eigen').length) uit.push('eigen');
+  return uit.length ? uit : [1];
+}
+function kiesTempoNiveau(n){ tempoNiveau = (n === 'eigen') ? 'eigen' : parseInt(n,10); tekenTempo(); }
+
+function tekenTempo(){
+  document.getElementById('tempo-kiezer').style.display = '';
+  document.getElementById('tempo-lezen').style.display = 'none';
+  document.getElementById('tempo-uitslag').innerHTML = '';
+  var niveaus = tempoNiveaus();
+  document.getElementById('tempo-niveaus').innerHTML = niveaus.map(function(n){
+    var nm = (n === 'eigen') ? 'Van ons' : 'Niveau ' + n;
+    return '<button class="tab' + (n === tempoNiveau ? ' aan' : '') + '" onclick="kiesTempoNiveau(\'' + n + '\')">' + nm + '</button>';
+  }).join('');
+  var lijst = teksenVan(tempoNiveau);
+  document.getElementById('tempo-lijst').innerHTML = lijst.map(function(t){
+    var b = besteTijd(t.id), keer = tempoTijden(t.id).length;
+    return '<button class="tekstkaart" onclick="tekstOpenen(\'' + t.id + '\')">' +
+      '<span class="nr">' + (b === null ? '📖' : '🏁') + '</span>' +
+      '<span><b>' + t.t + '</b><small>' + tekstWoorden(t) + ' woorden' +
+      (keer ? ' · ' + keer + ' keer gelezen' : '') + '</small></span>' +
+      (b === null ? '' : '<span class="best">beste<br>' + klokTekst(b) + '</span>') +
+      '</button>';
+  }).join('');
+  document.getElementById('tempo-hint').textContent = lijst.length
+    ? 'Lees de tekst hardop aan mama of papa. De klok loopt mee. Dezelfde tekst een paar keer lezen helpt het meest.'
+    : 'Nog geen tekstjes op dit niveau. Vink meer klanken aan onder ⚙️, of plak er zelf een in.';
+  var el = document.getElementById('sterren4');
+  if(el) el.textContent = S.sterren;
+}
+function tempoTerug(){
+  if(document.getElementById('tempo-lezen').style.display !== 'none'){ tempoStoppen(); return; }
+  naar('home');
+}
+
+function tekstOpenen(id){
+  var lijst = alleTeksten(), t = null;
+  for(var i=0;i<lijst.length;i++) if(lijst[i].id === id) t = lijst[i];
+  if(!t) return;
+  tempoHuidig = t;
+  document.getElementById('tempo-kiezer').style.display = 'none';
+  document.getElementById('tempo-lezen').style.display = '';
+  document.getElementById('tempo-tekst').innerHTML = t.r.map(function(r){ return '<div>' + r + '</div>'; }).join('');
+  document.getElementById('tempo-klok').textContent = '0:00';
+  document.getElementById('tempo-knop').textContent = '▶ Start';
+  document.getElementById('tempo-knop').className = 'knop groen';
+  document.getElementById('tempo-uitslag').innerHTML = tijdenHTML(t.id);
+  tempoStart0 = 0;
+  window.scrollTo(0,0);
+}
+function tempoKnop(){
+  if(!tempoStart0) tempoLoop();
+  else tempoKlaar();
+}
+function tempoLoop(){
+  tempoStart0 = Date.now();
+  document.getElementById('tempo-knop').textContent = '✅ Klaar';
+  document.getElementById('tempo-knop').className = 'knop paars';
+  document.getElementById('tempo-uitslag').innerHTML = '';
+  piep('tik');
+  if(tempoTeller) clearInterval(tempoTeller);
+  tempoTeller = setInterval(function(){
+    if(!tempoStart0) return;
+    document.getElementById('tempo-klok').textContent = klokTekst((Date.now() - tempoStart0)/1000);
+  }, 200);
+}
+function tempoStoppen(){
+  if(tempoTeller){ clearInterval(tempoTeller); tempoTeller = null; }
+  tempoStart0 = 0;
+  tekenTempo();
+}
+function tempoKlaar(){
+  if(!tempoStart0 || !tempoHuidig) return;
+  var sec = Math.round((Date.now() - tempoStart0) * 10 / 1000) / 10;
+  if(tempoTeller){ clearInterval(tempoTeller); tempoTeller = null; }
+  tempoStart0 = 0;
+  document.getElementById('tempo-klok').textContent = klokTekst(sec);
+  document.getElementById('tempo-knop').textContent = '🔁 Nog eens';
+  document.getElementById('tempo-knop').className = 'knop groen';
+
+  var id = tempoHuidig.id, vorigeBeste = besteTijd(id);
+  if(!S.tempo) S.tempo = {};
+  if(!S.tempo[id]) S.tempo[id] = [];
+  S.tempo[id].push({d: vandaagStr(), s: sec});
+  if(S.tempo[id].length > 12) S.tempo[id] = S.tempo[id].slice(-12);
+
+  var record = (vorigeBeste !== null && sec < vorigeBeste);
+  var punten = 12 + (record ? 15 : 0);
+  S.sterren += punten;
+  var d = vandaagStr(); S.dagen[d] = (S.dagen[d] || 0) + tekstWoorden(tempoHuidig);
+  S.stats.woorden += tekstWoorden(tempoHuidig);
+  bewaren();
+  piep(record ? 'feest' : 'goed');
+  toonVlag(record ? '🏆' : '⭐');
+
+  var wpm = Math.round(tekstWoorden(tempoHuidig) / sec * 60);
+  var kop = record
+    ? '<b style="color:var(--groen)">Nieuw record! ' + klokTekst(vorigeBeste) + ' → ' + klokTekst(sec) + '</b>'
+    : (vorigeBeste === null ? '<b>Eerste keer gelezen!</b>' : '<b>Je beste tijd blijft ' + klokTekst(vorigeBeste) + '.</b>');
+  document.getElementById('tempo-uitslag').innerHTML =
+    '<div class="kaart" style="margin-top:14px;text-align:center">' + kop +
+    '<p class="hint" style="margin:6px 0 0">' + wpm + ' woorden per minuut · ⭐ ' + punten + ' sterren erbij</p>' +
+    tijdenHTML(id) + '</div>';
+  sterrenTonen();
+  var el = document.getElementById('sterren4');
+  if(el) el.textContent = S.sterren;
+}
+
+function tijdenHTML(id){
+  var l = tempoTijden(id);
+  if(!l.length) return '';
+  var traagste = l[0].s;
+  l.forEach(function(x){ if(x.s > traagste) traagste = x.s; });
+  var beste = besteTijd(id);
+  return '<div class="tijdlijst">' + l.map(function(x){
+    var deel = Math.max(6, Math.round(x.s / traagste * 100));
+    var dag = x.d.slice(8) + '/' + x.d.slice(5,7);
+    return '<div class="tijdrij' + (x.s === beste ? ' record' : '') + '"><span>' + dag + '</span>' +
+      '<i><b style="width:' + deel + '%"></b></i><em>' + klokTekst(x.s) + '</em></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------- eigen tekstjes ---------- */
+function eigenTekstToevoegen(){
+  var ta = document.getElementById('inp-tekst');
+  var regels = (ta.value || '').split(/\n+/).map(function(r){ return r.trim(); }).filter(Boolean);
+  if(regels.length < 1){ melding('Plak eerst een tekstje in het vak.'); return; }
+  if(!S.eigenTekst) S.eigenTekst = [];
+  var titel = regels[0].replace(/[.!?]+$/,'');
+  if(titel.length > 28) titel = titel.slice(0,26) + '…';
+  S.eigenTekst.push({id: 'e' + Date.now(), t: titel, r: regels});
+  ta.value = '';
+  bewaren(); tekenEigenTeksten(); piep('feest');
+  melding('Tekst toegevoegd.\nJe vindt hem bij Tempolezen onder "Van ons".');
+}
+function eigenTekstWeg(id){
+  S.eigenTekst = (S.eigenTekst || []).filter(function(t){ return t.id !== id; });
+  if(S.tempo) delete S.tempo[id];
+  bewaren(); tekenEigenTeksten();
+}
+function tekenEigenTeksten(){
+  var el = document.getElementById('mijnteksten');
+  if(!el) return;
+  var l = S.eigenTekst || [];
+  el.innerHTML = l.length ? l.map(function(t){
+    return '<span class="mijnwoord"><b>' + t.t + '</b> <span class="hint" style="font-size:13px">' +
+      t.r.length + ' regels</span><button type="button" onclick="eigenTekstWeg(\'' + t.id + '\')">✕</button></span>';
+  }).join('') : '<span class="hint">Nog geen eigen tekstjes.</span>';
 }
 </script>
 <script>
