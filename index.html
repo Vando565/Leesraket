@@ -198,6 +198,51 @@ body{
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
 .hint{font-size:13px;color:var(--ink-l);line-height:1.5;margin:10px 0 0}
 .voet{text-align:center;color:var(--ink-l);font-size:13px;margin-top:18px}
+/* ---------- zoemend lezen ---------- */
+.zoemwoord{
+  font-family:'Andika','Fredoka',sans-serif;font-weight:700;letter-spacing:.02em;
+  font-size:clamp(42px,12vw,96px);line-height:1.1;display:flex;justify-content:center;gap:2px
+}
+.zoemwoord b{color:#cfc6dc;transition:color .12s, transform .12s;display:inline-block}
+.zoemwoord b.gehad{color:var(--ink)}
+.zoemwoord b.aan{color:var(--roze);transform:translateY(-6px) scale(1.12)}
+.zoembaan{position:relative;height:16px;margin:10px auto 0;border-radius:99px;background:#f2ecf6}
+.zoembaan i{
+  position:absolute;top:-4px;left:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;
+  background:var(--roze);box-shadow:0 3px 8px rgba(255,122,168,.5)
+}
+.zoemuitleg{font-size:15px;color:var(--ink-l);margin-top:12px;font-weight:600}
+
+/* ---------- letterparen ---------- */
+.paarkop{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.stapjes{display:flex;gap:6px}
+.stapjes span{width:26px;height:8px;border-radius:99px;background:#e6dfee}
+.stapjes span.aan{background:var(--groen)}
+.stapjes span.nu{background:var(--roze)}
+.hulpvenster svg{width:100%;max-width:300px;height:auto;margin:4px auto 10px;display:block}
+
+/* ---------- eigen woorden ---------- */
+.woordrij{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.woordrij input[type=text]{flex:1;min-width:120px;font-family:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--lijn);border-radius:12px}
+.kozenemoji{
+  width:52px;height:52px;border-radius:14px;border:2px solid var(--lijn);background:#fff;
+  font-size:26px;display:grid;place-items:center;cursor:pointer;flex:0 0 52px
+}
+.emojibak{display:flex;flex-wrap:wrap;gap:4px;max-height:132px;overflow-y:auto;padding:8px;
+  background:#fbf7fd;border-radius:14px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.emojibak button{border:0;background:transparent;font-size:24px;padding:4px;cursor:pointer;border-radius:8px;line-height:1}
+.emojibak button:active{background:#ece2f5}
+.mijnwoorden{display:flex;flex-wrap:wrap;gap:8px}
+.mijnwoord{
+  display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--lijn);
+  border-radius:99px;padding:6px 8px 6px 12px;font-size:15px;font-weight:600
+}
+.mijnwoord span.em{font-size:19px}
+.mijnwoord button{border:0;background:#f3eaf7;color:var(--ink-l);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1}
+.mijnwoord.vlot{border-color:var(--groen);background:#f1fbf6}
+.moeilijk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.moeilijk b{background:#fff0f4;border-radius:99px;padding:5px 12px;font-size:15px;font-family:'Andika',sans-serif;color:var(--roze-d)}
+
 /* ---------- eigen dialoogvenster ---------- */
 .overlay{
   position:fixed;inset:0;background:rgba(59,51,80,.45);display:none;align-items:center;justify-content:center;
@@ -205,7 +250,7 @@ body{
 }
 .overlay.toon{display:flex}
 .dialoog{
-  background:#fff;border-radius:26px;padding:24px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(59,51,80,.3);
+  background:#fff;border-radius:26px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(59,51,80,.3);
   text-align:center
 }
 .dialoog p{font-size:17px;line-height:1.5;margin:0 0 16px;white-space:pre-line}
@@ -237,6 +282,14 @@ body{
       <button class="spelkaart" onclick="startSpel('flits')">
         <span class="bol" style="background:#ffe8f0">⚡</span>
         <span><b>Flitswoorden</b><small>Het woord flitst even. Welk plaatje is het?</small></span>
+      </button>
+      <button class="spelkaart" onclick="startSpel('zoem')">
+        <span class="bol" style="background:#efe8ff">🫧</span>
+        <span><b>Zoemend lezen</b><small>Rek de klanken en plak ze aan elkaar.</small></span>
+      </button>
+      <button class="spelkaart" id="kaart-paar" onclick="startSpel('paar')">
+        <span class="bol" style="background:#fff0f4">🔤</span>
+        <span><b>Letterparen</b><small id="paar-sub">b en d, u en n</small></span>
       </button>
       <button class="spelkaart" onclick="startSpel('race')">
         <span class="bol" style="background:#e4f4ff">⏱️</span>
@@ -280,8 +333,9 @@ body{
   </div>
   <div class="vraagtekst" id="vraagtekst"></div>
   <div class="keuzes" id="keuzes"></div>
-  <div style="text-align:center;margin-top:14px">
+  <div style="text-align:center;margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
     <button class="knop grijs klein" id="herhaalknop" onclick="herhaalWoord()" style="display:none">🔊 Zeg het nog eens</button>
+    <button class="knop grijs klein" id="hulpknop" onclick="hulpTonen()" style="display:none">💡 Hulpje</button>
   </div>
 </section>
 
@@ -343,12 +397,36 @@ body{
     <h3>📈 Hoe gaat het?</h3>
     <div class="statgrid" id="ouder-stats"></div>
     <p class="hint" id="ouder-advies"></p>
+    <div id="ouder-moeilijk"></div>
   </div>
 
   <div class="kaart">
     <h3>🗓️ Woorden per dag (laatste 7 dagen)</h3>
     <div class="grafiek" id="ouder-grafiek"></div>
     <div style="height:18px"></div>
+  </div>
+
+  <div class="kaart">
+    <h3>📒 Woorden uit haar boekje</h3>
+    <p class="hint" style="margin:0 0 12px">Typ een woord, kies er een plaatje bij en voeg het toe. Deze woorden
+    komen veel vaker langs dan gewone woorden, en ze blijven terugkomen tot ze er drie keer vlot door is.
+    Ze hoeven zich niets aan te trekken van de klankenlijst hieronder — jij beslist wat ze aankan.</p>
+    <div class="woordrij">
+      <input type="text" id="inp-eigen" maxlength="16" placeholder="bijvoorbeeld: boot" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="kozenemoji" id="eigen-emoji" onclick="emojibakWisselen()">🙂</button>
+      <button class="knop groen klein" onclick="eigenToevoegen()">Toevoegen</button>
+    </div>
+    <div class="emojibak" id="emojibak" style="display:none"></div>
+    <div class="mijnwoorden" id="mijnwoorden"></div>
+    <p class="hint" id="eigen-hint"></p>
+  </div>
+
+  <div class="kaart">
+    <h3>🔤 Letters die op elkaar lijken</h3>
+    <p class="hint" style="margin:0 0 12px">Vink aan waar ze mee worstelt. In de oefening krijgt ze eerst alleen
+    woorden met de ene letter, dan alleen met de andere, en pas daarna door elkaar — altijd met plaatje en klank,
+    nooit los kiezen tussen twee letters. Woorden met die letters komen ook vaker voorbij in de gewone rondes.</p>
+    <div id="parenlijst"></div>
   </div>
 
   <div class="kaart">
@@ -379,6 +457,7 @@ body{
     <div class="veld"><span>Geluidjes</span><button class="schakel" id="sw-geluid" onclick="wissel('geluid')"></button></div>
     <div class="veld"><span>Woord laten voorlezen</span><button class="schakel" id="sw-stem" onclick="wissel('stem')"></button></div>
     <div class="veld"><span>Kleuren per klank tonen</span><button class="schakel" id="sw-kleur" onclick="wissel('kleur')"></button></div>
+    <div class="veld"><span>Zoemen voordoen bij een fout<small style="display:block;color:var(--ink-l);font-size:13px">In plaats van alleen het woord te tonen</small></span><button class="schakel" id="sw-zoemhulp" onclick="wissel('zoemhulp')"></button></div>
     <div class="veld"><span>Sterren bijgeven of afnemen<small style="display:block;color:var(--ink-l);font-size:13px">Bv. voor lezen uit een echt boek, of om een miskoop goed te maken</small></span>
       <span style="display:flex;gap:6px">
         <button class="knop grijs klein" onclick="sterrenBij(-25)">−25</button>
@@ -426,6 +505,13 @@ body{
 <div class="vlag" id="vlag"></div>
 </div>
 
+<div class="overlay" id="hulpoverlay">
+  <div class="dialoog hulpvenster">
+    <div id="hulpinhoud"></div>
+    <button class="knop groen" style="width:100%" onclick="hulpSluiten()">Oké!</button>
+  </div>
+</div>
+
 <div class="overlay" id="overlay">
   <div class="dialoog">
     <p id="dlg-tekst"></p>
@@ -446,7 +532,7 @@ var GRAFEMEN = ['eeuw','ieuw','aai','ooi','oei','sch','ch','ng','nk','aa','ee','
   'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];
 
 /* Wat Alice in december van het 1e leerjaar al geleerd heeft. */
-var STANDAARD_KLANKEN = ['a','z','e','ee','r','t','u','uu','i','o','oo','p','m','l','k','ij','g','f','d','s','v','n','ui'];
+var STANDAARD_KLANKEN = ['a','z','e','ee','r','t','u','uu','i','o','oo','p','m','l','k','ij','g','f','d','s','v','n','ui','b'];
 
 /* Volgorde waarin de klanken in de ouderpagina staan. */
 var KLANK_VOLGORDE = ['a','e','i','o','u','aa','ee','oo','uu','ie','oe','eu','ij','ei','ui','au','ou','uw','eeuw','ieuw','aai','ooi','oei',
@@ -491,18 +577,20 @@ var WOORDEN = [
   {w:'bal',e:'⚽',l:1},{w:'bus',e:'🚌',l:1},{w:'bel',e:'🔔',l:1},{w:'bij',e:'🐝',l:1},
   {w:'jas',e:'🧥',l:1},{w:'wol',e:'🧶',l:1},{w:'hut',e:'🛖',l:1},{w:'web',e:'🕸️',l:1},
   {w:'bot',e:'🦴',l:1},{w:'hek',e:'🚧',l:1},
+  {w:'bed',e:'🛏️',l:1},{w:'bos',e:'🌲',l:1},{w:'dak',e:'🏠',l:1},{w:'das',e:'🧣',l:1},
+  {w:'dop',e:'🧴',l:1},{w:'nul',e:'0️⃣',l:1},{w:'kus',e:'💋',l:1},{w:'zus',e:'👧',l:1},
   /* niveau 2 */
   {w:'zeep',e:'🧼',l:2},{w:'peer',e:'🍐',l:2},{w:'teen',e:'🦶',l:2},{w:'geel',e:'🟨',l:2},
   {w:'veer',e:'🪶',l:2},{w:'roos',e:'🌹',l:2},{w:'poot',e:'🐾',l:2},{w:'noot',e:'🥜',l:2},
   {w:'rood',e:'🟥',l:2},{w:'zoon',e:'👦',l:2},{w:'ijs',e:'🍦',l:2},{w:'vijf',e:'5️⃣',l:2},
   {w:'tijd',e:'⏰',l:2},{w:'muur',e:'🧱',l:2},{w:'vuur',e:'🔥',l:2},{w:'zuur',e:'🍋',l:2},
-  {w:'muis',e:'🐭',l:2},{w:'duim',e:'👍',l:2},{w:'tuin',e:'🌷',l:2},{w:'uil',e:'🦉',l:2},
+  {w:'muis',e:'🐭',l:2},{w:'duim',e:'👍',l:2},{w:'tuin',e:'🏡',l:2},{w:'uil',e:'🦉',l:2},
   {w:'ui',e:'🧅',l:2},{w:'zee',e:'🌊',l:2},{w:'pijl',e:'➡️',l:2},{w:'slee',e:'🛷',l:2},
   {w:'boom',e:'🌳',l:2},{w:'maan',e:'🌙',l:2},{w:'aap',e:'🐒',l:2},{w:'kaas',e:'🧀',l:2},
   {w:'haan',e:'🐓',l:2},{w:'koe',e:'🐄',l:2},{w:'boek',e:'📖',l:2},{w:'poes',e:'🐈',l:2},
   {w:'hoed',e:'🎩',l:2},{w:'twee',e:'2️⃣',l:2},{w:'drie',e:'3️⃣',l:2},{w:'vier',e:'4️⃣',l:2},
   {w:'mier',e:'🐜',l:2},{w:'wiel',e:'🛞',l:2},{w:'ei',e:'🥚',l:2},{w:'geit',e:'🐐',l:2},
-  {w:'neus',e:'👃',l:2},{w:'deur',e:'🚪',l:2},{w:'goud',e:'🪙',l:2},{w:'zout',e:'🧂',l:2},
+  {w:'neus',e:'👃',l:2},{w:'deur',e:'🚪',l:2},{w:'goud',e:'🪙',l:2},{w:'zout',e:'🧂',l:2},{w:'uur',e:'🕰️',l:2},
   /* niveau 3 */
   {w:'vlag',e:'🚩',l:3},{w:'klok',e:'🕐',l:3},{w:'stok',e:'🥢',l:3},{w:'step',e:'🛴',l:3},
   {w:'trap',e:'🪜',l:3},{w:'mand',e:'🧺',l:3},{w:'kist',e:'📦',l:3},{w:'lamp',e:'💡',l:3},
@@ -518,6 +606,9 @@ var WOORDEN = [
   {w:'beer',e:'🐻',l:3},{w:'krab',e:'🦀',l:3},{w:'slang',e:'🐍',l:3},{w:'hand',e:'✋',l:3},
   {w:'plank',e:'🪵',l:3},{w:'wolf',e:'🐺',l:3},{w:'hert',e:'🦌',l:3},{w:'berg',e:'⛰️',l:3},
   {w:'wolk',e:'☁️',l:3},{w:'leeuw',e:'🦁',l:3},{w:'haai',e:'🦈',l:3},{w:'worm',e:'🪱',l:3},
+  {w:'bril',e:'👓',l:3},{w:'brug',e:'🌉',l:3},{w:'bord',e:'🍽️',l:3},{w:'blad',e:'🍃',l:3},
+  {w:'dans',e:'💃',l:3},{w:'dorp',e:'🏘️',l:3},{w:'nest',e:'🪹',l:3},
+  {w:'tulp',e:'🌷',l:3},{w:'krul',e:'🌀',l:3},{w:'punt',e:'📍',l:3},
   /* niveau 4 */
   {w:'vlinder',e:'🦋',l:4},{w:'olifant',e:'🐘',l:4},{w:'krokodil',e:'🐊',l:4},{w:'tijger',e:'🐅',l:4},
   {w:'panda',e:'🐼',l:4},{w:'giraf',e:'🦒',l:4},{w:'egel',e:'🦔',l:4},{w:'kikker',e:'🐸',l:4},
@@ -530,7 +621,18 @@ var WOORDEN = [
   {w:'kasteel',e:'🏰',l:4},{w:'ballon',e:'🎈',l:4},{w:'banaan',e:'🍌',l:4},{w:'tomaat',e:'🍅',l:4},
   {w:'wortel',e:'🥕',l:4},{w:'hamster',e:'🐹',l:4},{w:'sleutel',e:'🔑',l:4},{w:'eekhoorn',e:'🐿️',l:4},
   {w:'schildpad',e:'🐢',l:4},{w:'papegaai',e:'🦜',l:4},{w:'vlieger',e:'🪁',l:4},{w:'gitaar',e:'🎸',l:4},
-  {w:'winkel',e:'🏪',l:4},{w:'zomer',e:'🏖️',l:4},{w:'koekje',e:'🍪',l:4},{w:'aardbei',e:'🍓',l:4}
+  {w:'winkel',e:'🏪',l:4},{w:'zomer',e:'🏖️',l:4},{w:'koekje',e:'🍪',l:4},{w:'aardbei',e:'🍓',l:4},
+  {w:'bezem',e:'🧹',l:4},{w:'turnen',e:'🤸',l:4},{w:'vulpen',e:'🖋️',l:4}
+];
+
+/* ---------- 2b. LETTERPAREN (letters die op elkaar lijken) ---------- */
+/* Nooit los laten kiezen tussen twee letters — dat vergroot de verwarring.
+   Wel: eerst een blok met de ene letter, dan met de andere, dan gemengd,
+   altijd woord + plaatje + klank. */
+var LETTERPAREN = [
+  {id:'bd', a:'b', b:'d', nm:'b en d', hulp:'bed'},
+  {id:'un', a:'u', b:'n', nm:'u en n', hulp:'un'},
+  {id:'mw', a:'m', b:'w', nm:'m en w', hulp:null}
 ];
 
 /* ---------- 3. ZINNEN ---------- */
@@ -1586,6 +1688,7 @@ var S = {
   niveau:'auto', autoNiveau:1, flits:2600, ronde:15, doel:20,
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
+  eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true,
   draagt:{haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze', schoenen:'sc-geen',
           hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen', huisdier:'hu-geen',
           plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
@@ -1612,6 +1715,13 @@ function verhuizen(){
   if(pi !== -1){ S.spullen.splice(pi,1); d.huisdier = 'hu-poes'; if(S.bezit.indexOf('hu-poes') === -1) S.bezit.push('hu-poes'); }
   for(var k in STANDAARD_DRAAGT){ if(!d[k]) d[k] = STANDAARD_DRAAGT[k]; }
   S.draagt = d;
+  if(!S.eigen) S.eigen = [];
+  if(!S.bak) S.bak = {};
+  if(!S.paren) S.paren = ['bd','un'];
+  if(!S.vlag) S.vlag = {};
+  if(S.zoemhulp === undefined) S.zoemhulp = true;
+  /* eenmalig: de b is erbij gekomen */
+  if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
 }
 
 function vandaagStr(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -1717,6 +1827,12 @@ function tekenHome(){
   document.getElementById('groet').textContent = 'Hallo ' + S.naam + '!';
   document.getElementById('voetnaam').textContent = S.naam;
   document.getElementById('voetniveau').textContent = huidigNiveau();
+  var ap = actievParen();
+  var kaart = document.getElementById('kaart-paar');
+  if(kaart){
+    kaart.style.display = ap.length ? '' : 'none';
+    document.getElementById('paar-sub').textContent = ap.map(function(p){ return p.nm; }).join(' · ');
+  }
   var g = S.dagen[vandaagStr()] || 0;
   document.getElementById('doeltekst').textContent = Math.min(g, S.doel) + '/' + S.doel;
   document.getElementById('doelbalk').style.width = Math.min(100, g/S.doel*100) + '%';
@@ -1743,6 +1859,17 @@ function woordenPoel(){
     var onder = husselen(woordenOpNiveau(n-1));
     for(var i=0;i<Math.min(5,onder.length);i++) poel.push(onder[i]);
   }
+  /* woorden uit haar boekje horen er altijd bij */
+  eigenLijst().forEach(function(x){ if(x.e) poel.push({w:x.w, e:x.e, l:0}); });
+  /* dubbels eruit, anders tellen ze dubbel mee in de weging */
+  var zien = {}, net = [];
+  poel.forEach(function(x){ if(!zien[x.w]){ zien[x.w] = 1; net.push(x); } });
+  return net;
+}
+/* Voor zoemend en hardop lezen heeft een woord geen plaatje nodig. */
+function zoemPoel(){
+  var poel = woordenPoel().slice();
+  eigenLijst().forEach(function(x){ if(!x.e) poel.push({w:x.w, e:'', l:0}); });
   return poel;
 }
 function zinnenPoel(){
@@ -1752,22 +1879,68 @@ function zinnenPoel(){
     return true;
   });
 }
+function eigenLijst(){ return S.eigen || []; }
+function eigenWoord(w){
+  var e = eigenLijst();
+  for(var i=0;i<e.length;i++) if(e[i].w === w) return e[i];
+  return null;
+}
+function bakVan(w){ return S.bak[w] || {f:0, g:0}; }
+function paarLetters(){
+  var uit = [];
+  (S.paren || []).forEach(function(id){
+    for(var i=0;i<LETTERPAREN.length;i++) if(LETTERPAREN[i].id === id){ uit.push(LETTERPAREN[i].a); uit.push(LETTERPAREN[i].b); }
+  });
+  return uit;
+}
+/* Hoe vaak mag dit woord langskomen? Eigen woorden en struikelwoorden vaker,
+   woorden die drie keer vlot gingen veel minder. */
+function gewicht(woord, pl){
+  var b = bakVan(woord), g = 1, eig = eigenWoord(woord);
+  if(eig) g = (b.g >= 3) ? 3 : 8;
+  if(b.f > 0) g += Math.min(b.f, 3) * 3;
+  if(b.g >= 3) g *= 0.35;
+  if(pl && pl.length){
+    var kl = splitsKlanken(woord);
+    for(var i=0;i<pl.length;i++) if(kl.indexOf(pl[i]) !== -1){ g *= 1.8; break; }
+  }
+  return g;
+}
+function trekken(poel, aantal){
+  var pl = paarLetters(), uit = [], vorig = '';
+  if(!poel.length) return uit;
+  for(var n=0; n<aantal; n++){
+    var tot = 0, gew = [];
+    for(var i=0;i<poel.length;i++){
+      var g = (poel[i].w === vorig) ? 0 : gewicht(poel[i].w, pl);
+      gew.push(g); tot += g;
+    }
+    var gekozen;
+    if(tot <= 0){ gekozen = poel[Math.floor(Math.random()*poel.length)]; }
+    else {
+      var r = Math.random() * tot, op = 0;
+      gekozen = poel[poel.length-1];
+      for(var j=0;j<poel.length;j++){ op += gew[j]; if(r <= op){ gekozen = poel[j]; break; } }
+    }
+    uit.push(gekozen); vorig = gekozen.w;
+  }
+  return uit;
+}
 function husselen(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
 /* ---------- 10. SPEL ---------- */
 var sp = null;
 function startSpel(modus){
-  var poel = husselen(woordenPoel());
+  if(modus === 'paar'){ startPaar(); return; }
+  var poel = (modus === 'zoem' || modus === 'hardop') ? zoemPoel() : woordenPoel();
   if(modus !== 'zin' && poel.length < 4){ melding('Er zijn nog te weinig woorden met deze klanken.\nVink er een paar bij aan onder ⚙️.'); return; }
   if(modus === 'zin'){
     var zp = husselen(zinnenPoel());
     if(zp.length < 1){ melding('Er zijn nog geen zinnen met deze klanken.\nVink er een paar bij aan onder ⚙️.'); return; }
     sp = {modus:modus, lijst:zp.slice(0, Math.min(8, zp.length)), i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
   } else {
-    var aantal = (modus === 'race') ? 60 : S.ronde;
-    var lijst = [];
-    while(lijst.length < aantal) lijst = lijst.concat(husselen(poel));
-    sp = {modus:modus, lijst:lijst.slice(0,aantal), poel:poel, i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
+    var aantal = (modus === 'race') ? 60 : (modus === 'zoem' ? Math.min(8, S.ronde) : S.ronde);
+    sp = {modus:modus, lijst:trekken(poel, aantal), poel:poel, i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
   }
   document.getElementById('chip-tijd').style.display = (modus==='race') ? '' : 'none';
   document.getElementById('herhaalknop').style.display = 'none';
@@ -1783,6 +1956,7 @@ function tikker(){
   sp.timer = setTimeout(tikker, 1000);
 }
 function stopSpel(){
+  zoemId++;
   if(sp && sp.timer) clearTimeout(sp.timer);
   if(sp && sp.klok) clearTimeout(sp.klok);
   sp = null; naar('home');
@@ -1794,6 +1968,8 @@ function voortgangTonen(){
   document.getElementById('chip-score').textContent = '⭐ ' + sp.punten;
 }
 function leeg(){
+  zoemId++;
+  document.getElementById('hulpknop').style.display = 'none';
   document.getElementById('keuzes').innerHTML = '';
   document.getElementById('vraagtekst').textContent = '';
   document.getElementById('flitsinfo').textContent = '';
@@ -1807,6 +1983,8 @@ function volgende(){
   var toneel = document.getElementById('toneelinhoud');
   if(sp.modus === 'zin'){ toonZin(); return; }
   if(sp.modus === 'hardop'){ toonHardop(); return; }
+  if(sp.modus === 'zoem'){ toonZoem(); return; }
+  if(sp.modus === 'paar'){ sp.poel = sp.poelen[sp.i]; paarKopTonen(); }
 
   var item = sp.lijst[sp.i];
   sp.huidig = item;
@@ -1899,7 +2077,8 @@ function antwoord(goed, knop, item){
   if(goed){
     knop.classList.add('goed');
     sp.goed++;
-    var pt = sp.modus==='flits' ? (S.flits<=1200?15:10) : sp.modus==='race' ? 5 : sp.modus==='zin' ? 15 : 8;
+    var pt = sp.modus==='flits' ? (S.flits<=1200?15:10) : sp.modus==='race' ? 5 :
+             sp.modus==='zin' ? 15 : sp.modus==='paar' ? 10 : sp.modus==='zoem' ? 12 : 8;
     sp.punten += pt; S.sterren += pt;
     piep('goed'); toonVlag(['🎉','⭐','👏','💛','🌈','🚀'][Math.floor(Math.random()*6)]);
     if(sp.modus==='flits'){
@@ -1913,6 +2092,11 @@ function antwoord(goed, knop, item){
     if(sp.modus==='flits'){ sp.reeks = 0; S.flits = Math.min(4000, S.flits + 250); }
     for(var j=0;j<alle.length;j++){ if(!alle[j].classList.contains('fout')) alle[j].classList.add('goed'); }
   }
+  if(sp.modus !== 'zin'){
+    var bk = S.bak[item.w] || {f:0, g:0};
+    if(goed){ if(tijd < 3.5) bk.g++; } else { bk.f++; bk.g = 0; }
+    S.bak[item.w] = bk;
+  }
   S.stats.goed += goed?1:0; S.stats.fout += goed?0:1;
   S.stats.woorden++; S.stats.tijd += tijd;
   var d = vandaagStr(); S.dagen[d] = (S.dagen[d]||0) + 1;
@@ -1924,21 +2108,29 @@ function antwoord(goed, knop, item){
 
   /* woord tonen + voorlezen als feedback */
   var toneel = document.getElementById('toneelinhoud');
+  var wacht = goed ? 900 : 1700;
   if(sp.modus !== 'zin'){
-    toneel.className = 'woordgroot leeswoord';
-    if(S.kleur){
-      var kl = splitsKlanken(item.w);
-      toneel.innerHTML = '<span class="klankwoord">' + kl.map(function(g,i){ return '<b class="k'+(i%5)+'">'+g+'</b>'; }).join('') + '</span>';
-    } else { toneel.textContent = item.w; }
-    spreek(item.w);
-    document.getElementById('herhaalknop').style.display = S.stem ? '' : 'none';
     sp.laatste = item.w;
+    if(!goed && S.zoemhulp){
+      /* mis? dan zoemen we het woord één keer rustig voor */
+      zoemOpbouw(toneel, item.w);
+      zoemSweep(2400, 0.55, item.w);
+      wacht = 3300;
+    } else {
+      toneel.className = 'woordgroot leeswoord';
+      if(S.kleur){
+        var kl = splitsKlanken(item.w);
+        toneel.innerHTML = '<span class="klankwoord">' + kl.map(function(g,i){ return '<b class="k'+(i%5)+'">'+g+'</b>'; }).join('') + '</span>';
+      } else { toneel.textContent = item.w; }
+      spreek(item.w);
+    }
+    document.getElementById('herhaalknop').style.display = S.stem ? '' : 'none';
   }
   setTimeout(function(){
     if(!sp) return;
     sp.bezig = false; sp.i++;
     volgende();
-  }, goed ? 900 : 1700);
+  }, wacht);
 }
 function herhaalWoord(){ if(sp && sp.laatste) spreek(sp.laatste); }
 function einde(){
@@ -1949,7 +2141,7 @@ function einde(){
   var score = totaal ? sp.goed/totaal : 0;
   var gem = sp.tijden.length ? sp.tijden.reduce(function(a,b){return a+b;},0)/sp.tijden.length : 0;
 
-  if(S.niveau === 'auto' && sp.modus !== 'hardop' && totaal >= 8){
+  if(S.niveau === 'auto' && ['flits','race','zin'].indexOf(sp.modus) !== -1 && totaal >= 8){
     S.rondes = (S.rondes || 0) + 1;
     if(score >= 0.85 && gem < 4 && S.rondes >= 2 && S.autoNiveau < 4){ S.autoNiveau++; S.rondes = 0; }
     else if(score < 0.55 && S.autoNiveau > 1){ S.autoNiveau--; S.rondes = 0; }
@@ -2130,6 +2322,7 @@ function tekenOuders(){
     return '<div style="height:'+Math.max(4, d.n/max*100)+'%" title="'+d.n+' woorden"><span>'+d.lbl+'</span></div>';
   }).join('');
 
+  tekenMoeilijk(); tekenEigen(); tekenParen();
   document.getElementById('klankrooster').innerHTML = KLANK_VOLGORDE.map(function(g){
     return '<button class="klank'+(S.kennis.indexOf(g)!==-1?' aan':'')+'" onclick="klankWissel(\''+g+'\')">'+g+'</button>';
   }).join('');
@@ -2142,7 +2335,7 @@ function tekenOuders(){
   document.getElementById('flitslabel').textContent = '(' + (S.flits/1000).toFixed(1) + ' s)';
   document.getElementById('inp-ronde').value = S.ronde;
   document.getElementById('inp-doel').value = S.doel;
-  ['geluid','stem','kleur'].forEach(function(k){
+  ['geluid','stem','kleur','zoemhulp'].forEach(function(k){
     document.getElementById('sw-'+k).classList.toggle('aan', !!S[k]);
   });
 }
@@ -2195,7 +2388,7 @@ function codeZetten(){
 
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
-  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0;
+  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {};
   S.bezit = []; S.spullen = []; S.bonus = '';
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
@@ -2224,6 +2417,309 @@ document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('inp-doel').addEventListener('change', function(){ S.doel = parseInt(this.value,10); bewaren(); });
   document.body.addEventListener('touchstart', function(){ if(ac && ac.state==='suspended') ac.resume(); }, {once:true, passive:true});
 });
+/* ============================================================
+   14. ZOEMEND LEZEN
+   Klanken rekken en aan elkaar plakken in plaats van hakken:
+   mmmaaaannn in plaats van m-a-n. De app doet het voor; het kind leest mee.
+   ============================================================ */
+var zoemId = 0;
+var rAF = (typeof window !== 'undefined' && window.requestAnimationFrame)
+  ? function(f){ return window.requestAnimationFrame(f); }
+  : function(f){ return setTimeout(function(){ f(Date.now()); }, 16); };
+
+function spreekTraag(tekst, snelheid){
+  if(!S.stem || !window.speechSynthesis) return;
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(tekst);
+    u.lang = 'nl-BE'; u.rate = snelheid; u.pitch = 1.05;
+    var st = speechSynthesis.getVoices();
+    for(var i=0;i<st.length;i++){ if(/^nl/i.test(st[i].lang)){ u.voice = st[i]; break; } }
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function zoemOpbouw(el, woord){
+  var kl = splitsKlanken(woord);
+  el.className = '';
+  el.innerHTML = '<div class="zoemwoord" id="zoemwoord">' +
+      kl.map(function(g){ return '<b>' + g + '</b>'; }).join('') +
+    '</div><div class="zoembaan" id="zoembaan"><i id="zoembal"></i></div>';
+}
+
+function zoemSweep(duur, snelheid, woord, klaar){
+  var mijn = ++zoemId;
+  var el = document.getElementById('zoemwoord');
+  var baan = document.getElementById('zoembaan');
+  var bal = document.getElementById('zoembal');
+  if(!el || !bal){ if(klaar) klaar(); return; }
+  var breed = el.offsetWidth || 240;
+  baan.style.width = Math.max(80, breed) + 'px';
+  var n = el.children.length, start = null;
+  if(woord) spreekTraag(woord, snelheid);
+  function stap(nu){
+    if(mijn !== zoemId) return;
+    if(start === null) start = nu;
+    var p = Math.min(1, (nu - start) / duur);
+    bal.style.left = (p * 100) + '%';
+    var idx = Math.min(n - 1, Math.floor(p * n));
+    for(var i=0;i<n;i++) el.children[i].className = (i === idx ? 'aan' : (i < idx ? 'gehad' : ''));
+    if(p < 1) rAF(stap);
+    else {
+      for(var j=0;j<n;j++) el.children[j].className = 'gehad';
+      if(klaar) klaar();
+    }
+  }
+  rAF(stap);
+}
+
+function toonZoem(){
+  var item = sp.lijst[sp.i]; sp.huidig = item;
+  var toneel = document.getElementById('toneelinhoud');
+  zoemOpbouw(toneel, item.w);
+  document.getElementById('vraagtekst').textContent = 'Zoem mee — hou elke klank vast tot het balletje verder glijdt.';
+  var box = document.getElementById('keuzes');
+  box.className = 'keuzes'; box.innerHTML = '';
+  sp.vraagStart = Date.now();
+  var duren = [2600, 1700, 1100], snelheden = [0.5, 0.7, 1];
+  var k = 0;
+  function pas(){
+    if(!sp || sp.modus !== 'zoem') return;
+    if(k >= duren.length){ zoemAfronden(item); return; }
+    var d = duren[k], sn = snelheden[k]; k++;
+    zoemSweep(d, sn, item.w, function(){ sp.klok = setTimeout(pas, 420); });
+  }
+  pas();
+}
+
+function zoemAfronden(item){
+  if(!sp) return;
+  document.getElementById('vraagtekst').textContent = 'Lukte het in één keer, zonder te hakken?';
+  var box = document.getElementById('keuzes');
+  box.className = 'keuzes'; box.innerHTML = '';
+  var h = document.createElement('button');
+  h.className = 'knop blauw'; h.textContent = '🔁 Nog eens';
+  h.onclick = function(){ toonZoem(); };
+  var g = document.createElement('button');
+  g.className = 'knop groen'; g.textContent = '✅ Gelukt';
+  g.onclick = function(){ antwoord(true, g, item); };
+  box.appendChild(h); box.appendChild(g);
+}
+
+/* ============================================================
+   15. LETTERPAREN (b/d, u/n …)
+   Eerst een blok met de ene letter, dan met de andere, dan gemengd.
+   Altijd woord + plaatje + klank; nooit los kiezen tussen twee letters.
+   ============================================================ */
+function vindPaar(id){
+  for(var i=0;i<LETTERPAREN.length;i++) if(LETTERPAREN[i].id === id) return LETTERPAREN[i];
+  return null;
+}
+function paarWoorden(letter){
+  return WOORDEN.filter(function(x){
+    return leesbaar(x.w, S.kennis) && splitsKlanken(x.w).indexOf(letter) !== -1;
+  });
+}
+/* Voor blok 1 en 2 willen we woorden met de ene letter en zonder de andere,
+   anders staat de verwarrende letter er in blok 1 al tussen. */
+function paarWoordenAlleen(deze, niet){
+  return WOORDEN.filter(function(x){
+    if(!leesbaar(x.w, S.kennis)) return false;
+    var kl = splitsKlanken(x.w);
+    return kl.indexOf(deze) !== -1 && kl.indexOf(niet) === -1;
+  });
+}
+function paarBruikbaar(p){
+  return paarWoordenAlleen(p.a, p.b).length >= 4 && paarWoordenAlleen(p.b, p.a).length >= 4;
+}
+function actievParen(){
+  return (S.paren || []).map(vindPaar).filter(function(p){ return p && paarBruikbaar(p); });
+}
+
+function startPaar(){
+  var actief = actievParen();
+  if(!actief.length){
+    melding('Er staat nog geen bruikbaar letterpaar aan.\nVink er een aan onder ⚙️.');
+    return;
+  }
+  var p = actief[Math.floor(Math.random() * actief.length)];
+  var A = husselen(paarWoordenAlleen(p.a, p.b)), B = husselen(paarWoordenAlleen(p.b, p.a));
+  var lijst = [], poelen = [], stap = [], i;
+  for(i=0;i<4;i++){ lijst.push(A[i % A.length]); poelen.push(A); stap.push(0); }
+  for(i=0;i<4;i++){ lijst.push(B[i % B.length]); poelen.push(B); stap.push(1); }
+  /* blok 3: door elkaar, nu ook woorden waar allebei de letters in zitten */
+  var zien = {}, alles = [];
+  paarWoorden(p.a).concat(paarWoorden(p.b)).forEach(function(x){ if(!zien[x.w]){ zien[x.w] = 1; alles.push(x); } });
+  var mix = husselen(A.slice(0,5).concat(B.slice(0,5)).concat(alles.filter(function(x){
+    var kl = splitsKlanken(x.w); return kl.indexOf(p.a) !== -1 && kl.indexOf(p.b) !== -1;
+  })));
+  for(i=0;i<6;i++){ lijst.push(mix[i % mix.length]); poelen.push(alles); stap.push(2); }
+  sp = {modus:'paar', paar:p, lijst:lijst, poelen:poelen, stap:stap, poel:A,
+        i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
+  document.getElementById('chip-tijd').style.display = 'none';
+  naar('spel');
+  volgende();
+}
+
+function paarKopTonen(){
+  var p = sp.paar, st = sp.stap[sp.i];
+  var tekst = st === 0 ? 'Alleen woorden met de ' + p.a
+            : st === 1 ? 'Alleen woorden met de ' + p.b
+            : 'Nu door elkaar: ' + p.a + ' en ' + p.b;
+  document.getElementById('vraagtekst').innerHTML =
+    '<span class="paarkop"><span>' + tekst + '</span><span class="stapjes">' +
+    [0,1,2].map(function(x){ return '<span class="' + (x < st ? 'aan' : x === st ? 'nu' : '') + '"></span>'; }).join('') +
+    '</span></span>';
+  if(p.hulp) document.getElementById('hulpknop').style.display = '';
+}
+
+/* ---------- hulpje bij een letterpaar ---------- */
+function hulpTonen(){
+  var id = (sp && sp.paar) ? sp.paar.hulp : null;
+  document.getElementById('hulpinhoud').innerHTML = hulpTekening(id);
+  document.getElementById('hulpoverlay').classList.add('toon');
+  piep('tik');
+}
+function hulpSluiten(){ document.getElementById('hulpoverlay').classList.remove('toon'); }
+
+function hulpTekening(id){
+  if(id === 'bed'){
+    return '<h3 style="margin:0 0 6px;font-size:19px">Denk aan een bed 🛏️</h3>' +
+      '<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="24" y="78" width="252" height="34" rx="9" fill="#c98f6a"/>' +
+      '<rect x="30" y="66" width="240" height="22" rx="9" fill="#fffaf5"/>' +
+      '<rect x="38" y="60" width="72" height="24" rx="9" fill="#ffd9e6"/>' +
+      '<rect x="22" y="28" width="16" height="86" rx="7" fill="#b87d58"/>' +
+      '<rect x="262" y="52" width="16" height="62" rx="7" fill="#b87d58"/>' +
+      '<text x="30" y="158" font-family="Andika, sans-serif" font-size="46" font-weight="700" fill="#ff7aa8">b</text>' +
+      '<text x="140" y="158" font-family="Andika, sans-serif" font-size="46" font-weight="700" fill="#6d6485">e</text>' +
+      '<text x="252" y="158" font-family="Andika, sans-serif" font-size="46" font-weight="700" fill="#5bb8f5">d</text>' +
+      '</svg>' +
+      '<p style="font-size:15px;line-height:1.5">In het woord <b>bed</b> staat de <b style="color:#ff7aa8">b</b> vooraan, ' +
+      'als het hoge hoofdeinde. De <b style="color:#5bb8f5">d</b> staat achteraan, als het lage voeteneinde. ' +
+      'Het buikje kijkt altijd naar het bed toe.</p>';
+  }
+  if(id === 'un'){
+    return '<h3 style="margin:0 0 6px;font-size:19px">Een bakje en een brug</h3>' +
+      '<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M46,76 a34,34 0 0 0 68,0 Z" fill="#ffd166"/>' +
+      '<path d="M44,34 L44,76 a36,36 0 0 0 72,0 L116,34" fill="none" stroke="#5bb8f5" stroke-width="13" stroke-linecap="round"/>' +
+      '<text x="56" y="152" font-family="Andika, sans-serif" font-size="30" font-weight="700" fill="#5bb8f5">u = bakje</text>' +
+      '<path d="M186,116 L186,74 a36,36 0 0 1 72,0 L258,116" fill="none" stroke="#4fcf9a" stroke-width="13" stroke-linecap="round"/>' +
+      '<path d="M186,116 L258,116" stroke="#c9bdb2" stroke-width="6" stroke-linecap="round"/>' +
+      '<text x="190" y="152" font-family="Andika, sans-serif" font-size="30" font-weight="700" fill="#4fcf9a">n = brug</text>' +
+      '</svg>' +
+      '<p style="font-size:15px;line-height:1.5">De <b style="color:#5bb8f5">u</b> is een bakje: hij staat open naar boven, ' +
+      'er kan sap in. De <b style="color:#4fcf9a">n</b> is een brug: hij is dicht van boven en je loopt eronder door.</p>';
+  }
+  return '<p style="font-size:15px">Lees het woord hardop en luister naar de eerste klank. De klank verraadt de letter.</p>';
+}
+
+/* ============================================================
+   16. EIGEN WOORDEN (uit haar leesboekje)
+   ============================================================ */
+var EMOJIKEUZE = [
+  '🐶','🐱','🐭','🐰','🦊','🐻','🐷','🐸','🐵','🦁','🐯','🐮','🐔','🐦','🦉','🦋','🐌','🐛','🐝','🐞',
+  '🐟','🐬','🐢','🐍','🦒','🐘','🦓','🦔','🐑','🐴','🐄','🦆','🦅','🐧','🐳','🦀','🕷️','🐜','🐀','🦇',
+  '🍎','🍐','🍌','🍇','🍓','🍉','🍋','🍅','🥕','🌽','🍞','🧀','🥚','🍰','🍪','🍕','🍟','🍦','🍭','🥛',
+  '🧃','☕','🍯','🥜','🍴','🥄','🍽️','🧂','🍿','🥨',
+  '🚗','🚌','🚲','🚂','✈️','🚀','⛵','🪁','🎈','⚽','🏀','🎸','🥁','🎹','📚','✏️','🖊️','📦','🎁','🔑',
+  '🕰️','💡','🔔','🧦','👗','👟','🧢','👜','🎀','👑','🧣','👓','🧤','🩴','🪣','🧹','🧼','🪥','🔦','🪜',
+  '🌳','🌲','🌷','🌸','🌻','🌞','🌙','⭐','☁️','🌧️','❄️','🔥','💧','🌊','🏠','🏰','⛺','🪑','🛏️','🚪',
+  '🪟','🏡','🧺','🪴','🗝️','⏰','🎵','❤️','💎','🪨'
+];
+
+function emojibakWisselen(){
+  var bak = document.getElementById('emojibak');
+  if(bak.style.display === 'none'){
+    if(!bak.innerHTML){
+      bak.innerHTML = EMOJIKEUZE.map(function(e){
+        return '<button type="button" onclick="kiesEmoji(\'' + e + '\')">' + e + '</button>';
+      }).join('');
+    }
+    bak.style.display = '';
+  } else {
+    bak.style.display = 'none';
+  }
+}
+function kiesEmoji(e){
+  document.getElementById('eigen-emoji').textContent = e;
+  document.getElementById('emojibak').style.display = 'none';
+}
+function eigenToevoegen(){
+  var inp = document.getElementById('inp-eigen');
+  var w = (inp.value || '').trim().toLowerCase().replace(/[^a-zëïé]/g, '');
+  if(!w){ try{ inp.focus(); }catch(e){} return; }
+  if(eigenWoord(w)){ melding('Dat woord staat al in haar lijst.'); return; }
+  var em = document.getElementById('eigen-emoji').textContent;
+  if(em === '🙂') em = '';
+  S.eigen.push({w:w, e:em});
+  inp.value = '';
+  document.getElementById('eigen-emoji').textContent = '🙂';
+  bewaren(); tekenEigen(); piep('goed');
+}
+function eigenWeg(w){
+  for(var i=0;i<S.eigen.length;i++) if(S.eigen[i].w === w){ S.eigen.splice(i,1); break; }
+  bewaren(); tekenEigen();
+}
+function tekenEigen(){
+  var el = document.getElementById('mijnwoorden');
+  if(!el) return;
+  var lijst = eigenLijst();
+  el.innerHTML = lijst.length ? lijst.map(function(x){
+    var vlot = bakVan(x.w).g >= 3;
+    return '<span class="mijnwoord' + (vlot ? ' vlot' : '') + '">' +
+      (x.e ? '<span class="em">' + x.e + '</span>' : '') +
+      '<b class="leeswoord">' + x.w + '</b>' + (vlot ? ' ✓' : '') +
+      '<button type="button" onclick="eigenWeg(\'' + x.w + '\')">✕</button></span>';
+  }).join('') : '<span class="hint">Nog geen eigen woorden toegevoegd.</span>';
+  var zonder = 0;
+  lijst.forEach(function(x){ if(!x.e) zonder++; });
+  var h = document.getElementById('eigen-hint');
+  if(h){
+    h.textContent = lijst.length
+      ? lijst.length + ' woord' + (lijst.length === 1 ? '' : 'en') + ' in haar lijst. Een vinkje betekent dat ze het al drie keer vlot las.' +
+        (zonder ? ' ' + zonder + ' woord' + (zonder === 1 ? '' : 'en') + ' zonder plaatje — die komen alleen voor bij zoemend en hardop lezen.' : '')
+      : '';
+  }
+}
+
+/* ============================================================
+   17. LETTERPAREN EN MOEILIJKE WOORDEN IN DE OUDERPAGINA
+   ============================================================ */
+function tekenParen(){
+  var el = document.getElementById('parenlijst');
+  if(!el) return;
+  el.innerHTML = LETTERPAREN.map(function(p){
+    var kan = paarBruikbaar(p), aan = (S.paren || []).indexOf(p.id) !== -1;
+    return '<div class="veld"><span>' + p.nm +
+      (kan ? '' : '<small style="display:block;color:var(--ink-l);font-size:13px">nog te weinig woorden met deze letters</small>') +
+      '</span><button class="schakel' + (aan && kan ? ' aan' : '') + '"' +
+      (kan ? '' : ' disabled style="opacity:.35"') +
+      ' onclick="paarWisselen(\'' + p.id + '\')"></button></div>';
+  }).join('');
+}
+function paarWisselen(id){
+  var i = (S.paren || []).indexOf(id);
+  if(i === -1) S.paren.push(id); else S.paren.splice(i, 1);
+  bewaren(); tekenParen();
+}
+
+function tekenMoeilijk(){
+  var el = document.getElementById('ouder-moeilijk');
+  if(!el) return;
+  var lijst = [];
+  for(var w in S.bak){
+    if(S.bak.hasOwnProperty(w) && S.bak[w].f > 0 && S.bak[w].g < 3) lijst.push({w:w, f:S.bak[w].f});
+  }
+  lijst.sort(function(a,b){ return b.f - a.f; });
+  lijst = lijst.slice(0, 10);
+  el.innerHTML = lijst.length
+    ? '<p class="hint" style="margin-top:14px"><b>Deze woorden gaan nog moeilijk.</b> De app laat ze vanzelf vaker terugkomen; ' +
+      'je kan ze ook samen op papier oefenen.</p><div class="moeilijk">' +
+      lijst.map(function(x){ return '<b>' + x.w + '</b>'; }).join('') + '</div>'
+    : '';
+}
 </script>
 <script>
 /* Offline-schil: alleen in een veilige context (https of localhost), dus niet bij een los bestand. */
