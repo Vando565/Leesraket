@@ -96,10 +96,21 @@ body{
 }
 .spelkaart.heeftster{box-shadow:0 0 0 3px #ffd166, var(--schaduw)}
 .spelkaart.gedaanster{box-shadow:0 0 0 3px #7bd8a6, var(--schaduw)}
+.klankgroot{
+  font-size:clamp(96px,30vw,180px);font-weight:700;line-height:1;text-align:center;
+  letter-spacing:2px
+}
+.ankervak{text-align:center}
+.ankerkaart{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ankerbeeld svg{width:clamp(90px,26vw,140px);height:auto}
+.ankerwoord{font-size:clamp(34px,10vw,52px);font-weight:700;letter-spacing:1px}
+.ankerwoord .klankuit{color:#e63946}
 .woordrooster{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;
   text-align:center;line-height:1.2
 }
+.klankrooster{grid-template-columns:repeat(5,1fr)}
+.klankrooster .woordcel{font-size:clamp(26px,8vw,38px);padding:12px 4px;letter-spacing:1px}
 .woordrooster .woordcel{
   background:#f6f2f8;border-radius:12px;padding:10px 6px;font-weight:700;text-align:center;
   font-size:23px;color:var(--ink)
@@ -351,6 +362,11 @@ body{
         <span class="bol" style="background:#e4fbef">⏱️</span>
         <span><b>Tempolezen</b><small id="tempo-sub">Lees een tekstje zo vlot mogelijk.</small></span>
       </button>
+      <button class="spelkaart" onclick="startSpel('klank')" data-modus="klank">
+        <span class="dagmerk" id="merk-klank"></span>
+        <span class="bol" style="background:#e8f6ee">🔡</span>
+        <span><b>Klankenrace</b><small>Zoveel mogelijk klanken zeggen in 1 minuut.</small></span>
+      </button>
       <button class="spelkaart" onclick="startSpel('zoem')" data-modus="zoem">
         <span class="dagmerk" id="merk-zoem"></span>
         <span class="bol" style="background:#efe8ff">🫧</span>
@@ -586,6 +602,15 @@ body{
     </div>
     <div class="veld"><span>Flitstijd <small id="flitslabel" style="color:var(--ink-l)"></small></span>
       <input type="range" id="inp-flits" min="400" max="4000" step="100" style="max-width:190px">
+    </div>
+    <div class="veld"><span>Tijd voor de races<small style="display:block;color:var(--ink-l);font-size:13px">Woordenrace en klankenrace</small></span>
+      <select id="inp-racetijd">
+        <option value="45">45 seconden</option>
+        <option value="60">1 minuut</option>
+        <option value="90">1,5 minuut</option>
+        <option value="120">2 minuten</option>
+        <option value="180">3 minuten</option>
+      </select>
     </div>
     <div class="veld"><span>Woorden per ronde</span>
       <select id="inp-ronde"><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select>
@@ -927,6 +952,17 @@ var WINKEL = [
   {id:'haar-zij',   cat:'haar', nm:'Zijscheiding',pr:70,  ico:'👦', voor:'j'},
   {id:'haar-piek',  cat:'haar', nm:'Piekjes',     pr:90,  ico:'🧒', voor:'j'},
   {id:'haar-bol',   cat:'haar', nm:'Bolletjeshaar',pr:110,ico:'🧑‍🦱', voor:'j'},
+  {id:'haar-pony',   cat:'haar', nm:'Lang met pony', pr:60,  ico:'💁‍♀️', voor:'m'},
+  {id:'haar-bob',    cat:'haar', nm:'Bobkapsel',     pr:90,  ico:'💇', voor:'m'},
+  {id:'haar-golf',   cat:'haar', nm:'Golvend haar',  pr:130, ico:'🌊', voor:'m'},
+  {id:'haar-zijstaart',cat:'haar',nm:'Zijstaart',    pr:150, ico:'🎗️', voor:'m'},
+  {id:'haar-dubbelknot',cat:'haar',nm:'Twee knotjes',pr:170, ico:'🧁', voor:'m'},
+  {id:'haar-krans',  cat:'haar', nm:'Vlechtkroon',   pr:260, ico:'👑', voor:'m'},
+  {id:'haar-afro',   cat:'haar', nm:'Afro',          pr:120, ico:'🧑‍🦱'},
+  {id:'haar-vlechtjes',cat:'haar',nm:'Veel vlechtjes',pr:200,ico:'✨'},
+  {id:'haar-golfkort',cat:'haar',nm:'Golvend kort',  pr:100, ico:'🏄', voor:'j'},
+  {id:'haar-kuif',   cat:'haar', nm:'Kuif',          pr:140, ico:'🕺', voor:'j'},
+  {id:'haar-punk',   cat:'haar', nm:'Hanenkam',      pr:180, ico:'🎸'},
   /* --- haarkleur --- */
   {id:'kl-bruin',  cat:'haarkleur', nm:'Bruin',      pr:0,   ico:'🟤'},
   {id:'kl-licht',  cat:'haarkleur', nm:'Lichtbruin', pr:60,  ico:'🧋'},
@@ -966,6 +1002,31 @@ var WINKEL = [
   {id:'kd-ridder',   cat:'kleren', nm:'Ridderharnas',   pr:260, ico:'🛡️'},
   {id:'kd-tovenaar', cat:'kleren', nm:'Tovenaarsmantel',pr:280, ico:'🧙'},
   {id:'kd-held',     cat:'kleren', nm:'Superheldenpak', pr:320, ico:'🦸'},
+  /* --- extra kleren --- */
+  {id:'kd-jurkgroen',  cat:'kleren', nm:'Groene jurk',    pr:50,  ico:'💚', voor:'m'},
+  {id:'kd-jurkpaars',  cat:'kleren', nm:'Paarse jurk',    pr:50,  ico:'💜', voor:'m'},
+  {id:'kd-korteboek',  cat:'kleren', nm:'Short en shirt', pr:60,  ico:'🩳'},
+  {id:'kd-streepshirt',cat:'kleren', nm:'Streepjesshirt', pr:70,  ico:'🥖'},
+  {id:'kd-zomerjurk',  cat:'kleren', nm:'Zomerjurk',      pr:90,  ico:'🌻', voor:'m'},
+  {id:'kd-streepjurk', cat:'kleren', nm:'Streepjesjurk',  pr:100, ico:'🍭', voor:'m'},
+  {id:'kd-bloemjurk',  cat:'kleren', nm:'Bloemenjurk',    pr:110, ico:'🌷', voor:'m'},
+  {id:'kd-rokentop',   cat:'kleren', nm:'Rok en topje',   pr:110, ico:'👚', voor:'m'},
+  {id:'kd-jeansjurk',  cat:'kleren', nm:'Jeansjurk',      pr:120, ico:'👖', voor:'m'},
+  {id:'kd-hoodie',     cat:'kleren', nm:'Hoodie en jeans',pr:120, ico:'🧥'},
+  {id:'kd-tutu',       cat:'kleren', nm:'Tutu-rokje',     pr:130, ico:'🩰', voor:'m'},
+  {id:'kd-overall',    cat:'kleren', nm:'Jeansoverall',   pr:140, ico:'🧑‍🔧'},
+  {id:'kd-tennis',     cat:'kleren', nm:'Tenniskleren',   pr:150, ico:'🎾'},
+  {id:'kd-basket',     cat:'kleren', nm:'Basketbaltenue', pr:150, ico:'🏀'},
+  {id:'kd-regenboogtrui',cat:'kleren',nm:'Regenboogtrui', pr:160, ico:'🌈'},
+  {id:'kd-vlinderjurk',cat:'kleren', nm:'Vlinderjurk',    pr:200, ico:'🦋', voor:'m'},
+  {id:'kd-politie',    cat:'kleren', nm:'Politiepak',     pr:220, ico:'👮'},
+  {id:'kd-skipak',     cat:'kleren', nm:'Skipak',         pr:230, ico:'⛷️'},
+  {id:'kd-cowboy',     cat:'kleren', nm:'Cowboypak',      pr:240, ico:'🤠'},
+  {id:'kd-kat',        cat:'kleren', nm:'Kattenpak',      pr:240, ico:'🐱'},
+  {id:'kd-feestjurk',  cat:'kleren', nm:'Feestjurk',      pr:260, ico:'🎉', voor:'m'},
+  {id:'kd-clown',      cat:'kleren', nm:'Clownspak',      pr:270, ico:'🤡'},
+  {id:'kd-ijsjurk',    cat:'kleren', nm:'IJsjurk',        pr:300, ico:'❄️', voor:'m'},
+  {id:'kd-baljurk',    cat:'kleren', nm:'Baljurk',        pr:380, ico:'💃', voor:'m'},
   /* --- schoenen --- */
   {id:'sc-geen',    cat:'schoenen', nm:'Blote voeten',  pr:0,   ico:'🦶'},
   {id:'sc-sandaal', cat:'schoenen', nm:'Sandalen',      pr:60,  ico:'🩴'},
@@ -2574,7 +2635,10 @@ var MUUR = {
 var VLOER = {'vl-hout':['#f0dcc6','#e0c5a8'], 'vl-roze':['#f8dde9','#ebc6d9'],
              'vl-donker':['#c79a73','#b2825c'], 'vl-tegel':['#f2efe9','#ddd7cd']};
 var JURK = {'kd-jurkroze':'#ff8ab3','kd-jurkgeel':'#ffd166','kd-jurkblauw':'#6ec6ff','kd-stip':'#ff9ec7',
-            'kd-hartjes':'#ffb3d1','kd-sterren':'#9b7ede','kd-regenboog':'#ffffff','kd-prinses':'#ffa8d4'};
+            'kd-hartjes':'#ffb3d1','kd-sterren':'#9b7ede','kd-regenboog':'#ffffff','kd-prinses':'#ffa8d4',
+            'kd-jurkgroen':'#4fcf9a','kd-jurkpaars':'#b79ae8','kd-zomerjurk':'#ffd9a8','kd-bloemjurk':'#fff3f7',
+            'kd-streepjurk':'#fffaf5','kd-jeansjurk':'#6b8cc9','kd-vlinderjurk':'#a8e6f0','kd-feestjurk':'#ff5f9b',
+            'kd-ijsjurk':'#dff2ff','kd-baljurk':'#ffd9ec'};
 
 function ster(x,y,r,kleur,op){
   var p='';
@@ -2930,34 +2994,46 @@ function huisdier(st){
     '<ellipse cx="-2" cy="12" rx="6" ry="11" fill="#c2905a"/><ellipse cx="20" cy="12" rx="6" ry="11" fill="#c2905a"/>'+
     '<circle cx="5" cy="14" r="2.2" fill="#3b3350"/><circle cx="14" cy="14" r="2.2" fill="#3b3350"/>'+
     '<ellipse cx="9.5" cy="21" rx="4" ry="3" fill="#6b4a2e"/></g>';
-  if(h === 'hu-konijn') return '<g transform="translate(320,206)">'+
-    '<ellipse cx="18" cy="34" rx="18" ry="14" fill="#f3e3ea"/>'+
-    '<circle cx="36" cy="38" r="7" fill="#ffffff"/>'+
-    '<circle cx="12" cy="20" r="13" fill="#f3e3ea"/>'+
-    '<ellipse cx="5" cy="0" rx="5" ry="16" fill="#f3e3ea"/><ellipse cx="19" cy="0" rx="5" ry="16" fill="#f3e3ea"/>'+
-    '<ellipse cx="5" cy="2" rx="2.4" ry="11" fill="#ffc2d6"/><ellipse cx="19" cy="2" rx="2.4" ry="11" fill="#ffc2d6"/>'+
-    '<circle cx="7" cy="19" r="2.2" fill="#3b3350"/><circle cx="17" cy="19" r="2.2" fill="#3b3350"/>'+
-    '<path d="M12,24 l-3,2 M12,24 l3,2" stroke="#d98aa8" stroke-width="1.6" fill="none"/>'+
-    '<circle cx="12" cy="24" r="2" fill="#ff9ec7"/></g>';
-  if(h === 'hu-hamster') return '<g transform="translate(322,222)">'+
-    '<ellipse cx="16" cy="20" rx="18" ry="15" fill="#e8c08a"/>'+
-    '<ellipse cx="16" cy="26" rx="11" ry="9" fill="#fbeedd"/>'+
-    '<circle cx="5" cy="6" r="5" fill="#e8c08a"/><circle cx="27" cy="6" r="5" fill="#e8c08a"/>'+
-    '<circle cx="10" cy="17" r="2.2" fill="#3b3350"/><circle cx="22" cy="17" r="2.2" fill="#3b3350"/>'+
-    '<circle cx="16" cy="22" r="2" fill="#d98a6a"/></g>';
+  if(h === 'hu-konijn') return '<g transform="translate(316,200)">'+
+    '<ellipse cx="26" cy="42" rx="22" ry="17" fill="#f3e3ea"/>'+
+    '<circle cx="46" cy="46" r="9" fill="#fffaf5"/>'+
+    '<circle cx="14" cy="24" r="15" fill="#f9eff3"/>'+
+    '<ellipse cx="6" cy="2" rx="5.5" ry="17" fill="#f3e3ea" transform="rotate(-8 6 2)"/>'+
+    '<ellipse cx="22" cy="2" rx="5.5" ry="17" fill="#f3e3ea" transform="rotate(8 22 2)"/>'+
+    '<ellipse cx="6" cy="4" rx="2.6" ry="11" fill="#ffc2d6" transform="rotate(-8 6 4)"/>'+
+    '<ellipse cx="22" cy="4" rx="2.6" ry="11" fill="#ffc2d6" transform="rotate(8 22 4)"/>'+
+    '<circle cx="8" cy="23" r="2.6" fill="#3b3350"/><circle cx="20" cy="23" r="2.6" fill="#3b3350"/>'+
+    '<ellipse cx="14" cy="29" rx="3.2" ry="2.4" fill="#ff9ec7"/>'+
+    '<path d="M14,32 v3 M14,35 q-5,4 -8,1 M14,35 q5,4 8,1" stroke="#dfb8c8" stroke-width="1.8" fill="none"/>'+
+    '<path d="M18,58 v5 M34,58 v5" stroke="#f3e3ea" stroke-width="7" stroke-linecap="round"/></g>';
+  if(h === 'hu-hamster') return '<g transform="translate(314,214)">'+
+    '<ellipse cx="24" cy="30" rx="24" ry="20" fill="#e8c08a"/>'+
+    '<ellipse cx="24" cy="38" rx="14" ry="12" fill="#fbeedd"/>'+
+    '<circle cx="8" cy="10" r="8" fill="#e8c08a"/><circle cx="40" cy="10" r="8" fill="#e8c08a"/>'+
+    '<circle cx="8" cy="10" r="4" fill="#f5cfd8"/><circle cx="40" cy="10" r="4" fill="#f5cfd8"/>'+
+    '<ellipse cx="8" cy="30" rx="9" ry="8" fill="#f0d2a0"/><ellipse cx="40" cy="30" rx="9" ry="8" fill="#f0d2a0"/>'+
+    '<circle cx="16" cy="24" r="2.8" fill="#3b3350"/><circle cx="32" cy="24" r="2.8" fill="#3b3350"/>'+
+    '<ellipse cx="24" cy="32" rx="3.4" ry="2.6" fill="#d98a6a"/>'+
+    '<path d="M24,35 v3 M24,38 q-5,4 -8,1 M24,38 q5,4 8,1" stroke="#c9a070" stroke-width="1.8" fill="none"/>'+
+    '<g stroke="#c9a070" stroke-width="1.4"><path d="M20,33 L8,36 M28,33 L40,36"/></g>'+
+    '<path d="M14,48 v4 M34,48 v4" stroke="#f0d2a0" stroke-width="6" stroke-linecap="round"/></g>';
   if(h === 'hu-vis') return '<g transform="translate(318,206)">'+
     '<path d="M4,16 q22,-14 44,0 q4,22 0,32 q-22,10 -44,0 q-4,-10 0,-32 Z" fill="#bfe6ff" opacity=".85"/>'+
     '<path d="M2,36 q24,10 48,0 q2,8 0,12 q-24,10 -48,0 Z" fill="#f3e4bb"/>'+
     '<ellipse cx="0" cy="12" rx="26" ry="5" fill="#9fb4d4"/>'+
     '<g transform="translate(26,30)"><ellipse cx="0" cy="0" rx="11" ry="7" fill="#ff9f5a"/>'+
     '<path d="M10,0 L18,-6 L18,6 Z" fill="#f08440"/><circle cx="-5" cy="-2" r="1.6" fill="#3b3350"/></g></g>';
-  if(h === 'hu-cavia') return '<g transform="translate(320,224)">'+
-    '<ellipse cx="18" cy="20" rx="22" ry="15" fill="#c98f6a"/>'+
-    '<ellipse cx="6" cy="14" rx="12" ry="11" fill="#e0b57c"/>'+
-    '<path d="M30,8 q10,-4 14,4 q-10,2 -14,2 Z" fill="#fffaf5"/>'+
-    '<ellipse cx="-2" cy="8" rx="5" ry="4" fill="#b87d58"/><ellipse cx="14" cy="6" rx="5" ry="4" fill="#b87d58"/>'+
-    '<circle cx="2" cy="14" r="2.2" fill="#3b3350"/><circle cx="11" cy="14" r="2.2" fill="#3b3350"/>'+
-    '<circle cx="6" cy="19" r="2.2" fill="#d98a6a"/></g>';
+  if(h === 'hu-cavia') return '<g transform="translate(312,218)">'+
+    '<ellipse cx="34" cy="26" rx="26" ry="17" fill="#c98f6a"/>'+
+    '<path d="M34,10 q22,-2 26,14 q-14,6 -26,-14 Z" fill="#fffaf5"/>'+
+    '<ellipse cx="12" cy="20" rx="14" ry="13" fill="#e0b57c"/>'+
+    '<ellipse cx="2" cy="12" rx="6" ry="5" fill="#c98f6a" transform="rotate(-25 2 12)"/>'+
+    '<ellipse cx="22" cy="10" rx="6" ry="5" fill="#c98f6a" transform="rotate(25 22 10)"/>'+
+    '<circle cx="6" cy="18" r="2.6" fill="#3b3350"/><circle cx="18" cy="18" r="2.6" fill="#3b3350"/>'+
+    '<ellipse cx="12" cy="25" rx="3.4" ry="2.6" fill="#d98a6a"/>'+
+    '<path d="M12,28 v3 M12,31 q-5,4 -8,1 M12,31 q5,4 8,1" stroke="#a9754f" stroke-width="1.8" fill="none"/>'+
+    '<g stroke="#a9754f" stroke-width="1.4"><path d="M7,26 L-4,30 M17,26 L28,30"/></g>'+
+    '<path d="M20,42 v4 M38,42 v4 M52,40 v4" stroke="#c98f6a" stroke-width="6" stroke-linecap="round"/></g>';
   if(h === 'hu-schildpad') return '<g transform="translate(316,222)">'+
     '<ellipse cx="24" cy="26" rx="26" ry="16" fill="#6ccb72"/>'+
     '<path d="M4,24 q20,-20 40,0 q-20,10 -40,0 Z" fill="#4fae57"/>'+
@@ -2975,37 +3051,51 @@ function huisdier(st){
     '<path d="M6,14 L-4,18 L6,22 Z" fill="#ffd166"/>'+
     '<circle cx="13" cy="12" r="2.4" fill="#3b3350"/>'+
     '<path d="M12,68 l0,6 M24,68 l0,6" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></g>';
-  if(h === 'hu-pony') return '<g transform="translate(306,186)">'+
-    '<ellipse cx="34" cy="40" rx="30" ry="20" fill="#e0b57c"/>'+
-    '<path d="M58,36 q16,-8 18,-26 q4,26 -14,34 Z" fill="#c98f6a"/>'+
-    '<path d="M10,24 q-4,-18 8,-22 q10,-4 14,8 l-4,16 Z" fill="#e0b57c"/>'+
-    '<circle cx="16" cy="10" r="12" fill="#e0b57c"/>'+
-    '<path d="M8,0 l0,-10 l8,8 Z" fill="#c98f6a"/><path d="M24,0 l4,-10 l4,10 Z" fill="#c98f6a"/>'+
-    '<path d="M4,6 q-10,10 -6,26 q10,-14 14,-20 Z" fill="#8c6242"/>'+
-    '<circle cx="12" cy="10" r="2.4" fill="#3b3350"/>'+
-    '<path d="M14,58 l0,12 M30,58 l0,12 M44,58 l0,12 M58,56 l0,14" stroke="#e0b57c" stroke-width="7" stroke-linecap="round"/></g>';
-  if(h === 'hu-draak') return '<g transform="translate(314,198)">'+
-    '<path d="M24,34 q-14,-6 -12,-22 q2,-18 22,-18 q20,0 22,18 q2,16 -12,22 Z" fill="#6ec6ff"/>'+
-    '<ellipse cx="34" cy="44" rx="26" ry="16" fill="#6ec6ff"/>'+
-    '<ellipse cx="34" cy="48" rx="15" ry="10" fill="#bfe6ff"/>'+
-    '<path d="M58,40 q20,-4 24,-22 q-4,28 -24,32 Z" fill="#4fa8e0"/>'+
-    '<path d="M18,22 q-18,-14 -24,-2 q12,4 24,10 Z" fill="#9ddcff"/>'+
-    '<path d="M50,22 q18,-14 24,-2 q-12,4 -24,10 Z" fill="#9ddcff"/>'+
-    '<circle cx="18" cy="14" r="14" fill="#9ddcff"/>'+
-    '<path d="M8,2 L10,-10 L18,0 Z" fill="#4fa8e0"/><path d="M24,0 L28,-10 L30,2 Z" fill="#4fa8e0"/>'+
-    '<circle cx="13" cy="13" r="2.6" fill="#3b3350"/><circle cx="23" cy="13" r="2.6" fill="#3b3350"/>'+
-    '<path d="M4,22 q-10,2 -12,10" stroke="#ff9f3a" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
-  if(h === 'hu-eenhoorn') return '<g transform="translate(306,184)">'+
-    '<ellipse cx="34" cy="42" rx="30" ry="20" fill="#fffaf5"/>'+
-    '<path d="M58,38 q18,-6 22,-26 q2,28 -18,36 Z" fill="#ffc2dd"/>'+
-    '<path d="M10,26 q-4,-18 8,-22 q10,-4 14,8 l-4,16 Z" fill="#fffaf5"/>'+
-    '<circle cx="16" cy="12" r="12" fill="#fffaf5"/>'+
-    '<path d="M14,0 L18,-20 L24,0 Z" fill="#ffd94d"/>'+
-    '<path d="M6,2 l0,-9 l7,7 Z" fill="#f3eef8"/>'+
-    '<path d="M2,8 q-12,12 -8,30 q12,-16 16,-24 Z" fill="#c9a7e8"/>'+
-    '<path d="M6,4 q-8,10 -6,20" stroke="#9ddcff" stroke-width="4" fill="none"/>'+
-    '<circle cx="12" cy="12" r="2.4" fill="#3b3350"/>'+
-    '<path d="M14,60 l0,12 M30,60 l0,12 M44,60 l0,12 M58,58 l0,14" stroke="#fffaf5" stroke-width="7" stroke-linecap="round"/></g>';
+  if(h === 'hu-pony') return '<g transform="translate(304,184) scale(.84)">'+
+    '<ellipse cx="62" cy="58" rx="28" ry="18" fill="#e0b57c"/>'+
+    '<path d="M86,50 q16,-8 16,-26 q10,24 -10,36 Z" fill="#8c6242"/>'+
+    '<path d="M42,56 q-10,-22 0,-34 q7,-8 16,-3 q9,5 6,16 l-7,21 Z" fill="#e0b57c"/>'+
+    '<path d="M52,12 q11,7 9,24 q-2,15 -9,22 l-7,-3 q9,-20 3,-41 Z" fill="#8c6242"/>'+
+    '<ellipse cx="38" cy="24" rx="11" ry="14" fill="#edc78f" transform="rotate(-18 38 24)"/>'+
+    '<ellipse cx="30" cy="35" rx="8.5" ry="7" fill="#f6ddb6" transform="rotate(-18 30 35)"/>'+
+    '<ellipse cx="27" cy="36" rx="2.2" ry="1.7" fill="#8c6242"/>'+
+    '<path d="M33,10 l-3,-10 l10,7 Z" fill="#e0b57c"/><path d="M45,9 l6,-10 l3,10 Z" fill="#e0b57c"/>'+
+    '<circle cx="40" cy="22" r="2.8" fill="#3b3350"/>'+
+    '<path d="M46,74 v16 M58,76 v14 M70,76 v14 M82,72 v18" stroke="#e0b57c" stroke-width="7" stroke-linecap="round"/></g>';
+  if(h === 'hu-draak') return '<g transform="translate(306,190)">'+
+    '<path d="M62,30 q22,-16 30,-6 q-8,14 -26,18 Z" fill="#4fae57"/>'+
+    '<path d="M70,56 q24,0 26,20 q-20,2 -28,-12 Z" fill="#3d8f46"/>'+
+    '<ellipse cx="46" cy="50" rx="26" ry="18" fill="#6ccb72"/>'+
+    '<ellipse cx="46" cy="56" rx="16" ry="10" fill="#d4f0c8"/>'+
+    '<path d="M26,36 q-6,-18 6,-24 q10,-5 16,5 l-2,18 Z" fill="#6ccb72"/>'+
+    '<ellipse cx="26" cy="16" rx="15" ry="12" fill="#8ed57f"/>'+
+    '<path d="M12,20 q-12,0 -12,6 q0,6 12,5 Z" fill="#8ed57f"/>'+
+    '<path d="M0,24 q-7,1 -8,4 q7,2 9,-1 Z" fill="#ff7a4d"/>'+
+    '<path d="M28,2 l-4,-10 l10,6 Z" fill="#4fae57"/>'+
+    '<path d="M38,6 q10,-6 14,0 q-8,6 -14,0 Z" fill="#4fae57"/>'+
+    '<circle cx="20" cy="14" r="3" fill="#2a2440"/><circle cx="19" cy="13" r="1" fill="#fff"/>'+
+    '<g fill="#2f7d4f"><path d="M38,32 l5,-9 l5,9 Z"/><path d="M50,30 l5,-9 l5,9 Z"/><path d="M62,34 l5,-9 l5,9 Z"/></g>'+
+    '<path d="M34,66 v10 M50,68 v10 M64,66 v10" stroke="#6ccb72" stroke-width="7" stroke-linecap="round"/></g>';
+  if(h === 'hu-eenhoorn') return '<g transform="translate(304,180) scale(.84)">'+
+    '<ellipse cx="62" cy="58" rx="28" ry="18" fill="#fffaf5"/>'+
+    '<path d="M86,50 q18,-8 18,-28 q10,26 -12,38 Z" fill="#ff9ec7"/>'+
+    '<path d="M88,46 q14,-10 14,-26 q6,22 -10,32 Z" fill="#c9a7e8"/>'+
+    '<path d="M42,56 q-10,-22 0,-34 q7,-8 16,-3 q9,5 6,16 l-7,21 Z" fill="#fffaf5"/>'+
+    '<path d="M52,12 q13,8 10,26 q-2,15 -9,22 l-8,-3 q10,-21 3,-45 Z" fill="#c9a7e8"/>'+
+    '<path d="M54,16 q9,8 7,22 q-2,12 -7,18 l-4,-2 q7,-18 2,-38 Z" fill="#9ddcff"/>'+
+    '<path d="M56,22 q6,8 4,18 q-1,9 -5,13 l-2,-1 q5,-14 1,-30 Z" fill="#ff9ec7"/>'+
+    '<ellipse cx="38" cy="24" rx="11" ry="14" fill="#fffaf5" transform="rotate(-18 38 24)"/>'+
+    '<ellipse cx="30" cy="35" rx="8.5" ry="7" fill="#ffeef6" transform="rotate(-18 30 35)"/>'+
+    '<ellipse cx="27" cy="36" rx="2.2" ry="1.7" fill="#d9a8c0"/>'+
+    '<path d="M44,8 L50,-14 L54,10 Z" fill="#ffd94d"/>'+
+    '<path d="M46,2 l7,-2 M45,6 l8,-2" stroke="#e8b84d" stroke-width="1.6"/>'+
+    '<path d="M31,10 l-3,-9 l9,6 Z" fill="#ffeef6"/>'+
+    '<circle cx="40" cy="22" r="2.8" fill="#3b3350"/>'+
+    '<path d="M35,28 q5,3 9,1" stroke="#e8c4d8" stroke-width="1.6" fill="none"/>'+
+    '<path d="M46,74 v16 M58,76 v14 M70,76 v14 M82,72 v18" stroke="#f3e9f2" stroke-width="7.5" stroke-linecap="round"/>'+
+    '<path d="M46,86 v4 M58,88 v3 M70,88 v3 M82,84 v5" stroke="#c9a7e8" stroke-width="7.5" stroke-linecap="round"/>'+
+    '<g fill="#ffd94d" opacity=".9"><path d="M96,10 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2 Z"/>'+
+    '<path d="M14,16 l1.5,4 l4,1.5 l-4,1.5 l-1.5,4 l-1.5,-4 l-4,-1.5 l4,-1.5 Z"/></g></g>';
   if(h === 'hu-vogel') return '<g transform="translate(324,218)">'+
     '<ellipse cx="18" cy="20" rx="16" ry="14" fill="#5bb8f5"/>'+
     '<path d="M30,16 q14,2 16,-8 q-4,16 -16,12 Z" fill="#3d94cc"/>'+
@@ -3017,6 +3107,24 @@ function huisdier(st){
 }
 
 /* ================= KLEDING ================= */
+function bloemetje(x, y, kleur){
+  var p = '';
+  for(var i=0;i<5;i++){
+    var a = i*Math.PI*2/5;
+    p += '<circle cx="'+(x+Math.cos(a)*4.2).toFixed(1)+'" cy="'+(y+Math.sin(a)*4.2).toFixed(1)+'" r="3" fill="'+kleur+'"/>';
+  }
+  return p + '<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="#fff6d9"/>';
+}
+function vlindertje2(x, y, kleur){
+  return '<g transform="translate('+x+','+y+')">'+
+    '<path d="M-1,0 q-8,-8 -4,-2 q-6,-4 -2,3 q-5,0 0,4 q4,4 6,-1 Z" fill="'+kleur+'"/>'+
+    '<path d="M1,0 q8,-8 4,-2 q6,-4 2,3 q5,0 0,4 q-4,4 -6,-1 Z" fill="'+kleur+'"/>'+
+    '<rect x="-1" y="-5" width="2" height="11" rx="1" fill="#6d6485"/></g>';
+}
+function vlokje(x, y){
+  return '<g stroke="#9ddcff" stroke-width="2" stroke-linecap="round">'+
+    '<path d="M'+x+','+(y-6)+' v12 M'+(x-6)+','+y+' h12 M'+(x-4)+','+(y-4)+' l8,8 M'+(x+4)+','+(y-4)+' l-8,8"/></g>';
+}
 function jurkVorm(kleur, breed, deco){
   return '<path d="M196,150 L244,150 L'+(220+breed/2)+',226 L'+(220-breed/2)+',226 Z" fill="'+kleur+'"/>'+
          '<path d="M196,150 L244,150 L246,168 L194,168 Z" fill="rgba(255,255,255,.22)"/>' + (deco||'');
@@ -3137,12 +3245,127 @@ function kleding(k, figuur){
       broekVorm('#2f6fd0', true) +
       '<path d="M194,184 L246,184 L246,198 L194,198 Z" fill="#e63946"/>' +
       '<rect x="198" y="218" width="20" height="24" rx="6" fill="#e63946"/><rect x="222" y="218" width="20" height="24" rx="6" fill="#e63946"/>', benen:true, mouw:'#2f6fd0'};
+  /* --- extra kleren --- */
+  if(k === 'kd-streepshirt'){
+    var st1 = '';
+    for(var sa=0;sa<4;sa++) st1 += '<rect x="193" y="'+(155+sa*9)+'" width="54" height="4.5" fill="#2f6fd0"/>';
+    return {svg: topVorm('#fffaf5') + st1 + broekVorm('#3f4a6b', true), benen:true, mouw:'#fffaf5', kort:true};
+  }
+  if(k === 'kd-korteboek') return {svg: topVorm('#ffd166') +
+      '<path d="M210,164 h20 M210,172 h20" stroke="#ff9f3a" stroke-width="5" stroke-linecap="round"/>' +
+      broekVorm('#4fcf9a', false, 182),
+      benen:true, mouw:'#ffd166', kort:true};
+  if(k === 'kd-hoodie')  return {svg:
+      '<path d="M193,150 L247,150 L249,196 L191,196 Z" fill="#8e94a3"/>'+
+      '<path d="M202,148 q18,16 36,0 q-4,-10 -18,-10 q-14,0 -18,10 Z" fill="#767c8a"/>'+
+      '<path d="M206,174 h28 v16 h-28 Z" fill="#767c8a"/>'+
+      '<path d="M212,148 q-2,12 -2,18 M228,148 q2,12 2,18" stroke="#fffaf5" stroke-width="3" fill="none"/>'+
+      broekVorm('#3f4a6b', true), benen:true, mouw:'#8e94a3'};
+  if(k === 'kd-overall') return {svg:
+      topVorm('#fffaf5') +
+      '<path d="M198,164 L242,164 L246,224 L194,224 Z" fill="#5b7fd4"/>'+
+      '<rect x="200" y="152" width="8" height="18" rx="3" fill="#5b7fd4"/>'+
+      '<rect x="232" y="152" width="8" height="18" rx="3" fill="#5b7fd4"/>'+
+      '<rect x="208" y="180" width="24" height="18" rx="3" fill="#4668b8"/>'+
+      '<path d="M198,170 h44" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="4 3"/>'+
+      '<rect x="218" y="164" width="4" height="60" fill="#4668b8"/>', benen:true, mouw:'#fffaf5', kort:true};
+  if(k === 'kd-tennis')  return {svg:
+      '<path d="M195,150 L245,150 L247,192 L193,192 Z" fill="#fffaf5" stroke="#cfd8e4" stroke-width="2"/>'+
+      '<path d="M206,150 L220,170 L234,150 L239,152 L222,178 h-4 L201,152 Z" fill="#4fcf9a"/>'+
+      '<path d="M192,182 L248,182 L254,214 L186,214 Z" fill="#fffaf5" stroke="#cfd8e4" stroke-width="2"/>'+
+      '<rect x="193" y="180" width="54" height="7" rx="3" fill="#4fcf9a"/>'+
+      '<g stroke="#dfe7f0" stroke-width="3"><path d="M202,188 L198,214 M214,188 L212,214 M228,188 L230,214 M240,188 L244,214"/></g>',
+      benen:true, mouw:'#fffaf5', kort:true};
+  if(k === 'kd-basket')  return {svg:
+      '<path d="M199,150 L241,150 L247,192 L193,192 Z" fill="#ff9f3a"/>'+
+      '<path d="M199,150 q10,10 21,10 q11,0 21,-10 L241,160 q-10,8 -21,8 q-11,0 -21,-8 Z" fill="#fffaf5"/>'+
+      '<text x="220" y="184" font-family="Fredoka, sans-serif" font-size="20" font-weight="700" fill="#fffaf5" text-anchor="middle">9</text>'+
+      broekVorm('#ff9f3a', false, 184) +
+      '<path d="M196,196 h48" stroke="#fffaf5" stroke-width="3"/>', benen:true};
+  if(k === 'kd-skipak')  return {svg:
+      '<path d="M192,148 L248,148 L252,226 L188,226 Z" fill="#e63946"/>'+
+      '<path d="M192,180 L248,180 L249,194 L191,194 Z" fill="#fffaf5"/>'+
+      '<path d="M220,148 v78" stroke="#c9323f" stroke-width="3"/>'+
+      '<rect x="206" y="196" width="28" height="12" rx="4" fill="#c9323f"/>'+
+      '<path d="M200,152 q20,-8 40,0 q-20,8 -40,0 Z" fill="#ffd166"/>', benen:true, mouw:'#e63946'};
+  if(k === 'kd-regenboogtrui'){
+    var rt = '', rkl = ['#e63946','#ff9f3a','#ffd166','#4fcf9a','#5bb8f5','#9b7ede'];
+    for(var rb=0;rb<6;rb++) rt += '<rect x="193" y="'+(152+rb*7)+'" width="54" height="7" fill="'+rkl[rb]+'"/>';
+    return {svg: topVorm('#fffaf5') + rt + broekVorm('#3f4a6b', true), benen:true, mouw:'#9b7ede'};
+  }
+  if(k === 'kd-cowboy')  return {svg: topVorm('#f0b878') +
+      '<path d="M206,150 L220,170 L234,150 L240,150 L222,178 h-4 L200,150 Z" fill="#fffaf5"/>'+
+      '<path d="M193,150 L203,150 L201,192 L193,192 Z" fill="#8c6242"/>'+
+      '<path d="M247,150 L237,150 L239,192 L247,192 Z" fill="#8c6242"/>'+
+      broekVorm('#5b7fd4', true) +
+      '<rect x="194" y="182" width="52" height="9" rx="3" fill="#6b4a2e"/>'+
+      '<rect x="214" y="181" width="12" height="11" rx="3" fill="#ffd166"/>', benen:true, mouw:'#f0b878'};
+  if(k === 'kd-politie') return {svg: topVorm('#2f3f7a') +
+      '<path d="M206,150 L220,168 L234,150 L238,154 L222,176 h-4 L202,154 Z" fill="#26325f"/>'+
+      '<path d="M206,160 l6,-5 l5,8 l-5,5 Z" fill="#ffd166"/>'+
+      '<rect x="194" y="182" width="52" height="9" rx="3" fill="#1b2345"/>'+
+      '<rect x="214" y="181" width="12" height="11" rx="3" fill="#c9cdd6"/>'+
+      broekVorm('#2f3f7a', true) +
+      '<path d="M202,196 v44 M238,196 v44" stroke="#ffd166" stroke-width="3"/>', benen:true, mouw:'#2f3f7a'};
+  if(k === 'kd-clown')   return {svg:
+      '<path d="M192,150 L248,150 L252,226 L188,226 Z" fill="#fffaf5"/>'+
+      '<path d="M192,150 L220,150 L222,226 L188,226 Z" fill="#5bb8f5"/>'+
+      '<path d="M220,150 L248,150 L252,226 L222,226 Z" fill="#e63946"/>'+
+      '<circle cx="210" cy="172" r="7" fill="#ffd166"/><circle cx="232" cy="194" r="7" fill="#4fcf9a"/>'+
+      '<circle cx="208" cy="208" r="6" fill="#9b7ede"/>'+
+      '<path d="M200,150 q20,14 40,0 q-6,12 -20,12 q-14,0 -20,-12 Z" fill="#ffd166"/>', benen:true, mouw:'#4fcf9a'};
+  if(k === 'kd-kat')     return {svg:
+      '<path d="M192,148 L248,148 L250,226 L190,226 Z" fill="#9b93ab"/>'+
+      '<ellipse cx="220" cy="196" rx="18" ry="22" fill="#d8d2e0"/>'+
+      '<circle cx="212" cy="166" r="3.4" fill="#3b3350"/><circle cx="228" cy="166" r="3.4" fill="#3b3350"/>'+
+      '<path d="M220,174 l5,5 h-10 Z" fill="#e07a9a"/>'+
+      '<g stroke="#6d6485" stroke-width="2"><path d="M206,178 L192,174 M206,183 L192,187 M234,178 L248,174 M234,183 L248,187"/></g>'+
+      '<path d="M250,200 q18,6 14,26" stroke="#9b93ab" stroke-width="10" fill="none" stroke-linecap="round"/>',
+      benen:true, mouw:'#9b93ab'};
+  if(k === 'kd-tutu')    return {svg:
+      '<path d="M198,148 L242,148 L244,190 L196,190 Z" fill="#ff9ec7"/>'+
+      '<path d="M186,188 q34,-10 68,0 q6,18 -34,22 q-40,-4 -34,-22 Z" fill="#ffd0e4"/>'+
+      '<path d="M190,194 q30,-8 60,0 q2,10 -30,13 q-32,-3 -30,-13 Z" fill="#ffe3ef"/>'+
+      '<rect x="196" y="186" width="48" height="7" rx="3" fill="#ff7aa8"/>', benen:true, band:'#ff9ec7'};
+  if(k === 'kd-rokentop') return {svg: topVorm('#ffd166') +
+      '<circle cx="220" cy="168" r="8" fill="#fffaf5"/>'+
+      '<path d="M194,186 L246,186 L254,220 L186,220 Z" fill="#9b7ede"/>'+
+      '<g stroke="#b79ae8" stroke-width="3"><path d="M206,186 L202,220 M220,186 v34 M234,186 L238,220"/></g>',
+      benen:true, mouw:'#ffd166', kort:true};
   /* jurken */
   var kleur = JURK[k] || JURK['kd-jurkroze'], deco = '', breed = 60;
   if(k === 'kd-stip')    deco = '<circle cx="208" cy="188" r="5" fill="#fff"/><circle cx="232" cy="200" r="5" fill="#fff"/><circle cx="220" cy="174" r="5" fill="#fff"/><circle cx="210" cy="214" r="5" fill="#fff"/><circle cx="234" cy="176" r="5" fill="#fff"/>';
   if(k === 'kd-hartjes') deco = hart(208,186,0.8,'#ff5f9b')+hart(232,200,0.8,'#ff5f9b')+hart(220,172,0.7,'#ff5f9b')+hart(212,214,0.7,'#ff5f9b');
   if(k === 'kd-sterren') deco = ster(206,186,6,'#fff6c9')+ster(232,200,5,'#fff6c9')+ster(218,172,4.5,'#fff6c9');
   if(k === 'kd-jurkgeel')deco = '<circle cx="208" cy="192" r="4" fill="#fff6d9"/><circle cx="231" cy="205" r="4" fill="#fff6d9"/><circle cx="220" cy="178" r="4" fill="#fff6d9"/>';
+  if(k === 'kd-zomerjurk') deco = bloemetje(208,184,'#ff7aa8')+bloemetje(232,198,'#9b7ede')+bloemetje(218,212,'#4fcf9a')+bloemetje(228,170,'#ffd166');
+  if(k === 'kd-bloemjurk') deco = bloemetje(206,176,'#ff7aa8')+bloemetje(230,186,'#ffd166')+bloemetje(214,200,'#9b7ede')+
+    bloemetje(236,208,'#4fcf9a')+bloemetje(204,214,'#5bb8f5')+bloemetje(222,164,'#ff9f5a');
+  if(k === 'kd-streepjurk'){
+    deco = '';
+    for(var sj=0;sj<9;sj++){ var jy = 152 + sj*8, js = (jy-150)*0.0789;
+      deco += '<rect x="'+(196-js).toFixed(1)+'" y="'+jy+'" width="'+(48+js*2).toFixed(1)+'" height="4" fill="#ff7aa8"/>'; }
+  }
+  if(k === 'kd-jeansjurk') deco = '<path d="M198,166 h44" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="4 3"/>'+
+    '<rect x="206" y="182" width="12" height="14" rx="2" fill="#5878b8"/><rect x="224" y="182" width="12" height="14" rx="2" fill="#5878b8"/>'+
+    '<path d="M196,150 L244,150 L245,160 L195,160 Z" fill="#5878b8"/>';
+  if(k === 'kd-vlinderjurk') deco = vlindertje2(208,182,'#ff7aa8')+vlindertje2(233,198,'#9b7ede')+vlindertje2(218,212,'#ffd166');
+  if(k === 'kd-feestjurk'){
+    breed = 68;
+    deco = ster(206,178,6,'#fff6c9')+ster(232,192,5,'#fff6c9')+ster(218,206,5.5,'#fff6c9')+ster(224,166,4,'#fff6c9')+
+           ster(200,204,4,'#fff6c9')+'<rect x="196" y="180" width="48" height="7" rx="3" fill="#ffd94d"/>';
+  }
+  if(k === 'kd-ijsjurk'){
+    breed = 68;
+    deco = vlokje(206,180)+vlokje(232,196)+vlokje(218,212)+vlokje(226,166)+
+           '<path d="M190,224 L250,224 L253,234 Q220,242 187,234 Z" fill="#9ddcff"/>';
+  }
+  if(k === 'kd-baljurk'){
+    breed = 82;
+    deco = '<path d="M179,214 L261,214 L265,230 Q220,240 175,230 Z" fill="#ffb3d1"/>'+
+           '<rect x="196" y="176" width="48" height="8" rx="4" fill="#ff7aa8"/>'+
+           hart(220,180,0.8,'#ffe3ef')+ster(204,198,5,'#fffaf5')+ster(238,204,5,'#fffaf5');
+  }
   if(k === 'kd-regenboog'){
     var rk = ['#ff7aa8','#ff9f5a','#ffd166','#4fcf9a','#5bb8f5','#9b7ede'], hg = 76/6;
     deco = '';
@@ -3194,6 +3417,30 @@ function tekenMeisje(st){
   if(st.haar === 'haar-vlecht') s += '<ellipse cx="220" cy="118" rx="38" ry="44" fill="'+hk+'"/>';
   if(st.haar === 'haar-staart') s += '<ellipse cx="220" cy="116" rx="37" ry="42" fill="'+hk+'"/>';
   if(st.haar === 'haar-knot')   s += '<ellipse cx="220" cy="114" rx="36" ry="38" fill="'+hk+'"/><circle cx="220" cy="66" r="17" fill="'+hk+'"/>';
+  if(st.haar === 'haar-bob')    s += '<path d="M180,118 q0,-50 40,-50 q40,0 40,50 q0,16 -4,26 l-14,-4 q4,-12 4,-24 q-13,8 -26,8 q-13,0 -26,-8 q0,12 4,24 l-14,4 q-4,-10 -4,-26 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-golf')   s += '<path d="M174,126 q0,-58 46,-58 q46,0 46,58 q0,22 -4,38 q-12,-4 -10,-16 q-10,14 -22,8 q10,-20 8,-44 q-18,8 -36,0 q-2,24 8,44 q-12,6 -22,-8 q2,12 -10,16 q-4,-16 -4,-38 Z" fill="'+hk+'"/>'+
+    '<path d="M176,160 q10,18 2,30 q-12,-6 -12,-18 q0,-8 10,-12 Z" fill="'+hk+'"/>'+
+    '<path d="M264,160 q-10,18 -2,30 q12,-6 12,-18 q0,-8 -10,-12 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-pony')   s += '<ellipse cx="220" cy="132" rx="41" ry="58" fill="'+hk+'"/>';
+  if(st.haar === 'haar-zijstaart') s += '<ellipse cx="220" cy="116" rx="37" ry="42" fill="'+hk+'"/>'+
+    '<path d="M254,96 q28,14 26,44 q-2,24 -18,32" stroke="'+hk+'" stroke-width="20" fill="none" stroke-linecap="round"/>'+
+    '<path d="M256,108 q18,12 16,34" stroke="rgba(255,255,255,.16)" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  if(st.haar === 'haar-dubbelknot') s += '<ellipse cx="220" cy="114" rx="36" ry="38" fill="'+hk+'"/>'+
+    '<circle cx="190" cy="68" r="16" fill="'+hk+'"/><circle cx="250" cy="68" r="16" fill="'+hk+'"/>';
+  if(st.haar === 'haar-afro')   s += '<circle cx="220" cy="100" r="47" fill="'+hk+'"/>'+
+    '<circle cx="190" cy="78" r="18" fill="'+hk+'"/><circle cx="250" cy="78" r="18" fill="'+hk+'"/>'+
+    '<circle cx="220" cy="62" r="20" fill="'+hk+'"/>';
+  if(st.haar === 'haar-vlechtjes') s += '<ellipse cx="220" cy="112" rx="38" ry="40" fill="'+hk+'"/>'+
+    '<path d="M184,120 q-10,30 -6,56 M197,130 q-7,32 -3,54 M243,130 q7,32 3,54 M256,120 q10,30 6,56" stroke="'+hk+'" stroke-width="13" fill="none" stroke-linecap="round"/>'+
+    '<g stroke="rgba(0,0,0,.12)" stroke-width="3"><path d="M180,136 h8 M179,152 h8 M178,168 h9 M253,136 h8 M253,152 h8 M253,168 h9"/></g>'+
+    '<circle cx="183" cy="176" r="4.5" fill="#ffd166"/><circle cx="195" cy="182" r="4.5" fill="#ff7aa8"/>'+
+    '<circle cx="245" cy="182" r="4.5" fill="#ff7aa8"/><circle cx="257" cy="176" r="4.5" fill="#ffd166"/>';
+  if(st.haar === 'haar-krans')  s += '<ellipse cx="220" cy="126" rx="40" ry="50" fill="'+hk+'"/>';
+  if(st.haar === 'haar-kuif' || st.haar === 'haar-golfkort')
+    s += '<ellipse cx="220" cy="106" rx="34" ry="34" fill="'+hk+'"/>';
+  if(st.haar === 'haar-punk')
+    s += '<path d="M190,112 q-2,-28 14,-36 q-4,18 0,36 Z" fill="'+hk+'" opacity=".55"/>'+
+         '<path d="M250,112 q2,-28 -14,-36 q4,18 0,36 Z" fill="'+hk+'" opacity=".55"/>';
   if(st.haar === 'haar-hoog')   s += '<ellipse cx="220" cy="112" rx="36" ry="36" fill="'+hk+'"/>'+
     '<path d="M248,84 q30,8 32,38 q2,26 -14,38" stroke="'+hk+'" stroke-width="19" fill="none" stroke-linecap="round"/>'+
     '<path d="M250,96 q20,10 20,34" stroke="rgba(255,255,255,.18)" stroke-width="6" fill="none" stroke-linecap="round"/>';
@@ -3281,6 +3528,34 @@ function tekenMeisje(st){
          '<circle cx="188" cy="183" r="5" fill="#ff7aa8"/><circle cx="252" cy="183" r="5" fill="#ff7aa8"/>';
   }
   if(st.haar === 'haar-knot') s += '<circle cx="220" cy="66" r="17" fill="'+hk+'"/><path d="M203,70 q17,-12 34,0" stroke="#ff7aa8" stroke-width="5" fill="none"/>';
+  if(st.haar === 'haar-dubbelknot') s += '<circle cx="190" cy="68" r="16" fill="'+hk+'"/><circle cx="250" cy="68" r="16" fill="'+hk+'"/>'+
+    '<path d="M176,72 q14,-10 28,0" stroke="#ff7aa8" stroke-width="4" fill="none"/>'+
+    '<path d="M236,72 q14,-10 28,0" stroke="#ff7aa8" stroke-width="4" fill="none"/>';
+  if(st.haar === 'haar-bob') s += '<path d="M188,88 q14,-14 32,-14 q18,0 32,14 q-16,-6 -32,-6 q-16,0 -32,6 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-pony') s += '<path d="M187,96 q8,-22 33,-22 q25,0 33,22 q-33,-10 -66,0 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-golf') s += '<path d="M190,92 q12,-18 30,-18 q18,0 30,18 q-16,-8 -30,-6 q-14,-2 -30,6 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-zijstaart') s += '<path d="M189,100 q6,-26 31,-26 q22,0 29,18 q-30,-6 -60,8 Z" fill="'+hk+'"/>'+
+    '<circle cx="252" cy="96" r="6" fill="#ff7aa8"/>';
+  if(st.haar === 'haar-afro') s += '<circle cx="196" cy="86" r="15" fill="'+hk+'"/><circle cx="244" cy="86" r="15" fill="'+hk+'"/>'+
+    '<circle cx="220" cy="76" r="16" fill="'+hk+'"/>';
+  if(st.haar === 'haar-krans') s += '<path d="M186,98 q12,-24 34,-24 q22,0 34,24 q-34,-10 -68,0 Z" fill="'+hk+'"/>'+
+    '<path d="M184,94 q36,-26 72,0" stroke="'+hk+'" stroke-width="16" fill="none" stroke-linecap="round"/>'+
+    '<g stroke="rgba(0,0,0,.14)" stroke-width="3" fill="none">'+
+    '<path d="M194,84 q6,8 0,14 M208,76 q6,8 0,14 M222,73 q6,8 0,14 M236,76 q6,8 0,14 M248,84 q6,8 0,14"/></g>'+
+    bloemetje(196,86,'#ff7aa8')+bloemetje(244,86,'#ffd166')+bloemetje(220,72,'#9b7ede');
+  if(st.haar === 'haar-vlechtjes') s += '<path d="M188,98 q10,-24 32,-24 q22,0 32,24 q-32,-12 -64,0 Z" fill="'+hk+'"/>'+
+    '<g stroke="rgba(255,255,255,.16)" stroke-width="3"><path d="M200,96 q4,-14 10,-18 M220,92 v-18 M240,96 q-4,-14 -10,-18"/></g>';
+  if(st.haar === 'haar-kuif') s += '<path d="M188,104 q0,-30 32,-30 q20,0 27,12 q-16,-30 -34,-28 q-22,2 -16,24 q-8,8 -9,22 Z" fill="'+hk+'"/>'+
+    '<path d="M197,82 q-6,-28 20,-32 q26,-4 34,22 q-6,-16 -26,-14 q-22,2 -16,26 Z" fill="'+hk+'"/>'+
+    '<path d="M204,72 q6,-18 24,-18 q14,0 18,10" stroke="rgba(255,255,255,.22)" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  if(st.haar === 'haar-punk') s += '<path d="M207,98 q0,-16 13,-18 q13,2 13,18 q-13,-6 -26,0 Z" fill="'+hk+'"/>'+
+    '<path d="M202,86 L198,56 L212,76 Z" fill="'+hk+'"/>'+
+    '<path d="M212,80 L212,44 L224,74 Z" fill="'+hk+'"/>'+
+    '<path d="M228,80 L232,44 L236,80 Z" fill="'+hk+'"/>'+
+    '<path d="M238,86 L246,58 L244,88 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-golfkort') s += '<path d="M186,106 q2,-32 34,-32 q32,0 34,32 q-8,-6 -12,-14 q-6,10 -14,2 q-6,10 -16,2 q-8,10 -14,0 q-4,8 -12,10 Z" fill="'+hk+'"/>'+
+    '<path d="M186,106 q-6,10 -2,20 q10,-6 10,-18 Z" fill="'+hk+'"/>'+
+    '<path d="M254,106 q6,10 2,20 q-10,-6 -10,-18 Z" fill="'+hk+'"/>';
 
   /* --- gezicht --- */
   if(st.gezicht === 'gz-bril')    s += '<circle cx="209" cy="109" r="11" fill="none" stroke="#6d6485" stroke-width="3"/><circle cx="231" cy="109" r="11" fill="none" stroke="#6d6485" stroke-width="3"/><path d="M220,108 L220,110" stroke="#6d6485" stroke-width="3"/>';
@@ -3394,26 +3669,33 @@ function spulPlaats(st, id){
   var v = p[id];
   return {x: (v && v.x) || 0, y: (v && v.y) || 0};
 }
-/* Alle spullen van deze plek, elk in een eigen groep. Wat lager staat, staat vooraan. */
+/* Alle spullen van deze plek, elk in een eigen groep, plus het figuurtje en het
+   huisdier: die zijn even goed te verslepen. Wat lager staat, staat vooraan. */
 function spullenGroepen(st){
   var plek = st.plek || 'pl-kamer', mijn = st.spullen || [], lijst = [];
   KAMER.forEach(function(i){
     if(i.cat !== 'spullen' || i.pl !== plek) return;
     if(mijn.indexOf(i.id) === -1) return;
     var pl = spulPlaats(st, i.id);
-    lijst.push({id:i.id, x:pl.x, y:pl.y});
+    lijst.push({id:i.id, x:pl.x, y:pl.y, svg:spulSvg(st, i.id)});
   });
+  var dier = huisdier(st);
+  if(dier){
+    var pd = spulPlaats(st, '__dier');
+    lijst.push({id:'__dier', x:pd.x, y:pd.y, svg:dier});
+  }
+  var pi = spulPlaats(st, '__ik');
+  lijst.push({id:'__ik', x:pi.x, y:pi.y,
+              svg:'<g transform="translate(40,0)">' + tekenMeisje(st) + '</g>'});
   lijst.sort(function(a,b){ return a.y - b.y; });
   return lijst.map(function(g){
     return '<g class="spul" data-spul="' + g.id + '" transform="translate(' + g.x + ',' + g.y + ')">' +
-      spulSvg(st, g.id) + '</g>';
+      g.svg + '</g>';
   }).join('');
 }
 function tekenScene(st){
   return '<svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decor met figuurtje">'
-       + achtergrond(st) + spullenGroepen(st)
-       + '<g transform="translate(40,0)">' + tekenMeisje(st) + '</g>'
-       + huisdier(st) + '</svg>';
+       + achtergrond(st) + spullenGroepen(st) + '</svg>';
 }
 /* ---------- 5b. SPULLEN PER PLEK ---------- */
 function vlindertje(x, y, k1, k2, sc){
@@ -4455,7 +4737,7 @@ var S = {
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
   eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true, tempo:{}, eigenTekst:[], gezien:[], plaats:{},
-  look:{}, opdracht:{d:'',modi:[],gedaan:[],bonus:false}, modusgebruik:{}, dagster:{},
+  look:{}, opdracht:{d:'',modi:[],gedaan:[],bonus:false}, modusgebruik:{}, dagster:{}, klankbak:{}, raceTijd:60,
   draagt:{figuur:'fg-meisje', huid:'sk-1', haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze',
           schoenen:'sc-geen', hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen',
           huisdier:'hu-geen', plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
@@ -4496,6 +4778,8 @@ function verhuizen(){
   if(!S.opdracht) S.opdracht = {d:'', modi:[], gedaan:[], bonus:false};
   if(!S.modusgebruik) S.modusgebruik = {};
   if(!S.dagster) S.dagster = {};
+  if(!S.klankbak) S.klankbak = {};
+  if(!S.raceTijd) S.raceTijd = 60;
   if(S.zoemhulp === undefined) S.zoemhulp = true;
   /* eenmalig: de b is erbij gekomen */
   if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
@@ -4623,6 +4907,12 @@ function tekenHome(){
   var g = S.dagen[vandaagStr()] || 0;
   document.getElementById('doeltekst').textContent = Math.min(g, S.doel) + '/' + S.doel;
   document.getElementById('doelbalk').style.width = Math.min(100, g/S.doel*100) + '%';
+  var rt = S.raceTijd === 60 ? '1 minuut' : S.raceTijd === 120 ? '2 minuten' :
+           S.raceTijd === 90 ? '1,5 minuut' : S.raceTijd === 180 ? '3 minuten' : S.raceTijd + ' seconden';
+  var kk = document.querySelector('.spelkaart[data-modus="klank"] small');
+  if(kk) kk.textContent = 'Zoveel mogelijk klanken zeggen in ' + rt + '.';
+  var rk = document.querySelector('.spelkaart[data-modus="race"] small');
+  if(rk) rk.textContent = 'Hoeveel woorden lees je in ' + rt + '?';
   tekenOpdracht();
   sterrenTonen();
 }
@@ -4634,6 +4924,7 @@ function tekenHome(){
 var MODI = [
   {id:'flits',  nm:'Flitswoorden', ico:'⚡'},
   {id:'tempo',  nm:'Tempolezen',   ico:'⏱️'},
+  {id:'klank',  nm:'Klankenrace',  ico:'🔡'},
   {id:'zoem',   nm:'Zoemend',      ico:'🫧'},
   {id:'paar',   nm:'Letterparen',  ico:'🔤'},
   {id:'race',   nm:'Woordenrace',  ico:'🏁'},
@@ -4646,6 +4937,7 @@ function modusKan(id){
   if(id === 'paar')  return actievParen().length > 0;
   if(id === 'tempo'){ var n = 0; [1,2,3,4,'eigen'].forEach(function(x){ n += teksenVan(x).length; }); return n > 0; }
   if(id === 'zin')   return zinnenPoel().length > 0;
+  if(id === 'klank') return klankPoel().length >= 4;
   if(id === 'zoem' || id === 'hardop') return zoemPoel().length >= 4;
   return woordenPoel().length >= 4;
 }
@@ -4816,8 +5108,136 @@ function husselen(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.f
 
 /* ---------- 10. SPEL ---------- */
 var sp = null;
+/* ---------- KLANKENRACE ----------
+   Alleen de losse klanken, zo veel mogelijk in één minuut hardop zeggen.
+   Geen plaatjes om aan te tikken en geen stem die voorzegt: de browser zou
+   de letter*naam* zeggen ("em") in plaats van de kl*ank* ("mmm"), en dat is
+   precies het spellen dat we willen afleren. Gaat een klank niet, dan
+   verschijnt een ankerwoord mét tekening, zodat ze de klank aan iets vastknoopt. */
+function klankPoel(){
+  var uit = [];
+  KLANK_VOLGORDE.forEach(function(k){ if(S.kennis.indexOf(k) !== -1) uit.push(k); });
+  S.kennis.forEach(function(k){ if(uit.indexOf(k) === -1) uit.push(k); });
+  return uit;
+}
+function klankGewicht(k){
+  var b = S.klankbak[k] || {f:0, g:0};
+  var w = 1 + b.f * 2.2;
+  if(b.g >= 3) w *= 0.4;
+  return w;
+}
+function klankTrekken(poel, n){
+  var uit = [], laatst = '';
+  for(var i=0;i<n;i++){
+    var tot = 0, kans = [];
+    for(var j=0;j<poel.length;j++){
+      var w = poel[j] === laatst ? 0.01 : klankGewicht(poel[j]);
+      tot += w; kans.push(tot);
+    }
+    var r = Math.random() * tot, p = 0;
+    while(p < kans.length - 1 && kans[p] < r) p++;
+    uit.push(poel[p]); laatst = poel[p];
+  }
+  return uit;
+}
+/* Een kort woord dat met deze klank begint en waar een tekening bij hoort. */
+function ankerWoord(k){
+  var beste = null;
+  for(var i=0;i<WOORDEN.length;i++){
+    var w = WOORDEN[i];
+    if(!heeftTekening(w.w) || !leesbaar(w.w, S.kennis)) continue;
+    var kl = splitsKlanken(w.w);
+    if(kl[0] !== k) continue;
+    if(!beste || w.w.length < beste.w.length) beste = w;
+  }
+  if(beste) return {woord:beste.w, eerste:true};
+  for(var m=0;m<WOORDEN.length;m++){
+    var v = WOORDEN[m];
+    if(!heeftTekening(v.w) || !leesbaar(v.w, S.kennis)) continue;
+    if(splitsKlanken(v.w).indexOf(k) !== -1) return {woord:v.w, eerste:false};
+  }
+  return null;
+}
+function toonKlank(){
+  var k = sp.lijst[sp.i]; sp.huidig = {w:k};
+  var toneel = document.getElementById('toneelinhoud');
+  toneel.className = 'klankgroot';
+  toneel.innerHTML = S.kleur
+    ? '<span class="k' + (sp.i % 5) + '">' + k + '</span>'
+    : k;
+  sp.vraagStart = Date.now();
+  document.getElementById('vraagtekst').textContent = 'Zeg de klank hardop.';
+  var box = document.getElementById('keuzes');
+  box.className = 'keuzes'; box.innerHTML = '';
+  var g = document.createElement('button');
+  g.className = 'knop groen'; g.textContent = '✅ Gezegd';
+  g.onclick = function(){ klankAntwoord(true, k); };
+  var m = document.createElement('button');
+  m.className = 'knop grijs'; m.textContent = '🔁 Nog niet';
+  m.onclick = function(){ klankAntwoord(false, k); };
+  box.appendChild(g); box.appendChild(m);
+}
+function klankAntwoord(goed, k){
+  if(sp.bezig) return; sp.bezig = true;
+  var tijd = (Date.now() - sp.vraagStart)/1000;
+  sp.tijden.push(tijd);
+  var box = document.getElementById('keuzes');
+  for(var i=0;i<box.children.length;i++) box.children[i].onclick = null;
+  var b = S.klankbak[k] || {f:0, g:0};
+  if(goed){
+    sp.goed++; sp.punten += 4; S.sterren += 4;
+    if(tijd < 3) b.g++;
+    piep('goed'); toonVlag(['⭐','🎉','👏','💛'][Math.floor(Math.random()*4)]);
+    box.children[0].classList.add('goed');
+  } else {
+    sp.fout++; b.f++; b.g = 0;
+    piep('fout');
+    box.children[1].classList.add('fout');
+  }
+  S.klankbak[k] = b;
+  S.stats.goed += goed?1:0; S.stats.fout += goed?0:1;
+  var d = vandaagStr(); S.dagen[d] = (S.dagen[d]||0) + 1;
+  if(S.dagen[d] >= S.doel && S.bonus !== d){
+    S.bonus = d; S.sterren += 25; sp.punten += 25; sp.bonus = true;
+    setTimeout(function(){ toonVlag('🏅'); }, 500);
+  }
+  bewaren();
+  var wacht = 450;
+  if(!goed){
+    var anker = ankerWoord(k);
+    if(anker){
+      var kl = splitsKlanken(anker.woord);
+      var woordHtml = kl.map(function(g2){
+        return g2 === k ? '<b class="klankuit">' + g2 + '</b>' : '<span>' + g2 + '</span>';
+      }).join('');
+      document.getElementById('toneelinhoud').innerHTML =
+        '<div class="ankerkaart">' +
+          '<div class="ankerbeeld">' + woordBeeld(anker.woord, '') + '</div>' +
+          '<div class="ankerwoord">' + woordHtml + '</div>' +
+        '</div>';
+      document.getElementById('toneelinhoud').className = 'ankervak';
+      document.getElementById('vraagtekst').textContent =
+        anker.eerste ? 'Denk aan ' + anker.woord + ' — die begint met deze klank.'
+                     : 'Denk aan ' + anker.woord + ' — daar zit deze klank in.';
+      wacht = 2600;
+    }
+  }
+  setTimeout(function(){
+    if(!sp) return;
+    sp.bezig = false; sp.i++;
+    volgende();
+  }, wacht);
+}
 function startSpel(modus){
   if(modus === 'paar'){ startPaar(); return; }
+  if(modus === 'klank'){
+    var kp = klankPoel();
+    if(kp.length < 4){ melding('Er staan nog te weinig klanken aan.\nVink er een paar bij aan onder ⚙️.'); return; }
+    sp = {modus:'klank', lijst:klankTrekken(kp, Math.max(80, S.raceTijd)), poel:kp, i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now(), rest:S.raceTijd, duur:S.raceTijd};
+    document.getElementById('chip-tijd').style.display = '';
+    document.getElementById('herhaalknop').style.display = 'none';
+    naar('spel'); tikker(); volgende(); return;
+  }
   var poel = (modus === 'zoem' || modus === 'hardop') ? zoemPoel() : woordenPoel();
   if(modus !== 'zin' && poel.length < 4){ melding('Er zijn nog te weinig woorden met deze klanken.\nVink er een paar bij aan onder ⚙️.'); return; }
   if(modus === 'zin'){
@@ -4825,17 +5245,17 @@ function startSpel(modus){
     if(zp.length < 1){ melding('Er zijn nog geen zinnen met deze klanken.\nVink er een paar bij aan onder ⚙️.'); return; }
     sp = {modus:modus, lijst:zp.slice(0, Math.min(8, zp.length)), i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
   } else {
-    var aantal = (modus === 'race') ? 60 : (modus === 'zoem' ? Math.min(8, S.ronde) : S.ronde);
+    var aantal = (modus === 'race') ? Math.max(60, S.raceTijd) : (modus === 'zoem' ? Math.min(8, S.ronde) : S.ronde);
     sp = {modus:modus, lijst:trekken(poel, aantal), poel:poel, i:0, goed:0, fout:0, punten:0, tijden:[], start:Date.now()};
   }
   document.getElementById('chip-tijd').style.display = (modus==='race') ? '' : 'none';
   document.getElementById('herhaalknop').style.display = 'none';
   naar('spel');
-  if(modus === 'race'){ sp.rest = 60; tikker(); }
+  if(modus === 'race'){ sp.rest = S.raceTijd; sp.duur = S.raceTijd; tikker(); }
   volgende();
 }
 function tikker(){
-  if(!sp || sp.modus !== 'race') return;
+  if(!sp || (sp.modus !== 'race' && sp.modus !== 'klank')) return;
   document.getElementById('chip-tijd').textContent = sp.rest;
   if(sp.rest <= 0){ einde(); return; }
   sp.rest--;
@@ -4849,7 +5269,10 @@ function stopSpel(){
 }
 function voortgangTonen(){
   var el = document.getElementById('voortgang');
-  if(sp.modus === 'race') el.style.width = ((60-sp.rest)/60*100)+'%';
+  if(sp.modus === 'race' || sp.modus === 'klank'){
+    var d = sp.duur || 60;
+    el.style.width = ((d-sp.rest)/d*100)+'%';
+  }
   else el.style.width = (sp.i/sp.lijst.length*100)+'%';
   document.getElementById('chip-score').textContent = '⭐ ' + sp.punten;
 }
@@ -4863,12 +5286,14 @@ function leeg(){
 }
 function volgende(){
   if(!sp || sp.klaar) return;
-  if(sp.modus !== 'race' && sp.i >= sp.lijst.length){ einde(); return; }
-  if(sp.modus === 'race' && sp.i >= sp.lijst.length){ sp.i = 0; }
+  var rondloopt = (sp.modus === 'race' || sp.modus === 'klank');
+  if(!rondloopt && sp.i >= sp.lijst.length){ einde(); return; }
+  if(rondloopt && sp.i >= sp.lijst.length){ sp.i = 0; }
   voortgangTonen(); leeg();
   var toneel = document.getElementById('toneelinhoud');
   if(sp.modus === 'zin'){ toonZin(); return; }
   if(sp.modus === 'hardop'){ toonHardop(); return; }
+  if(sp.modus === 'klank'){ toonKlank(); return; }
   if(sp.modus === 'zoem'){ toonZoem(); return; }
   if(sp.modus === 'paar'){ sp.poel = sp.poelen[sp.i]; paarKopTonen(); }
 
@@ -5039,7 +5464,7 @@ function einde(){
     else if(score < 0.55 && S.autoNiveau > 1){ S.autoNiveau--; S.rondes = 0; }
   }
   /* telt deze ronde mee voor het sterretje van vandaag? */
-  var genoeg = (sp.modus === 'race') ? (totaal >= 3) : (totaal >= 4);
+  var genoeg = (sp.modus === 'race' || sp.modus === 'klank') ? (totaal >= 3) : (totaal >= 4);
   if(genoeg && opdrachtGedaan(sp.modus)) sp.dagbonus = true;
   bewaren();
   var ico = score >= 0.9 ? '🏆' : score >= 0.7 ? '🌟' : '💪';
@@ -5049,7 +5474,10 @@ function einde(){
     (sp.bonus ? ' Dagdoel gehaald — 25 bonussterren! 🏅' : '') +
     (sp.dagbonus ? ' Alle drie de sterretjes van vandaag — ' + OPDRACHT_BONUS + ' bonussterren! ⭐' : '');
   var st = [['⭐', sp.punten, 'sterren'], ['✅', sp.goed, 'juist'], ['❌', sp.fout, 'fout'], ['⏱️', gem.toFixed(1)+'s', 'per woord']];
-  if(sp.modus === 'race') st.push(['🏁', sp.goed, 'in 1 min']);
+  var dr = sp.duur || 60;
+  var drTxt = dr === 60 ? '1 min' : dr === 120 ? '2 min' : dr === 90 ? '1,5 min' : dr === 180 ? '3 min' : dr + ' sec';
+  if(sp.modus === 'race') st.push(['🏁', sp.goed, 'in ' + drTxt]);
+  if(sp.modus === 'klank') st.push(['🔡', sp.goed, 'klanken in ' + drTxt]);
   document.getElementById('klaar-stats').innerHTML = st.map(function(x){
     return '<div class="stat"><b>'+x[0]+' '+x[1]+'</b><small>'+x[2]+'</small></div>';
   }).join('');
@@ -5357,6 +5785,7 @@ function tekenOuders(){
   document.getElementById('inp-flits').value = S.flits;
   document.getElementById('flitslabel').textContent = '(' + (S.flits/1000).toFixed(1) + ' s)';
   document.getElementById('inp-ronde').value = S.ronde;
+  document.getElementById('inp-racetijd').value = S.raceTijd;
   document.getElementById('inp-doel').value = S.doel;
   ['geluid','stem','kleur','zoemhulp'].forEach(function(k){
     document.getElementById('sw-'+k).classList.toggle('aan', !!S[k]);
@@ -5411,7 +5840,7 @@ function codeZetten(){
 
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
-  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {};
+  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {}; S.klankbak = {};
   S.bezit = []; S.spullen = []; S.bonus = ''; S.plaats = {}; S.look = {}; S.gezien = [];
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
@@ -5437,6 +5866,7 @@ document.addEventListener('DOMContentLoaded', function(){
     bewaren();
   });
   document.getElementById('inp-ronde').addEventListener('change', function(){ S.ronde = parseInt(this.value,10); bewaren(); });
+  document.getElementById('inp-racetijd').addEventListener('change', function(){ S.raceTijd = parseInt(this.value,10); bewaren(); });
   document.getElementById('inp-doel').addEventListener('change', function(){ S.doel = parseInt(this.value,10); bewaren(); });
   document.body.addEventListener('touchstart', function(){ if(ac && ac.state==='suspended') ac.resume(); }, {once:true, passive:true});
 });
@@ -5819,11 +6249,21 @@ function tekenMoeilijk(){
   }
   lijst.sort(function(a,b){ return b.f - a.f; });
   lijst = lijst.slice(0, 10);
-  el.innerHTML = lijst.length
+  var kl = [];
+  for(var k in S.klankbak){
+    if(S.klankbak.hasOwnProperty(k) && S.klankbak[k].f > 0 && S.klankbak[k].g < 3) kl.push({w:k, f:S.klankbak[k].f});
+  }
+  kl.sort(function(a,b){ return b.f - a.f; });
+  kl = kl.slice(0, 12);
+  el.innerHTML = (lijst.length
     ? '<p class="hint" style="margin-top:14px"><b>Deze woorden gaan nog moeilijk.</b> De app laat ze vanzelf vaker terugkomen; ' +
       'je kan ze ook samen op papier oefenen.</p><div class="moeilijk">' +
       lijst.map(function(x){ return '<b>' + x.w + '</b>'; }).join('') + '</div>'
-    : '';
+    : '') + (kl.length
+    ? '<p class="hint" style="margin-top:14px"><b>Deze klanken gaan nog moeilijk.</b> Uit de klankenrace. Ze komen daar vanzelf ' +
+      'vaker terug, en bij een misser krijgt ze een woordje met een tekening erbij.</p><div class="moeilijk">' +
+      kl.map(function(x){ return '<b>' + x.w + '</b>'; }).join('') + '</div>'
+    : '');
 }
 /* ============================================================
    18. TEMPOLEZEN
@@ -5836,6 +6276,7 @@ var tempoNiveau = 1, tempoHuidig = null, tempoTeller = null, tempoStart0 = 0;
 function alleTeksten(){
   var uit = TEKSTEN.slice();
   (S.eigenTekst || []).forEach(function(t){ uit.push({id:t.id, n:'eigen', t:t.t, r:t.r, eigen:true}); });
+  klankKaarten().forEach(function(t){ uit.push(t); });
   return uit;
 }
 function tekstLeesbaar(t){
@@ -5847,7 +6288,65 @@ function tekstLeesbaar(t){
   return true;
 }
 function teksenVan(niveau){
-  return alleTeksten().filter(function(t){ return t.n === niveau && tekstLeesbaar(t); });
+  if(niveau === 'kaart') return klankKaarten();
+  return TEKSTEN.concat((S.eigenTekst || []).map(function(t){ return {id:t.id, n:'eigen', t:t.t, r:t.r, eigen:true}; }))
+    .filter(function(t){ return t.n === niveau && tekstLeesbaar(t); });
+}
+
+/* ---------- LETTERKAARTEN ----------
+   Een rooster met losse klanken, in één keer hardop doorlezen tegen de klok —
+   de letterkaart van op school. De kaarten worden gemaakt uit de klanken die
+   ze kent, maar wel altijd op dezelfde manier: pas als er een klank bijkomt
+   verandert de kaart. Anders zouden de tijden niet met elkaar te vergelijken zijn. */
+var KLINKERKLANK = {a:1,e:1,i:1,o:1,u:1,aa:1,ee:1,oo:1,uu:1,ie:1,oe:1,eu:1,ui:1,ij:1,ei:1,au:1,ou:1,
+                    aai:1,ooi:1,oei:1,eeuw:1,ieuw:1,uw:1,y:1};
+function kaartHusselen(bron, aantal, zaadje){
+  var uit = [], pot = bron.slice(), z = zaadje;
+  function volgende(){ z = (z * 1103515245 + 12345) % 2147483647; return z; }
+  if(!pot.length) return uit;
+  var laatst = '';
+  for(var i=0;i<aantal;i++){
+    if(!pot.length) pot = bron.slice();
+    var keuze = -1;
+    for(var p=0;p<pot.length;p++){
+      var idx = volgende() % pot.length;
+      if(pot[idx] !== laatst || pot.length === 1){ keuze = idx; break; }
+    }
+    if(keuze === -1) keuze = 0;
+    laatst = pot[keuze];
+    uit.push(laatst);
+    pot.splice(keuze, 1);
+  }
+  return uit;
+}
+function kaartRijen(klanken, aantal, zaadje){
+  var lijst = kaartHusselen(klanken, aantal, zaadje), rijen = [];
+  for(var i=0;i<lijst.length;i+=5) rijen.push(lijst.slice(i, i+5).join(' '));
+  return rijen;
+}
+function klankKaarten(){
+  var kent = KLANK_VOLGORDE.filter(function(k){ return S.kennis.indexOf(k) !== -1; });
+  S.kennis.forEach(function(k){ if(kent.indexOf(k) === -1) kent.push(k); });
+  if(kent.length < 5) return [];
+  var zaadje = zaad(kent.slice().sort().join('')) + 7;
+  var kl = kent.filter(function(k){ return KLINKERKLANK[k]; });
+  var mk = kent.filter(function(k){ return !KLINKERKLANK[k]; });
+  var uit = [];
+  uit.push({id:'kaart-alles', n:'kaart', soort:'kaart', t:'Alle klanken door elkaar',
+            r:kaartRijen(kent, 25, zaadje)});
+  if(kl.length >= 4) uit.push({id:'kaart-klinkers', n:'kaart', soort:'kaart', t:'Klinkers',
+            r:kaartRijen(kl, Math.min(20, Math.max(10, kl.length * 2)), zaadje + 31)});
+  if(mk.length >= 5) uit.push({id:'kaart-medeklinkers', n:'kaart', soort:'kaart', t:'Medeklinkers',
+            r:kaartRijen(mk, Math.min(25, Math.max(10, mk.length * 2)), zaadje + 73)});
+  var lastig = [];
+  for(var k in S.klankbak){
+    if(S.klankbak.hasOwnProperty(k) && S.klankbak[k].f > 0 && S.klankbak[k].g < 3 && kent.indexOf(k) !== -1) lastig.push(k);
+  }
+  if(lastig.length >= 3) uit.push({id:'kaart-lastig', n:'kaart', soort:'kaart', t:'Haar moeilijke klanken',
+            r:kaartRijen(lastig, 20, zaadje + 11)});
+  uit.push({id:'kaart-lang', n:'kaart', soort:'kaart', t:'Lange kaart (40 klanken)',
+            r:kaartRijen(kent, 40, zaadje + 97)});
+  return uit;
 }
 function tekstWoorden(t){
   return t.r.join(' ').split(/\s+/).filter(function(x){ return x.replace(/[^a-zëïé]/gi,'').length; }).length;
@@ -5874,14 +6373,16 @@ function tempoNiveaus(){
   var uit = [];
   [1,2,3,4].forEach(function(n){ if(teksenVan(n).length) uit.push(n); });
   if(teksenVan('rij').length) uit.push('rij');
+  if(teksenVan('kaart').length) uit.push('kaart');
   if(teksenVan('eigen').length) uit.push('eigen');
   return uit.length ? uit : [1];
 }
 function niveauNaam(n){
-  return n === 'eigen' ? 'Van ons' : n === 'rij' ? 'Woordrijtjes' : 'Niveau ' + n;
+  return n === 'eigen' ? 'Van ons' : n === 'rij' ? 'Woordrijtjes' :
+         n === 'kaart' ? 'Letterkaarten' : 'Niveau ' + n;
 }
 function kiesTempoNiveau(n){
-  tempoNiveau = (n === 'eigen' || n === 'rij') ? n : parseInt(n,10);
+  tempoNiveau = (n === 'eigen' || n === 'rij' || n === 'kaart') ? n : parseInt(n,10);
   tekenTempo();
 }
 
@@ -5898,7 +6399,7 @@ function tekenTempo(){
   document.getElementById('tempo-lijst').innerHTML = lijst.map(function(t){
     var b = besteTijd(t.id), keer = tempoTijden(t.id).length;
     return '<button class="tekstkaart" onclick="tekstOpenen(\'' + t.id + '\')">' +
-      '<span class="nr">' + (t.soort === 'rij' ? '🔤' : (b === null ? '📖' : '🏁')) + '</span>' +
+      '<span class="nr">' + (t.soort === 'kaart' ? '🔡' : t.soort === 'rij' ? '🔤' : (b === null ? '📖' : '🏁')) + '</span>' +
       '<span><b>' + t.t + '</b><small>' + tekstWoorden(t) + ' woorden' +
       (keer ? ' · ' + keer + ' keer gelezen' : '') + '</small></span>' +
       (b === null ? '' : '<span class="best">beste<br>' + klokTekst(b) + '</span>') +
@@ -5906,6 +6407,8 @@ function tekenTempo(){
   }).join('');
   document.getElementById('tempo-hint').textContent = !lijst.length
     ? 'Nog geen tekstjes op dit niveau. Vink meer klanken aan onder ⚙️, of plak er zelf een in.'
+    : tempoNiveau === 'kaart'
+      ? 'De letterkaart van op school: lees de klanken hardop, rij per rij, zonder te stoppen. De kaarten worden gemaakt uit de klanken die ze kent en veranderen pas als er eentje bijkomt.'
     : tempoNiveau === 'rij'
       ? 'Lees de woordjes hardop, rij per rij, zo vlot mogelijk. Hier staan ook de kleine woordjes en de doewoorden waar geen plaatje bij past.'
       : 'Lees de tekst hardop aan mama of papa. De klok loopt mee. Dezelfde tekst een paar keer lezen helpt het meest.';
@@ -5925,8 +6428,8 @@ function tekstOpenen(id){
   document.getElementById('tempo-kiezer').style.display = 'none';
   document.getElementById('tempo-lezen').style.display = '';
   var vak = document.getElementById('tempo-tekst');
-  if(t.soort === 'rij'){
-    vak.className = 'tempotekst woordrooster';
+  if(t.soort === 'rij' || t.soort === 'kaart'){
+    vak.className = 'tempotekst woordrooster' + (t.soort === 'kaart' ? ' klankrooster' : '');
     vak.innerHTML = t.r.join(' ').split(/\s+/).filter(function(w){ return w; })
       .map(function(w){ return '<span class="woordcel">' + w + '</span>'; }).join('');
   } else {
