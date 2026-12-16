@@ -96,6 +96,21 @@ body{
 }
 .spelkaart.heeftster{box-shadow:0 0 0 3px #ffd166, var(--schaduw)}
 .spelkaart.gedaanster{box-shadow:0 0 0 3px #7bd8a6, var(--schaduw)}
+.wisseltrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding-left:4px}
+.wisseltrap .wisselwoord:nth-child(1){margin-left:0}
+.wisseltrap .wisselwoord:nth-child(2){margin-left:7%}
+.wisseltrap .wisselwoord:nth-child(3){margin-left:14%}
+.wisseltrap .wisselwoord:nth-child(4){margin-left:21%}
+.wisselwoord{
+  border:0;background:#f6f2f8;border-radius:16px;padding:10px 24px;min-width:56%;text-align:center;
+  font-family:inherit;font-size:clamp(38px,11vw,58px);font-weight:700;color:var(--ink);
+  letter-spacing:2px;line-height:1.15;cursor:pointer;transition:transform .12s, box-shadow .12s
+}
+.wisselwoord:active{transform:scale(.97)}
+.wisselwoord.zoemt{background:#fff6dd;box-shadow:0 0 0 3px #ffd166}
+.wisselwoord .wisselletter{color:#e63946}
+.wisselwoord .zoemwoord{font-size:inherit;justify-content:center}
+.wisselwoord .zoembaan{margin:6px auto 0}
 .klankgroot{
   font-size:clamp(96px,30vw,180px);font-weight:700;line-height:1;text-align:center;
   letter-spacing:2px
@@ -361,6 +376,11 @@ body{
         <span class="dagmerk" id="merk-tempo"></span>
         <span class="bol" style="background:#e4fbef">⏱️</span>
         <span><b>Tempolezen</b><small id="tempo-sub">Lees een tekstje zo vlot mogelijk.</small></span>
+      </button>
+      <button class="spelkaart" onclick="startSpel('wissel')" data-modus="wissel">
+        <span class="dagmerk" id="merk-wissel"></span>
+        <span class="bol" style="background:#fff4e6">🪜</span>
+        <span><b>Wisselrijtjes</b><small>Telkens verandert er één letter — zoals op school.</small></span>
       </button>
       <button class="spelkaart" onclick="startSpel('klank')" data-modus="klank">
         <span class="dagmerk" id="merk-klank"></span>
@@ -1388,6 +1408,54 @@ var KAMER = [
 var CAT_NAMEN = {figuur:'Wie ben jij?', huid:'Huidskleur', haar:'Haar', haarkleur:'Haarkleur', kleren:'Kleren', schoenen:'Schoenen',
                  hoofd:'Op het hoofd', gezicht:'Gezicht', hand:'In de hand', rug:'Op de rug',
                  huisdier:'Huisdier', plek:'Plek', muur:'Muur', vloer:'Vloer', spullen:'Spullen'};
+
+/* ============================================================
+   WISSELRIJTJES
+   Zoals op het blad van de klas: telkens verandert er één letter.
+   Een rijtje is één lange ketting; de app toont hem als trapjes van vier
+   woorden, waarbij het laatste woord van een trapje het eerste van het
+   volgende is — precies zoals in haar schriftje.
+   Een rijtje verschijnt pas als ze alle klanken erin kent.
+   ============================================================ */
+var WISSELRIJ = [
+  {id:'wr-e',   t:'Rijtje met de e',        w:['pet','pen','pek','pel','vel','tel','bel','ben','bek','bes','zes','les','mes']},
+  {id:'wr-o',   t:'Rijtje met de o',        w:['bom','bol','bok','bos','vos','los','mos','mot','mol','mop','kop','top','fop']},
+  {id:'wr-a',   t:'Rijtje met de a',        w:['zak','zal','zag','zat','rat','lat','kat','kam','kan','kap','lap','sap','map']},
+  {id:'wr-ui',  t:'Rijtje met de ui',       w:['kuip','kuit','kuif','kuil','vuil','ruil','buil','buis','buik','buit','ruit','duit','tuit']},
+  {id:'wr-ij1', t:'Rijtje met de ij',       w:['pijp','pijn','fijn','lijn','lijm','lijk','rijk']},
+  {id:'wr-ij2', t:'Nog een rijtje met ij',  w:['zijn','mijn','mijt','bijt','bijl','mijl','pijl']},
+  {id:'wr-bd1', t:'b en d wisselen',  bd:1, w:['bal','dal','dak','bak','bok','dok','dom','bom','bon','ban','dan','dag','zag']},
+  {id:'wr-bd2', t:'b en d: bed en bad',bd:1, w:['bed','bad','bal','dal','dak','dam','dom']},
+  {id:'wr-bd3', t:'b en d met de ui', bd:1, w:['buik','duik','duim','ruim','ruit','buit','buis']},
+  {id:'wr-bd4', t:'Een d op het eind',bd:1, w:['bad','rad','rat','rot','bot','bos','los']},
+  {id:'wr-ie',  t:'Rijtje met de ie',       w:['lief','lieg','lies','liep','riep','piep','diep','dief','dien','dier','mier','vier','bier']},
+  {id:'wr-oe',  t:'Rijtje met de oe',       w:['zoet','zoen','zoef','zoek','boek','koek','doek','doen','doel','doet','moet','voet','roet']},
+  {id:'wr-bd5', t:'b en d met de oe', bd:1, w:['boek','doek','doel','doen','doet','moet','zoet']},
+  {id:'wr-bd6', t:'b en d met de ie', bd:1, w:['bier','dier','dief','lief','liep','riep','piep']},
+  {id:'wr-w',   t:'Rijtje met de w',        w:['wim','wit','wip','wil','ril','gil','kil','kik','kip','kin','zin','win','pin']},
+  {id:'wr-wij', t:'Rijtje met wij',         w:['wijd','wijs','wijk','wijn','mijn','zijn','lijn','lijf','lijm','lijk','rijk','kijk','dijk']},
+
+  /* Zelf bijgemaakt voor de kerstvakantie — allemaal met klanken die ze in
+     december al kent, zodat er elke dag iets nieuws klaarstaat. */
+  {id:'wr-i',   t:'Rijtje met de i',        w:['pit','pil','pin','kin','kip','kil','kik','lik','lip','tip','tik','tin','ton']},
+  {id:'wr-u',   t:'Rijtje met de u',        w:['dun','dus','bus','bos','bot','pot','pit','pil','bil','bal','bak','zak','zal']},
+  {id:'wr-ee1', t:'Rijtje met de ee',       w:['veel','veer','meer','meet','beet','been','teen']},
+  {id:'wr-ee2', t:'Nog een rijtje met ee',  w:['leeg','leek','leer','peer','peen','been','beer']},
+  {id:'wr-oo1', t:'Rijtje met de oo',       w:['boom','boon','boot','poot','pool','kool','koor']},
+  {id:'wr-oo2', t:'Nog een rijtje met oo',  w:['boot','noot','nood','rood','room','roos','roof']},
+  {id:'wr-uu',  t:'Rijtje met de uu',       w:['muur','duur','buur','vuur']},
+  {id:'wr-ij3', t:'Rijtje met vijf en pijl',w:['vijf','vijl','pijl','pijn','mijn','zijn','lijn']},
+  {id:'wr-ui2', t:'Rijtje met muis en buis',w:['muis','buis','luis','luid','luik','ruik','ruil']},
+  {id:'wr-ui3', t:'Rijtje met duim en ruim',w:['duim','ruim','ruik','ruil','vuil','buil','buis']},
+  {id:'wr-v',   t:'Rijtje met de v',        w:['vis','vos','vol','val','vel','bel','bal']},
+  {id:'wr-g',   t:'Rijtje met de g',        w:['gas','gat','gal','gel','gek','gok','bok']},
+  {id:'wr-sz',  t:'Rijtje met de s en z',   w:['zes','les','bes','bel','bal','bak','bok']},
+  {id:'wr-l',   t:'Rijtje met lid en lip',  w:['lid','lip','lap','lat','lot','tot','pot']},
+  {id:'wr-bd7', t:'b en d door elkaar', bd:1, w:['bal','bak','dak','dam','dom','bom','bos','bot','bol','dol','dok','bok','bon']},
+  {id:'wr-bd8', t:'b en d: bad en pad', bd:1, w:['bad','pad','pan','pin','pit','pil','bil']},
+  {id:'wr-bd9', t:'b en d: dek en bek', bd:1, w:['dik','dek','dok','bok','bak','bal','bel']},
+  {id:'wr-aa',  t:'Rijtje met de aa',       w:['taal','maal','maan','maat','laat','laag','vaag']}
+];
 
 /* ============================================================
    WOORDTEKENINGEN
@@ -4737,7 +4805,7 @@ var S = {
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
   eigen:[], bak:{}, paren:['bd','un'], vlag:{}, zoemhulp:true, tempo:{}, eigenTekst:[], gezien:[], plaats:{},
-  look:{}, opdracht:{d:'',modi:[],gedaan:[],bonus:false}, modusgebruik:{}, dagster:{}, klankbak:{}, raceTijd:60,
+  look:{}, opdracht:{d:'',modi:[],gedaan:[],bonus:false}, modusgebruik:{}, dagster:{}, klankbak:{}, raceTijd:60, wisselbak:{},
   draagt:{figuur:'fg-meisje', huid:'sk-1', haar:'haar-lang', haarkleur:'kl-bruin', kleren:'kd-jurkroze',
           schoenen:'sc-geen', hoofd:'hd-geen', gezicht:'gz-geen', hand:'hn-geen', rug:'rg-geen',
           huisdier:'hu-geen', plek:'pl-kamer', muur:'mu-roze', vloer:'vl-hout'}
@@ -4778,8 +4846,9 @@ function verhuizen(){
   if(!S.opdracht) S.opdracht = {d:'', modi:[], gedaan:[], bonus:false};
   if(!S.modusgebruik) S.modusgebruik = {};
   if(!S.dagster) S.dagster = {};
-  if(!S.klankbak) S.klankbak = {};
+  if(!S.klankbak) S.klankbak = {}; S.wisselbak = {};
   if(!S.raceTijd) S.raceTijd = 60;
+  if(!S.wisselbak) S.wisselbak = {};
   if(S.zoemhulp === undefined) S.zoemhulp = true;
   /* eenmalig: de b is erbij gekomen */
   if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
@@ -4925,6 +4994,7 @@ var MODI = [
   {id:'flits',  nm:'Flitswoorden', ico:'⚡'},
   {id:'tempo',  nm:'Tempolezen',   ico:'⏱️'},
   {id:'klank',  nm:'Klankenrace',  ico:'🔡'},
+  {id:'wissel', nm:'Wisselrijtjes', ico:'🪜'},
   {id:'zoem',   nm:'Zoemend',      ico:'🫧'},
   {id:'paar',   nm:'Letterparen',  ico:'🔤'},
   {id:'race',   nm:'Woordenrace',  ico:'🏁'},
@@ -4938,6 +5008,7 @@ function modusKan(id){
   if(id === 'tempo'){ var n = 0; [1,2,3,4,'eigen'].forEach(function(x){ n += teksenVan(x).length; }); return n > 0; }
   if(id === 'zin')   return zinnenPoel().length > 0;
   if(id === 'klank') return klankPoel().length >= 4;
+  if(id === 'wissel') return wisselRijen().length > 0;
   if(id === 'zoem' || id === 'hardop') return zoemPoel().length >= 4;
   return woordenPoel().length >= 4;
 }
@@ -5230,6 +5301,7 @@ function klankAntwoord(goed, k){
 }
 function startSpel(modus){
   if(modus === 'paar'){ startPaar(); return; }
+  if(modus === 'wissel'){ startWissel(); return; }
   if(modus === 'klank'){
     var kp = klankPoel();
     if(kp.length < 4){ melding('Er staan nog te weinig klanken aan.\nVink er een paar bij aan onder ⚙️.'); return; }
@@ -5464,7 +5536,8 @@ function einde(){
     else if(score < 0.55 && S.autoNiveau > 1){ S.autoNiveau--; S.rondes = 0; }
   }
   /* telt deze ronde mee voor het sterretje van vandaag? */
-  var genoeg = (sp.modus === 'race' || sp.modus === 'klank') ? (totaal >= 3) : (totaal >= 4);
+  var genoeg = (sp.modus === 'race' || sp.modus === 'klank') ? (totaal >= 3)
+             : (sp.modus === 'wissel') ? (totaal >= 2) : (totaal >= 4);
   if(genoeg && opdrachtGedaan(sp.modus)) sp.dagbonus = true;
   bewaren();
   var ico = score >= 0.9 ? '🏆' : score >= 0.7 ? '🌟' : '💪';
@@ -5478,6 +5551,7 @@ function einde(){
   var drTxt = dr === 60 ? '1 min' : dr === 120 ? '2 min' : dr === 90 ? '1,5 min' : dr === 180 ? '3 min' : dr + ' sec';
   if(sp.modus === 'race') st.push(['🏁', sp.goed, 'in ' + drTxt]);
   if(sp.modus === 'klank') st.push(['🔡', sp.goed, 'klanken in ' + drTxt]);
+  if(sp.modus === 'wissel') st.push(['🪜', sp.goed * 4, 'woorden gelezen']);
   document.getElementById('klaar-stats').innerHTML = st.map(function(x){
     return '<div class="stat"><b>'+x[0]+' '+x[1]+'</b><small>'+x[2]+'</small></div>';
   }).join('');
@@ -6264,6 +6338,133 @@ function tekenMoeilijk(){
       'vaker terug, en bij een misser krijgt ze een woordje met een tekening erbij.</p><div class="moeilijk">' +
       kl.map(function(x){ return '<b>' + x.w + '</b>'; }).join('') + '</div>'
     : '');
+}
+
+
+/* ---------- WISSELRIJTJES ----------
+   Het blad uit de klas, maar dan op de tablet: trapjes van vier woorden
+   waarbij telkens één letter verandert. Die ene letter staat in kleur, zodat
+   ze ziet wáár de wissel zit in plaats van het woord opnieuw te spellen.
+   Tikken op een woord laat het balletje eroverheen zoemen — zo oefent ze
+   het zingend lezen op precies deze rijtjes. */
+function wisselRijen(){
+  return WISSELRIJ.filter(function(r){
+    for(var i=0;i<r.w.length;i++){ if(!leesbaar(r.w[i], S.kennis)) return false; }
+    return true;
+  });
+}
+function wisselKiezen(){
+  var lijst = wisselRijen();
+  if(!lijst.length) return null;
+  var bdAan = (S.paren || []).indexOf('bd') !== -1;
+  var tot = 0, kans = [];
+  lijst.forEach(function(r){
+    var keer = (S.wisselbak && S.wisselbak[r.id]) || 0;
+    var w = 1 / (1 + keer);                 /* wat ze het minst deed komt eerst */
+    if(r.bd && bdAan) w *= 2.5;             /* b en d extra zolang dat paar aan staat */
+    tot += w; kans.push(tot);
+  });
+  var g = Math.random() * tot, p = 0;
+  while(p < kans.length - 1 && kans[p] < g) p++;
+  return lijst[p];
+}
+/* Welke letterplaatsen verschillen van het vorige woord? */
+function wisselPlek(vorig, woord){
+  var uit = [];
+  if(!vorig || vorig.length !== woord.length) return uit;
+  for(var i=0;i<woord.length;i++) if(vorig[i] !== woord[i]) uit.push(i);
+  return uit;
+}
+function wisselWoordHtml(woord, vorig){
+  var plek = wisselPlek(vorig, woord), uit = '';
+  for(var i=0;i<woord.length;i++){
+    uit += plek.indexOf(i) !== -1
+      ? '<b class="wisselletter">' + woord[i] + '</b>'
+      : '<span>' + woord[i] + '</span>';
+  }
+  return uit;
+}
+function startWissel(){
+  var rij = wisselKiezen();
+  if(!rij){ melding('Er zijn nog geen wisselrijtjes die ze helemaal kan lezen.\nVink wat meer klanken aan onder \u2699\ufe0f.'); return; }
+  if(!S.wisselbak) S.wisselbak = {};
+  S.wisselbak[rij.id] = (S.wisselbak[rij.id] || 0) + 1;
+  sp = {modus:'wissel', rij:rij, blok:0, blokken:(rij.w.length - 1) / 3,
+        i:0, goed:0, fout:0, punten:0, tijden:[], lijst:[], start:Date.now()};
+  document.getElementById('herhaalknop').style.display = 'none';
+  bewaren();
+  naar('spel'); toonWissel();
+}
+function toonWissel(){
+  if(!sp || sp.modus !== 'wissel') return;
+  zoemStop();
+  var rij = sp.rij, van = sp.blok * 3, woorden = rij.w.slice(van, van + 4);
+  var toneel = document.getElementById('toneelinhoud');
+  toneel.className = 'wisseltrap';
+  toneel.innerHTML = woorden.map(function(w, n){
+    var vorig = (van + n) > 0 ? rij.w[van + n - 1] : null;
+    return '<button class="wisselwoord" data-n="' + n + '" data-w="' + w + '">' +
+             wisselWoordHtml(w, vorig) + '</button>';
+  }).join('');
+  [].slice.call(toneel.children).forEach(function(b){
+    b.onclick = function(){ wisselZoemen(b); };
+  });
+  document.getElementById('vraagtekst').textContent =
+    'Lees de vier woorden hardop. Tik op een woord om het samen te zoemen.';
+  var balk = document.getElementById('voortgang');
+  if(balk) balk.style.width = (sp.blok / sp.blokken * 100) + '%';
+  var chip = document.getElementById('chip-tijd');
+  if(chip){ chip.style.display = ''; chip.textContent = (sp.blok + 1) + '/' + sp.blokken; }
+  var box = document.getElementById('keuzes');
+  box.className = 'keuzes'; box.innerHTML = '';
+  var g = document.createElement('button');
+  g.className = 'knop groen';
+  g.textContent = sp.blok + 1 >= sp.blokken ? '\u2705 Klaar' : '\u2705 Gelezen';
+  g.onclick = wisselVerder;
+  box.appendChild(g);
+  sp.vraagStart = Date.now();
+}
+function wisselZoemen(knop){
+  if(!sp || sp.zoemt) return;
+  sp.zoemt = true;
+  var woord = knop.getAttribute('data-w'), was = knop.innerHTML;
+  knop.classList.add('zoemt');
+  knop.innerHTML = '<div class="zoemwoord" id="zoemwoord">' +
+      splitsKlanken(woord).map(function(g){ return '<b>' + g + '</b>'; }).join('') +
+    '</div><div class="zoembaan" id="zoembaan"><i id="zoembal"></i></div>';
+  var aantal = splitsKlanken(woord).length || 3;
+  var duren = [Math.min(4200, Math.max(2400, aantal * 620)), Math.min(2200, Math.max(1300, aantal * 340))];
+  var k = 0;
+  function pas(){
+    if(!sp || sp.modus !== 'wissel'){ return; }
+    if(k >= duren.length){
+      zoemStop(); spreek(woord);
+      setTimeout(function(){
+        if(!sp) return;
+        knop.classList.remove('zoemt'); knop.innerHTML = was; sp.zoemt = false;
+      }, 420);
+      return;
+    }
+    var d = duren[k]; k++;
+    zoemSweep(d, 1, woord, function(){ sp.klok = setTimeout(pas, 380); });
+  }
+  pas();
+}
+function wisselVerder(){
+  if(!sp || sp.modus !== 'wissel') return;
+  zoemStop();
+  sp.tijden.push((Date.now() - sp.vraagStart) / 1000);
+  sp.goed++; sp.punten += 10; S.sterren += 10;
+  var d = vandaagStr(); S.dagen[d] = (S.dagen[d] || 0) + 4;
+  S.stats.goed += 4; S.stats.woorden += 4;
+  if(S.dagen[d] >= S.doel && S.bonus !== d){
+    S.bonus = d; S.sterren += 25; sp.punten += 25; sp.bonus = true;
+    setTimeout(function(){ toonVlag('\U0001f3c5'); }, 400);
+  }
+  piep('goed'); bewaren();
+  sp.blok++;
+  if(sp.blok >= sp.blokken){ einde(); return; }
+  toonWissel();
 }
 /* ============================================================
    18. TEMPOLEZEN
