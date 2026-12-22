@@ -428,7 +428,7 @@ body{
       <button class="spelkaart" onclick="startSpel('klank')" data-modus="klank">
         <span class="dagmerk" id="merk-klank"></span>
         <span class="bol" style="background:#e8f6ee">🔡</span>
-        <span><b>Klankenrace</b><small>Zoveel mogelijk klanken zeggen in 1 minuut.</small></span>
+        <span><b>Klankenrace</b><small id="tegel-klank">Zoveel mogelijk klanken zeggen.</small></span>
       </button>
       <button class="spelkaart" onclick="startSpel('zoem')" data-modus="zoem">
         <span class="dagmerk" id="merk-zoem"></span>
@@ -443,7 +443,7 @@ body{
       <button class="spelkaart" onclick="startSpel('race')" data-modus="race">
         <span class="dagmerk" id="merk-race"></span>
         <span class="bol" style="background:#e4f4ff">⏱️</span>
-        <span><b>Woordenrace</b><small>Hoeveel woorden lees je in 1 minuut?</small></span>
+        <span><b>Woordenrace</b><small id="tegel-race">Hoeveel woorden lees je?</small></span>
       </button>
       <button class="spelkaart" onclick="startSpel('zin')" data-modus="zin">
         <span class="dagmerk" id="merk-zin"></span>
@@ -592,8 +592,9 @@ body{
     <div class="grafiek" id="ouder-grafiek"></div>
     <div style="height:18px"></div>
     <p class="hint"><b>Sterretjes van de dag.</b> Elke dag krijgen drie oefeningen een ⭐ op het startscherm;
-    maakt ze er één af, dan wordt dat een ✅. Alle drie gehaald = 150 bonussterren. De app kiest telkens de drie
-    oefeningen die ze tot nu toe het minst deed, zodat ze niet altijd op dezelfde soort blijft hangen. Hierboven
+    maakt ze er één af, dan wordt dat een ✅. Alle drie gehaald = 150 bonussterren. De app kiest ze uit de vijf
+    oefeningen die ze tot nu toe het minst deed, zodat ze niet altijd op dezelfde soort blijft hangen en het
+    toch elke dag anders is. Hierboven
     staat een ⭐ bij elke dag waarop ze alle drie haalde — in totaal al
     <b id="ouder-sterdagen">0</b> zulke dagen.</p>
   </div>
@@ -646,14 +647,17 @@ body{
 
   <div class="kaart">
     <h3>🔤 Welke klanken kent ze al?</h3>
-    <p class="hint" style="margin:0 0 12px">Vink aan wat in de klas geleerd is. De app gebruikt alleen woorden die volledig uit aangevinkte klanken bestaan — zo groeit hij vanzelf mee.</p>
+    <p class="hint" style="margin:0 0 12px">Vink aan wat in de klas geleerd is. De app gebruikt alleen woorden die
+    volledig uit aangevinkte klanken bestaan — zo groeit hij vanzelf mee. <b>Standaard staan alleen de klanken van
+    het eerste semester aan</b> (a e i o u · ee oo uu ij ui · b d f g k l m n p r s t v z). Zodra je h, j, w, aa, ie,
+    oe, eu, ei of ou aanvinkt, komen er in één klap tientallen woorden bij — kijk maar naar het getal hieronder.</p>
     <div class="klankrooster" id="klankrooster"></div>
     <p class="hint"><b id="aantalwoorden">0</b> woorden en <b id="aantalzinnen">0</b> zinnen zijn nu bruikbaar.</p>
   </div>
 
   <div class="kaart">
     <h3>⚙️ Instellingen</h3>
-    <div class="veld"><span>Naam</span><input type="text" id="inp-naam" maxlength="14" placeholder="Alice"></div>
+    <div class="veld"><span>Naam</span><input type="text" id="inp-naam" maxlength="14" placeholder="naam van je kind"></div>
     <div class="veld"><span>Niveau</span>
       <select id="inp-niveau">
         <option value="auto">Groeit automatisch mee</option>
@@ -675,7 +679,7 @@ body{
         <option value="180">3 minuten</option>
       </select>
     </div>
-    <div class="veld"><span>Woorden per ronde</span>
+    <div class="veld"><span>Woorden per ronde<small style="display:block;color:var(--ink-l);font-size:13px">Zoemend lezen doet er hoogstens 8 — dat gaat traag</small></span>
       <select id="inp-ronde"><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select>
     </div>
     <div class="veld"><span>Geluidjes</span><button class="schakel" id="sw-geluid" onclick="wissel('geluid')"></button></div>
@@ -695,12 +699,28 @@ body{
   </div>
 
   <div class="kaart">
+    <h3>🎯 Wat oefent wat?</h3>
+    <p class="hint" style="margin:0 0 10px">Negen oefeningen, elk met een eigen doel. Ze staan allemaal op het startscherm.</p>
+    <p class="hint" style="margin:0 0 6px">⚡ <b>Flitswoorden</b> — het woord verdwijnt na een tel, dus spellen lukt niet meer. Dit traint het ineens herkennen. De flitstijd zakt vanzelf als het goed gaat.</p>
+    <p class="hint" style="margin:0 0 6px">🫧 <b>Zoemend lezen</b> — een balletje glijdt over de letters terwijl de app meezoemt. Zij rekt de klanken en plakt ze aan elkaar in plaats van ze los te hakken. De tussenstap naar vlot lezen.</p>
+    <p class="hint" style="margin:0 0 6px">🪜 <b>Wisselrijtjes</b> — zoals de bladen van de logopedist: telkens verandert er één letter (bak · bok · bos · bus). Dat traint zingend lezen én het verschil tussen b en d. Tik op een woord om het samen te zoemen.</p>
+    <p class="hint" style="margin:0 0 6px">🔡 <b>Klankenrace</b> — losse klanken, zo veel mogelijk binnen de tijd. Zij zegt de klank hardop en tikt zelf (of jij) dat het gelukt is. Puur voor de snelheid van het klankgeheugen.</p>
+    <p class="hint" style="margin:0 0 6px">🔤 <b>Letterparen</b> — voor letters die op elkaar lijken. Eerst alleen de ene letter, dan alleen de andere, pas daarna door elkaar. Instellen in de kaart hierboven.</p>
+    <p class="hint" style="margin:0 0 6px">⏱️ <b>Tempolezen</b> — hetzelfde tekstje een paar keer na elkaar lezen; de tijd zakt zichtbaar en dat motiveert. Vier tabbladen: per niveau, <b>Woordrijtjes</b>, <b>Letterkaarten</b> (de kaart van op school, gemaakt uit de klanken die ze kent) en <b>Van ons</b> voor je eigen tekstjes.</p>
+    <p class="hint" style="margin:0 0 6px">🏁 <b>Woordenrace</b> — zo veel mogelijk woorden binnen de tijd. Voor het tempo, niet voor nieuwe woorden.</p>
+    <p class="hint" style="margin:0 0 6px">📖 <b>Zinnen lezen</b> — een zin plus een vraagje erover, zodat ze niet alleen leest maar ook begrijpt.</p>
+    <p class="hint" style="margin:0">🗣️ <b>Hardop lezen</b> — zij leest voor aan jou, jij tikt of het lukte. Geen plaatjes nodig, dus hier komen ook woorden zonder prentje voorbij.</p>
+  </div>
+
+  <div class="kaart">
     <h3>🧒 Tips bij traag lezen</h3>
     <p class="hint">Ze spelt elke klank voor ze het woord zegt — dat is heel normaal in december van het eerste leerjaar. De stap naar vlot lezen komt door <b>veel korte beurten</b>: liever 5 à 10 minuten per dag dan één lange sessie. Flitswoorden helpen daar het meest bij: het woord verdwijnt, dus spellen lukt niet meer en ze moet het woord in één keer herkennen. De app maakt de flitstijd vanzelf korter als het goed gaat, en weer langer bij fouten.
     Lukt flitsen nog niet, laat haar dan eerst <b>zoemend lezen</b>: daar glijdt een balletje over de letters en
     rekt ze de klanken aan elkaar in plaats van ze los te hakken — dat is de tussenstap naar vlot lezen.
-    <b>Tempolezen</b> is om hetzelfde tekstje een paar keer na elkaar te lezen: de tijd zakt zichtbaar, en dat
-    motiveert. Laat haar bij "Hardop lezen" echt luidop voorlezen — dat blijft de beste oefening.</p>
+    <b>Wisselrijtjes</b> zijn er net voor het zingend lezen waar de logopedist op hamert, en voor het
+    verschil tussen b en d. <b>Tempolezen</b> is om hetzelfde tekstje een paar keer na elkaar te lezen: de tijd
+    zakt zichtbaar, en dat motiveert. Laat haar bij "Hardop lezen" echt luidop voorlezen — dat blijft de beste
+    oefening. Wat elke oefening precies traint, staat in de kaart hierboven.</p>
   </div>
 
   <div class="kaart">
@@ -708,7 +728,7 @@ body{
     <p class="hint" style="margin:0 0 10px">Werk je via de link, dan blijft alles vanzelf staan bij een update. Ga je naar een
     ander toestel of een nieuw bestand, maak dan hier een bewaarcode: zet hem in een mailtje of notitie,
     en plak hem daar later terug. De code bevat alles: sterren, gekochte kleren en spullen, waar ze die neerzette,
-    de aangevinkte klanken, haar eigen woorden en tekstjes, de instellingen en de statistieken.</p>
+    de aangevinkte klanken, het gekozen figuurtje, haar eigen woorden en tekstjes, de instellingen en de statistieken.</p>
     <div class="rijknoppen">
       <button class="knop grijs klein" onclick="codeMaken()">📋 Bewaarcode maken</button>
       <button class="knop grijs klein" onclick="codeZetten()">↩️ Code terugzetten</button>
@@ -5045,8 +5065,18 @@ function welkomKlaar(){
   S.welkomGedaan = 1;
   bewaren(); naar('home');
 }
+/* "in 1 minuut" klopt niet meer nu de racetijd instelbaar is: zet er
+   telkens de tijd in die onder ⚙️ gekozen is. */
+function tijdInWoorden(s){
+  if(s % 60 === 0){ var m = s/60; return m === 1 ? '1 minuut' : (m === 2 ? '2 minuten' : m + ' minuten'); }
+  if(s === 90) return '1,5 minuut';
+  return s + ' seconden';
+}
 function tekenHome(){
   document.getElementById('podium-svg').innerHTML = scene();
+  var tk = document.getElementById('tegel-klank'), tr = document.getElementById('tegel-race');
+  if(tk) tk.textContent = 'Zoveel mogelijk klanken zeggen in ' + tijdInWoorden(S.raceTijd) + '.';
+  if(tr) tr.textContent = 'Hoeveel woorden lees je in ' + tijdInWoorden(S.raceTijd) + '?';
   document.getElementById('groet').textContent = S.naam ? 'Hallo ' + S.naam + '!' : 'Hallo!';
   document.getElementById('voetnaam').textContent = S.naam;
   document.getElementById('voetniveau').textContent = huidigNiveau();

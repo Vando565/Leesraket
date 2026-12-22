@@ -1,5 +1,5 @@
 /* Leesraket — offline-schil. Bump VERSIE bij elke nieuwe publicatie. */
-var VERSIE = 'leesraket-9';
+var VERSIE = 'leesraket-10';
 var SCHIL = ['./', './index.html', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
