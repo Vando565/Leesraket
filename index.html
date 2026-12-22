@@ -5203,12 +5203,18 @@ function woordenPoel(){
 /* Zoemend lezen, hardop lezen en tempolezen hebben geen plaatje nodig:
    daar hoort een mens het antwoord, dus elk woord mag mee. */
 function zoemPoel(){
-  var poel = woordenPoel().slice(), zien = {};
-  poel.forEach(function(x){ zien[x.w] = 1; });
-  WOORDEN.forEach(function(w){
-    if(!zien[w.w] && leesbaar(w.w, S.kennis)){ zien[w.w] = 1; poel.push(w); }
-  });
-  eigenLijst().forEach(function(x){ if(!x.e && !zien[x.w]) poel.push({w:x.w, e:'', l:0}); });
+  var n = huidigNiveau(), zien = {}, poel = [];
+  function erbij(lijst){
+    lijst.forEach(function(w){ if(!zien[w.w]){ zien[w.w] = 1; poel.push(w); } });
+  }
+  /* woorden van haar eigen niveau, met en zonder plaatje */
+  erbij(woordenOpNiveau(n));
+  /* een handvol van het niveau eronder: herhaling houdt het zoemen vlot */
+  if(n > 1) erbij(husselen(woordenOpNiveau(n-1)).slice(0, 10));
+  /* te weinig? dan pas mogen er woorden van hogerop bij */
+  if(poel.length < 10 && n < 4) erbij(woordenOpNiveau(n+1));
+  if(poel.length < 10) erbij(WOORDEN.filter(function(w){ return leesbaar(w.w, S.kennis); }));
+  eigenLijst().forEach(function(x){ if(!zien[x.w]){ zien[x.w] = 1; poel.push({w:x.w, e:x.e || '', l:0}); } });
   return poel;
 }
 function zinnenPoel(){
@@ -5245,24 +5251,48 @@ function gewicht(woord, pl){
   }
   return g;
 }
+/* De laatste woorden van de vorige rondes, zodat eenzelfde woord niet drie
+   keer in een paar minuten terugkomt. Leeft alleen zolang de app open staat. */
+var laatstGezien = [];
 function trekken(poel, aantal){
-  var pl = paarLetters(), uit = [], vorig = '';
+  var pl = paarLetters(), uit = [], gebruikt = {};
   if(!poel.length) return uit;
+  /* zoveel woorden houden we achter de hand voor er eentje mag terugkomen */
+  var venster = Math.max(1, Math.min(8, Math.floor(poel.length / 2)));
+  var recent = laatstGezien.slice(-venster);
+  /* woorden van de vorige rondes tellen mee: anders begint elke ronde blanco
+     en kan hetzelfde woord toch drie keer in een paar minuten langskomen */
+  laatstGezien.forEach(function(wo){ gebruikt[wo] = (gebruikt[wo] || 0) + 1; });
   for(var n=0; n<aantal; n++){
     var tot = 0, gew = [];
     for(var i=0;i<poel.length;i++){
-      var g = (poel[i].w === vorig) ? 0 : gewicht(poel[i].w, pl);
+      var wo = poel[i].w, g;
+      if(recent.indexOf(wo) !== -1){
+        g = 0;                                  /* net geweest: nu even niet */
+      } else {
+        g = gewicht(wo, pl);
+        var keer = gebruikt[wo] || 0;
+        if(keer) g *= Math.pow(0.06, keer);     /* al gehad deze ronde: veel minder kans */
+      }
       gew.push(g); tot += g;
     }
     var gekozen;
-    if(tot <= 0){ gekozen = poel[Math.floor(Math.random()*poel.length)]; }
-    else {
+    if(tot <= 0){
+      /* zou niet mogen, maar dan toch liefst iets dat niet net geweest is */
+      var vrij = poel.filter(function(x){ return recent.indexOf(x.w) === -1; });
+      var bron = vrij.length ? vrij : poel;
+      gekozen = bron[Math.floor(Math.random() * bron.length)];
+    } else {
       var r = Math.random() * tot, op = 0;
       gekozen = poel[poel.length-1];
       for(var j=0;j<poel.length;j++){ op += gew[j]; if(r <= op){ gekozen = poel[j]; break; } }
     }
-    uit.push(gekozen); vorig = gekozen.w;
+    uit.push(gekozen);
+    gebruikt[gekozen.w] = (gebruikt[gekozen.w] || 0) + 1;
+    recent.push(gekozen.w);
+    if(recent.length > venster) recent.shift();
   }
+  laatstGezien = laatstGezien.concat(uit.map(function(x){ return x.w; })).slice(-30);
   return uit;
 }
 function husselen(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -6851,7 +6881,48 @@ function tekenEigenTeksten(){
 try{
   if('serviceWorker' in navigator && window.isSecureContext){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+
+      /* Een app die op het beginscherm staat mag herladen worden; midden in
+         een oefening of in het woordenboekje niet, want dan is haar werk weg. */
+      function rustig(){
+        var el = document.querySelector('.scr.actief');
+        if(!el) return true;
+        return el.id === 'scr-home' || el.id === 'scr-kamer' || el.id === 'scr-shop';
+      }
+
+      /* Stond er al een versie aan het roer? Zo niet, dan nemen we nu voor het
+         eerst over en valt er niets te vernieuwen. */
+      var hadBeheer = !!navigator.serviceWorker.controller;
+      var klaar = false, wachter = 0;
+      function herladenAlsHetKan(){
+        if(!klaar) return;
+        if(!rustig()) return;
+        clearInterval(wachter);
+        location.reload();
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if(!hadBeheer || klaar) return;
+        klaar = true;
+        herladenAlsHetKan();
+        /* nog bezig? dan wachten we rustig tot ze terug op het beginscherm is */
+        if(klaar) wachter = setInterval(herladenAlsHetKan, 4000);
+      });
+
+      navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(reg){
+        /* Een geïnstalleerde app die dagenlang blijft openstaan doet geen
+           nieuwe navigatie, en zou dus op de oude versie blijven hangen.
+           Daarom kijken we zelf of er een nieuwe versie klaarstaat zodra de
+           app weer in beeld komt — hoogstens één keer per half uur. */
+        var laatst = Date.now();
+        function kijken(){
+          if(document.visibilityState !== 'visible') return;
+          if(Date.now() - laatst < 1800000) return;
+          laatst = Date.now();
+          try{ reg.update(); }catch(e){}
+        }
+        document.addEventListener('visibilitychange', kijken);
+        window.addEventListener('focus', kijken);
+      }).catch(function(){});
     });
   }
 }catch(e){}
