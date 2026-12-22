@@ -1,5 +1,5 @@
 /* Leesraket — offline-schil. Bump VERSIE bij elke nieuwe publicatie. */
-var VERSIE = 'leesraket-6';
+var VERSIE = 'leesraket-7';
 var SCHIL = ['./', './index.html', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
@@ -16,6 +16,9 @@ self.addEventListener('activate', function(e){
 
 self.addEventListener('fetch', function(e){
   if(e.request.method !== 'GET') return;
+  /* alles buiten onze eigen map laten we met rust: de bezoekersteller mag
+     niet in de cache belanden, anders groeit die vol met telverzoeken */
+  if(new URL(e.request.url).origin !== location.origin) return;
   /* de pagina zelf: eerst het netwerk, zodat een update meteen binnenkomt */
   if(e.request.mode === 'navigate'){
     e.respondWith(
