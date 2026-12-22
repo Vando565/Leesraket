@@ -96,6 +96,30 @@ body{
 }
 .spelkaart.heeftster{box-shadow:0 0 0 3px #ffd166, var(--schaduw)}
 .spelkaart.gedaanster{box-shadow:0 0 0 3px #7bd8a6, var(--schaduw)}
+.welkomvak{padding:18px 18px 40px;text-align:center}
+.welkomtitel{font-size:clamp(34px,9vw,46px);margin:18px 0 4px}
+.welkomsub{color:var(--ink-l);font-size:17px;margin:0 0 22px}
+.welkomlabel{font-weight:700;font-size:17px;margin:22px 0 10px;color:var(--ink)}
+.welkomnaam{
+  width:100%;max-width:340px;border:3px solid #efe6ee;border-radius:18px;padding:14px 18px;
+  font-family:inherit;font-size:24px;font-weight:700;text-align:center;color:var(--ink);background:#fff
+}
+.welkomnaam:focus{outline:none;border-color:#9b7ede}
+.welkomkeuze{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.welkomkaart{
+  border:3px solid #efe6ee;background:#fff;border-radius:22px;padding:8px 8px 12px;width:136px;
+  cursor:pointer;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);transition:.15s
+}
+.welkomkaart svg{width:100%;height:auto;display:block}
+.welkomkaart.aan{border-color:#4fcf9a;background:#eafaf2;transform:translateY(-2px)}
+.welkomhuid{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.welkomhuid button{
+  width:46px;height:46px;border-radius:50%;border:3px solid #efe6ee;cursor:pointer;padding:0
+}
+.welkomhuid button.aan{border-color:#4fcf9a;transform:scale(1.12)}
+.welkomstart{margin-top:28px;font-size:21px;padding:16px 42px}
+.welkomstart:disabled{opacity:.45;pointer-events:none}
+.welkomhint{margin-top:14px}
 .wisseltrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding-left:4px}
 .wisseltrap .wisselwoord:nth-child(1){margin-left:0}
 .wisseltrap .wisselwoord:nth-child(2){margin-left:7%}
@@ -352,6 +376,25 @@ body{
 <body>
 <div class="wrap">
 <!-- ====================== START ====================== -->
+<section id="scr-welkom" class="scr">
+  <div class="welkomvak">
+    <h1 class="welkomtitel">🚀 Leesraket</h1>
+    <p class="welkomsub">Voor we beginnen: wie ben jij?</p>
+
+    <label class="welkomlabel" for="inp-welkomnaam">Hoe heet je?</label>
+    <input id="inp-welkomnaam" class="welkomnaam" type="text" maxlength="14" placeholder="typ je naam" autocomplete="off">
+
+    <p class="welkomlabel">Kies je figuurtje</p>
+    <div class="welkomkeuze" id="welkom-figuur"></div>
+
+    <p class="welkomlabel">Kies je kleur</p>
+    <div class="welkomhuid" id="welkom-huid"></div>
+
+    <button class="knop groen welkomstart" id="welkomstart" onclick="welkomKlaar()" disabled>Beginnen!</button>
+    <p class="hint welkomhint">Mama of papa kan dit later altijd nog veranderen.</p>
+  </div>
+</section>
+
 <section id="scr-home" class="scr actief">
   <div class="topbar">
     <h1 class="titel">🚀 Leesraket</h1>
@@ -1142,7 +1185,7 @@ var KAMER = [
   {id:'pl-circus',cat:'plek', nm:'Het circus',   pr:520, ico:'🎪'},
   /* --- muur --- */
   {id:'mu-roze', cat:'muur', nm:'Roze',        pr:0,   ico:'🩷'},
-  {id:'mu-blauw',cat:'muur', nm:'Blauw',       pr:40,  ico:'💙'},
+  {id:'mu-blauw',cat:'muur', nm:'Blauw',       pr:0,  ico:'💙'},
   {id:'mu-groen',cat:'muur', nm:'Groen',       pr:40,  ico:'💚'},
   {id:'mu-geel', cat:'muur', nm:'Geel',        pr:40,  ico:'💛'},
   {id:'mu-paars',cat:'muur', nm:'Paars',       pr:60,  ico:'💜'},
@@ -3478,7 +3521,7 @@ function tekenMeisje(st){
 
   /* --- haar achter --- */
   if(st.haar === 'haar-lang')   s += '<ellipse cx="220" cy="130" rx="42" ry="56" fill="'+hk+'"/>';
-  if(st.haar === 'haar-kort')   s += '<path d="M182,112 q0,-44 38,-44 q38,0 38,44 q0,20 -5,28 q-6,-10 -7,-26 q-13,7 -26,7 q-13,0 -26,-7 q-1,16 -7,26 q-5,-8 -5,-28 Z" fill="'+hk+'"/>';
+  if(st.haar === 'haar-kort')   s += '<path d="M182,110 q0,-42 38,-42 q38,0 38,42 q0,8 -2,13 q-8,-6 -10,-16 q-12,7 -26,7 q-14,0 -26,-7 q-2,10 -10,16 q-2,-5 -2,-13 Z" fill="'+hk+'"/>';
   if(st.haar === 'haar-stekel' || st.haar === 'haar-zij' || st.haar === 'haar-piek' || st.haar === 'haar-bol')
     s += '<ellipse cx="220" cy="106" rx="34" ry="34" fill="'+hk+'"/>';
   if(st.haar === 'haar-krul')   s += '<ellipse cx="220" cy="118" rx="40" ry="42" fill="'+hk+'"/>';
@@ -4800,7 +4843,7 @@ function plekSpullen(st){
 /* ---------- 6. TOESTAND ---------- */
 var SLEUTEL = 'leesraket.v1';
 var S = {
-  naam:'Alice', sterren:0, kennis:STANDAARD_KLANKEN.slice(),
+  naam:'', sterren:0, kennis:STANDAARD_KLANKEN.slice(),
   niveau:'auto', autoNiveau:1, flits:2600, ronde:15, doel:20,
   geluid:true, stem:true, kleur:true,
   bezit:[], spullen:[], stats:{goed:0,fout:0,woorden:0,tijd:0}, dagen:{}, datum:'', bonus:'',
@@ -4846,9 +4889,11 @@ function verhuizen(){
   if(!S.opdracht) S.opdracht = {d:'', modi:[], gedaan:[], bonus:false};
   if(!S.modusgebruik) S.modusgebruik = {};
   if(!S.dagster) S.dagster = {};
-  if(!S.klankbak) S.klankbak = {}; S.wisselbak = {};
+  if(!S.klankbak) S.klankbak = {};
   if(!S.raceTijd) S.raceTijd = 60;
   if(!S.wisselbak) S.wisselbak = {};
+  /* wie al sterren of spullen heeft, speelt al: geen welkomscherm meer */
+  if(S.welkomGedaan === undefined) S.welkomGedaan = (S.sterren > 0 || (S.bezit && S.bezit.length) || S.naam) ? 1 : 0;
   if(S.zoemhulp === undefined) S.zoemhulp = true;
   /* eenmalig: de b is erbij gekomen */
   if(!S.vlag.b){ S.vlag.b = 1; if(S.kennis.indexOf('b') === -1) S.kennis.push('b'); }
@@ -4955,9 +5000,54 @@ function scene(){
   return tekenScene(o);
 }
 
+/* ---------- WELKOM ----------
+   De eerste keer dat de app opengaat kiest het kind zelf naam, figuurtje en
+   huidskleur. Zonder dit scherm begint iedereen als een meisje in een roze
+   jurk, en dat klopt niet voor de helft van de klas. Drie tikken, en weg. */
+var welkomKeus = {figuur:null, huid:'sk-1'};
+function welkomNodig(){ return !S.welkomGedaan; }
+function tekenWelkom(){
+  var vak = document.getElementById('welkom-figuur');
+  vak.innerHTML = [
+    {id:'fg-meisje', nm:'Meisje', haar:'haar-lang', kleren:'kd-jurkroze'},
+    {id:'fg-jongen', nm:'Jongen', haar:'haar-kort', kleren:'kd-tshirt'}
+  ].map(function(f){
+    var st = {figuur:f.id, huid:welkomKeus.huid, haar:f.haar, haarkleur:'kl-bruin',
+              kleren:f.kleren, schoenen:'sc-geen'};
+    return '<button class="welkomkaart' + (welkomKeus.figuur === f.id ? ' aan' : '') +
+      '" data-fig="' + f.id + '">' +
+      '<svg viewBox="170 58 100 200" xmlns="http://www.w3.org/2000/svg">' + tekenMeisje(st) + '</svg>' +
+      f.nm + '</button>';
+  }).join('');
+  [].slice.call(vak.children).forEach(function(b){
+    b.onclick = function(){ welkomKeus.figuur = b.getAttribute('data-fig'); tekenWelkom(); };
+  });
+  var hv = document.getElementById('welkom-huid');
+  hv.innerHTML = ['sk-1','sk-2','sk-3','sk-4','sk-5'].map(function(k){
+    return '<button data-huid="' + k + '" class="' + (welkomKeus.huid === k ? 'aan' : '') +
+           '" style="background:' + HUIDTINT[k][0] + '"></button>';
+  }).join('');
+  [].slice.call(hv.children).forEach(function(b){
+    b.onclick = function(){ welkomKeus.huid = b.getAttribute('data-huid'); tekenWelkom(); };
+  });
+  document.getElementById('welkomstart').disabled = !welkomKeus.figuur;
+}
+function welkomKlaar(){
+  var naam = (document.getElementById('inp-welkomnaam').value || '').trim();
+  S.naam = naam;
+  S.draagt.figuur = welkomKeus.figuur || 'fg-meisje';
+  S.draagt.huid = welkomKeus.huid;
+  if(S.draagt.figuur === 'fg-jongen'){
+    S.draagt.haar = 'haar-kort'; S.draagt.kleren = 'kd-tshirt'; S.draagt.muur = 'mu-blauw';
+  } else {
+    S.draagt.haar = 'haar-lang'; S.draagt.kleren = 'kd-jurkroze'; S.draagt.muur = 'mu-roze';
+  }
+  S.welkomGedaan = 1;
+  bewaren(); naar('home');
+}
 function tekenHome(){
   document.getElementById('podium-svg').innerHTML = scene();
-  document.getElementById('groet').textContent = 'Hallo ' + S.naam + '!';
+  document.getElementById('groet').textContent = S.naam ? 'Hallo ' + S.naam + '!' : 'Hallo!';
   document.getElementById('voetnaam').textContent = S.naam;
   document.getElementById('voetniveau').textContent = huidigNiveau();
   var nt = 0;
@@ -5542,7 +5632,9 @@ function einde(){
   bewaren();
   var ico = score >= 0.9 ? '🏆' : score >= 0.7 ? '🌟' : '💪';
   document.getElementById('klaar-ico').textContent = ico;
-  document.getElementById('klaar-titel').textContent = score >= 0.9 ? 'Super gedaan, ' + S.naam + '!' : score >= 0.7 ? 'Goed gewerkt!' : 'Flink geoefend!';
+  document.getElementById('klaar-titel').textContent =
+    (score >= 0.9 && S.naam) ? 'Super gedaan, ' + S.naam + '!' :
+    score >= 0.9 ? 'Super gedaan!' : score >= 0.7 ? 'Goed gewerkt!' : 'Flink geoefend!';
   document.getElementById('klaar-sub').textContent = 'Je verdiende ' + sp.punten + ' sterren.' +
     (sp.bonus ? ' Dagdoel gehaald — 25 bonussterren! 🏅' : '') +
     (sp.dagbonus ? ' Alle drie de sterretjes van vandaag — ' + OPDRACHT_BONUS + ' bonussterren! ⭐' : '');
@@ -5908,13 +6000,13 @@ function codeZetten(){
     if(!S.kennis || !S.kennis.length) S.kennis = STANDAARD_KLANKEN.slice();
     verhuizen(); bewaren(); tekenOuders();
     m.textContent = 'Teruggezet.';
-    melding('Gelukt! ' + S.naam + ' heeft weer ' + S.sterren + ' sterren en al haar spullen.');
+    melding('Gelukt! Alle sterren en spullen staan weer klaar: \u2b50 ' + S.sterren + '.');
   });
 }
 
 function resetVoortgang(){
   bevestig('Sterren, voortgang en statistieken wissen?\nDe gekozen klanken en instellingen blijven staan.', function(){
-  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {}; S.klankbak = {};
+  S.sterren = 0; S.stats = {goed:0,fout:0,woorden:0,tijd:0}; S.dagen = {}; S.autoNiveau = 1; S.flits = 2600; S.rondes = 0; S.bak = {}; S.tempo = {}; S.opdracht = {d:'',modi:[],gedaan:[],bonus:false}; S.modusgebruik = {}; S.dagster = {}; S.klankbak = {}; S.wisselbak = {}; S.welkomGedaan = 0;
   S.bezit = []; S.spullen = []; S.bonus = ''; S.plaats = {}; S.look = {}; S.gezien = [];
   S.draagt = {};
   for(var dk in STANDAARD_DRAAGT) S.draagt[dk] = STANDAARD_DRAAGT[dk];
@@ -5932,7 +6024,8 @@ function resetAlles(){
 laden();
 document.addEventListener('DOMContentLoaded', function(){
   tekenHome();
-  document.getElementById('inp-naam').addEventListener('input', function(){ S.naam = this.value.trim() || 'Alice'; bewaren(); });
+  if(welkomNodig()){ tekenWelkom(); naar('welkom'); }
+  document.getElementById('inp-naam').addEventListener('input', function(){ S.naam = this.value.trim(); bewaren(); tekenHome(); });
   document.getElementById('inp-niveau').addEventListener('change', function(){ S.niveau = this.value; bewaren(); tekenOuders(); });
   document.getElementById('inp-flits').addEventListener('input', function(){
     S.flits = parseInt(this.value,10);
